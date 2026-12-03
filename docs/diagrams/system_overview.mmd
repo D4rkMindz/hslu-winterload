@@ -1,0 +1,53 @@
+flowchart LR
+    subgraph sources["External sources"]
+        entsoe["ENTSO-E<br/>hourly CH load"]
+        om["Open-Meteo<br/>ECMWF IFS runs, ERA5"]
+    end
+
+    subgraph kestra["Kestra (atc.darker.dev)"]
+        fc["daily_forecast<br/>daily 07:00"]
+        mon["daily_monitoring<br/>daily 08:00"]
+        wt["weekly_training<br/>Mon 06:00"]
+        tun["tuning<br/>manual"]
+        ft["final_test<br/>manual, once"]
+    end
+
+    subgraph stages["winterload image: one CLI, several stages"]
+        feat["1 features<br/>3 backfills"]
+        inf["3 inference<br/>champion, challenger, baseline"]
+        cc["2 champion/challenger"]
+        tune["2 tuning (Optuna)"]
+        final["2 final test"]
+        rm["retrain monitor<br/>+ drift report"]
+        probe["publication probe"]
+    end
+
+    store[("Offline store<br/>BigQuery (prod) or SeaweedFS S3 (local)<br/>Feast feature views")]
+    mlflow[("MLflow ml.darker.dev<br/>experiments + model registry")]
+    results[("Result store<br/>SeaweedFS S3, CSV")]
+    repo["GitHub repo<br/>code, flows, tuned.py"]
+
+    entsoe --> feat
+    om --> feat
+    fc --> feat --> store
+    fc --> inf
+    store --> inf
+    mlflow -->|"load @champion, @challenger"| inf
+    inf -->|"append forecasts"| store
+    mon --> rm
+    mon --> probe --> results
+    store --> rm
+    rm -->|"MAPE or drift fires"| cc
+    rm -->|"runs, drift report"| mlflow
+    rm -->|"drift log"| results
+    wt --> cc
+    store --> cc
+    cc -->|"log, register, set aliases"| mlflow
+    tun --> tune
+    store --> tune
+    tune -->|"trials, tuned_settings.py"| mlflow
+    tune -.->|"pasted into tuned.py, committed"| repo
+    ft --> final
+    repo -->|"TUNED_SETTINGS, TUNING_RUN_ID"| final
+    store -->|"test year, once"| final
+    final --> mlflow

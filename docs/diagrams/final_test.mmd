@@ -1,0 +1,15 @@
+flowchart TD
+    s(["-p training.final_test<br/>(Kestra flow final_test, manual, once)"]) --> c1{"TUNED_SETTINGS and<br/>TUNING_RUN_ID committed?"}
+    c1 -- no --> e1["NoTunedSettings: exit 1,<br/>year stays closed"]
+    c1 -- yes --> c2{"MLflow run exists and its best_*<br/>params equal the committed settings?"}
+    c2 -- no --> e2["RunNotFound / SettingsMismatch:<br/>exit 1, year stays closed"]
+    c2 -- yes --> c3{"run scored the gate<br/>(validation_mape, target_mape logged)?"}
+    c3 -- no --> e3["GateNotPassed: exit 1"]
+    c3 -- yes --> fit["fit the tuned model on TRAIN + VALIDATION"]
+    fit --> run["start MLflow run final_test<br/>(so a later failure still leaves a trace)"]
+    run --> c4{"marker final_test_year_access<br/>already written?"}
+    c4 -->|"yes, no force"| e4["TestYearAlreadyAccessed: exit 1"]
+    c4 -- no --> read["read the year, write the marker,<br/>log a loud warning"]
+    read --> score["score model and baseline on 8,760 hours<br/>test_mape, test_mae, by month"]
+    score --> tags["tags target_met (<= 5.12%),<br/>validation_gate_met"]
+    tags --> after["afterwards: training may use the year,<br/>drift compares with last year,<br/>tuning switches to rolling folds"]

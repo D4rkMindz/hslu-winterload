@@ -1,0 +1,12 @@
+flowchart LR
+    el[("energy_load")] --> lr["LoadRepository.hourly<br/>drop implausible rows,<br/>one value per UTC hour,<br/>NaN where missing"]
+    wf[("weather_forecast")] --> wr["WeatherRepository.forecast<br/>model = ecmwf_ifs"]
+    wr --> agg["aggregate_weather<br/>unweighted mean of 4 cities"]
+    lr --> lags["load lags<br/>48h, 72h, 168h<br/>(shift on a full hourly index)"]
+    lr --> tgt["target: quantity"]
+    cal["calendar from Zurich local time<br/>hour, day_of_week, month,<br/>is_weekend, holiday_share_ch"]
+    lags --> frame["one row per UTC hour"]
+    tgt --> frame
+    agg --> frame
+    cal --> frame
+    frame --> drop["drop rows with any missing value<br/>(training) / keep and skip the hour<br/>(inference)"]

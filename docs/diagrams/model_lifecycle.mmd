@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Trained: champion/challenger fits a challenger
+    Trained --> ChampionEval: wins the holdout (or no champion yet)
+    Trained --> Discarded: loses the holdout
+    ChampionEval --> ChampionEval: wins again (kept)
+    ChampionEval --> Retired: a later challenger beats it
+    state "serving copies (refit on all data each run)" as Serving {
+        Champion: @champion, used by inference
+        Challenger: @challenger, forecast next to it
+    }
+    ChampionEval --> Serving: refit up to the run date
+    Discarded --> Serving: refit as @challenger
