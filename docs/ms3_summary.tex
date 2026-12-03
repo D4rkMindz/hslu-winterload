@@ -135,8 +135,10 @@ The winter figures rest on 2024/25 alone (2,880 hours). The final evaluation wil
 \point{A3}{Docker image hard to check}{Changed}{e2b1455, \path{README.md}}
 \texttt{libgomp1} is in the image. README, \emph{Tests and CI}, shows how to run a stage with \texttt{docker compose run}.
 
-\point{E1}{Store readable for a second person}{Partly}{c521bfd}
-\path{docs/runs/outputs.csv} lists the stored rows per table and day. The README \emph{Store layout} section is not written yet.
+\point{E1}{Store readable for a second person}{Changed}{c521bfd, \path{README.md}}
+The README \emph{Store layout} section shows the flow from source to table to repository in a diagram, lists each table
+with its row, partition column and file, and reads a range through \path{repository/}. \path{docs/runs/outputs.csv}
+counts the stored rows per table and day.
 
 \point{E2}{Broken entry points}{Changed}{\path{pipeline/features/}}
 I deleted the \texttt{main()} functions of the feature modules. The \texttt{winterload} CLI runs every stage.

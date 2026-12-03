@@ -355,6 +355,57 @@ Notebooks and monitoring keep generated results as CSV objects on SeaweedFS unde
 the [Filer UI](http://localhost:8889/). The notebooks keep their executed outputs in git, so readers without the store can see the
 numbers. `make stop` deletes the SeaweedFS volume with these results, and the publication delays can't be measured again.
 
+## Store layout
+
+```mermaid
+flowchart LR
+    entsoe([ENTSO-E]) -->|"features.energy.backfill<br/>daily, -f"| load[("energy_load<br/>UTC hour")]
+    meteo([Open-Meteo]) -->|"features.forecast.backfill<br/>daily"| wf[("weather_forecast<br/>UTC hour x city")]
+    meteo -->|"features.weather.backfill<br/>daily, -f"| wm[("weather_measurements<br/>UTC hour x city x model")]
+    load --> lr["LoadRepository.hourly"]
+    wf --> wr["WeatherRepository.forecast"]
+    lr --> frame["training_frame:<br/>load_dataframe, load_inference_frame"]
+    wr --> frame
+    frame --> training["training, tuning,<br/>monitoring (drift)"]
+    frame --> inference["inference"]
+    inference -->|append| fc[("winterload_forecasts<br/>UTC hour x model role x run")]
+    inference -->|append| fr[("winterload_forecast_runs<br/>one inference run")]
+    fc --> view[["winterload_forecasts_latest<br/>(view, BigQuery only)"]]
+    fr --> view
+    fc --> fcr["ForecastRepository.scheduled"]
+    lr --> monitor["monitoring (MAPE)"]
+    fcr --> monitor
+    wm -.-> notebooks["notebooks<br/>(ERA5 scores)"]
+```
+
+The feature tables hold one day per partition, and a backfill replaces a whole day in one step, so re-fetching a day
+is always safe. The forecast tables only append: a new run adds rows and never changes an earlier one.
+
+| Table | One row per | Partition (BigQuery) | File (S3) | Read through |
+|---|---|---|---|---|
+| `energy_load` | UTC hour (load in MW, 2,000 to 15,000) | `backfill_day` | `energy_load/<day>.parquet` | `LoadRepository.hourly` |
+| `weather_forecast` | UTC hour and city (`ecmwf_ifs`, 18 UTC run of D-2) | `backfill_day` | `weather_forecast/<day>.parquet` | `WeatherRepository.forecast` |
+| `weather_measurements` | UTC hour, city and model (`ecmwf_ifs`, `era5`) | `backfill_day` | `weather_measurements/<day>.parquet` | notebooks only |
+| `winterload_forecasts` | forecast hour, model role and run | day of `prediction_time` | `winterload_forecasts/<uuid>.parquet` | `ForecastRepository` |
+| `winterload_forecast_runs` | inference run | day of `started_at` | `winterload_forecast_runs/<uuid>.parquet` | `ForecastRepository` |
+
+Read a range through the repositories, never straight from BigQuery or S3 (`tests/test_architecture.py` enforces
+it). Ranges are `[start, end)` in UTC days:
+
+```python
+import datetime as dt
+
+from winterload.repository.load import LoadRepository
+from winterload.repository.weather import WeatherRepository
+from winterload.storage import get_storage
+
+storage = get_storage()  # BigQuery or S3, from OFFLINE_STORAGE
+load = LoadRepository(storage).hourly(dt.date(2026, 11, 1), dt.date(2026, 12, 1))  # one value per UTC hour, NaN in gaps
+weather = WeatherRepository(storage).forecast(dt.date(2026, 11, 1), dt.date(2026, 12, 1))
+```
+
+`docs/runs/outputs.csv` counts the stored rows per table and day since the schedule started.
+
 # Forecast inputs
 
 ## Weather forecasts
