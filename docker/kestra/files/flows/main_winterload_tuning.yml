@@ -9,7 +9,8 @@ description: |
   The result takes effect only once its `tuned_settings.py` artifact is pasted into
   src/winterload/forecast/model/tuned.py and committed (config-as-code).
 
-  Manual, plus monthly on the 1st at 03:00 Zurich, before weekly_training and the daily flows.
+  Manual only (MS3 review C2): before the final test each run reads VALIDATION once, so a schedule would
+  re-read it every month.
 
 concurrency:
   limit: 1
@@ -61,11 +62,3 @@ tasks:
       # Kestra's working directory isn't writable for the image's nonroot user
       - cd /app
       - winterload -p training.tuning --trials {{ inputs.trials }}
-
-triggers:
-  - id: monthly
-    type: io.kestra.plugin.core.trigger.Schedule
-    cron: "0 3 1 * *"
-    timezone: Europe/Zurich
-    # A missed month waits for the next one or a manual run.
-    recoverMissedSchedules: NONE

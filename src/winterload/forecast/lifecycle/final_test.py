@@ -1,7 +1,9 @@
 """Decides whether the final test may open the held-out year, reviewer point B1/A4. The year may be read
-once, so the settings it tests must have passed the validation gate first: the tuning run committed next to
-TUNED_SETTINGS (winterload.forecast.model.tuned) must hold a validation MAPE at or below its target, and its
-best settings must be the committed ones. winterload.pipeline.training.final_test runs this check against
+once, so the settings it tests must come from a gated tuning run: the run committed next to TUNED_SETTINGS
+(winterload.forecast.model.tuned) must have scored VALIDATION, and its best settings must be the committed ones.
+Whether it met the gate is reported, not required (MS3 review C2): a gate that blocks the year could keep the
+success criterion unmeasured, and tuning until it passes would turn VALIDATION into a tuning set.
+winterload.pipeline.training.final_test runs this check against
 MLflow before it touches the year.
 """
 
@@ -25,7 +27,7 @@ class NoTunedSettings(StageError):
 
 
 class GateNotPassed(StageError):
-    """The tuning run has no validation gate, or missed it."""
+    """The tuning run has no validation gate."""
 
 
 class SettingsMismatch(StageError):
@@ -52,8 +54,9 @@ def _same(expected: Any, logged: str | None) -> bool:
 
 
 class FinalTestGate:
-    def check(self, settings: LightGBMSettings, run: TrackedRun) -> None:
-        """Raises a StageError unless `run` passed the validation gate with exactly `settings`."""
+    def check(self, settings: LightGBMSettings, run: TrackedRun) -> bool:
+        """Raises a StageError unless `run` scored the validation gate with exactly `settings`. Returns whether it
+        met the gate."""
         mismatches = [
             f"{name}: committed {value!r}, run {run.params.get(BEST_PARAM_PREFIX + name)!r}"
             for name, value in settings_params(settings).items()
@@ -73,8 +76,4 @@ class FinalTestGate:
                 f"Tuning run {run.run_id} has no validation gate (validation_mape/target_mape). Only a tuning run "
                 "before the final test, on the fixed folds, scores VALIDATION."
             )
-        if validation_mape > target_mape:
-            raise GateNotPassed(
-                f"Tuning run {run.run_id} missed the validation gate: MAPE {validation_mape:.4%} > target "
-                f"{target_mape:.4%}. The test year stays closed."
-            )
+        return validation_mape <= target_mape
