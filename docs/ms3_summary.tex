@@ -71,8 +71,9 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
         source broke on 16--17.11: the Swiss load sticks at 24\,781\,MW for 7 hours, then at 672\,MW for 15
         (Energy-Charts shows the same). Ingestion only had a floor of 2\,000\,MW, so the 25\,GW hours entered the
         labels and the lags. \path{forecast/features/completeness.py} now rejects loads outside 2\,000--15\,000\,MW, at
-        ingestion and when reading. On the public series this brings the 8-week baseline MAPE from 25\% back to
-        8.7--9.7\%. Next: a forced backfill of the stored days and a manual champion/challenger.
+        ingestion and when reading. On atc (03.12) the forced backfill rewrote 19 days and rejected 17.11, and the
+        next champion/challenger scored 13.0\% instead of 21.3\% on its holdout. The rest of the gap to 5.68\% is open:
+        late-November load runs well above November 2025, and the 8-week holdout already holds part of it.
   \item \textbf{CI.} Ruff and 220 tests run on every pull request and push, and the image for atc is only
         published after they passed. The tests include an end-to-end tuning run against a throwaway MLflow.
   \item \textbf{What it cost.} LightGBM starts one thread per core. On my 16-core machine, 2000 trees with 255 leaves
@@ -87,7 +88,7 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
 \end{itemize}
 
 \section{Response to MS2 reviews}
-Labels as in the editorial summary of 20.11. Points marked with a path are in the commit after \texttt{323484b}.
+Labels as in the editorial summary of 20.11. Points marked with a path are in the commits after \texttt{323484b}.
 
 \point{A1}{No schedule and no CI}{Changed}{c7af452, 31d0064}
 Five Kestra flows on atc run on schedule since 06.11 (\path{docker/kestra/files/flows/}). \texttt{ci.yml} runs ruff and
