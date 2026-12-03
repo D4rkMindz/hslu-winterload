@@ -14,7 +14,6 @@ import pandas as pd
 from winterload import COORDINATES, Coordinate
 from winterload.forecast.features.completeness import local_hours
 from winterload.forecast.features.dataset import FIRST_WEATHER_DAY, local_day_bounds, weather_run
-from winterload.pipeline.features import DEFAULT_END_DATE, DEFAULT_START_DATE
 from winterload.pipeline.features.openmeteo import OpenMeteoBackfillPipeline
 from winterload.source.openmeteo import HOURLY_VARIABLES, OpenMeteo, OpenMeteoModelResult, OpenMeteoResult
 
@@ -54,26 +53,3 @@ class WeatherForecastBackfill(OpenMeteoBackfillPipeline):
 
     def feature_columns(self) -> list[str]:
         return ["event_timestamp", "location_id", "model", *HOURLY_VARIABLES, "run_timestamp", "lead_time_hours"]
-
-
-def main() -> None:
-    import argparse
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "-s", "--start", type=dt.date.fromisoformat, default=DEFAULT_START_DATE,
-        help=f"default: {DEFAULT_START_DATE.isoformat()}",
-    )
-    parser.add_argument(
-        "-e", "--end", type=dt.date.fromisoformat, default=DEFAULT_END_DATE,
-        help=f"default: {DEFAULT_END_DATE.isoformat()}",
-    )
-    parser.add_argument("-f", "--force", action="store_true", help="re-fetch days that already have a file")
-    args = parser.parse_args()
-
-    WeatherForecastBackfill().run(
-        start_date=args.start, end_date=args.end, force=args.force)
-
-
-if __name__ == "__main__":
-    main()

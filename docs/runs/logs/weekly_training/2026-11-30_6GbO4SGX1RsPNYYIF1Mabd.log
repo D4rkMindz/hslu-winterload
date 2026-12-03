@@ -81,4 +81,3 @@
 2026-11-30T05:00:58.713242Z INFO training 🏃 View run champion_challenger at: http://mlflow-internal:5000/#/experiments/2/runs/c483f7914bc245ea8ca47f3024fcfc8d
 2026-11-30T05:00:58.713318Z INFO training 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/2
 2026-11-30T05:00:58.733602Z INFO training 2026-11-30 06:00:58,733 INFO     TrainingPipeline: champion_challenger: done. Took 0:00:26.938651
-d

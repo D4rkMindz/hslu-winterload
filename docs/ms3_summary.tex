@@ -1,7 +1,6 @@
 \documentclass[10pt,a4paper]{article}
 
-% DRAFT for MS3 (due Thu 03.12.2026, 23:59). TODO(author) marks what is still open; compile to
-% docs/ms3_summary.pdf (max. 2 pages) once the numbers from atc.darker.dev and the MS2 reviews are in.
+% MS3 summary (due Thu 03.12.2026, 23:59). Compile to docs/ms3_summary.pdf, max. 2 pages.
 
 \usepackage[a4paper,margin=1.7cm,top=1.4cm,bottom=1.4cm]{geometry}
 \usepackage[T1]{fontenc}
@@ -42,47 +41,100 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
   \item \textbf{Tuning with a gate before the test year.} Optuna searches seven LightGBM settings. Each trial scores
         six chronological 8-week folds inside TRAIN, as a nested MLflow run. The run first scores the untuned model on
         VALIDATION (5.68\%), which sets the target of 5.12\% (B1/A4 in MS2), and then scores only the best trial on
-        VALIDATION, once. TODO(author): best fold MAPE, validation MAPE and whether the gate passed, from the first
-        tuning run on atc (run ID).
+        VALIDATION, once. The first monthly run on atc (01.12) failed with \texttt{unrecognized arguments: -{}-trials}:
+        CI had stopped publishing images on 19.11 (\texttt{setup-uv} v10, fixed in \texttt{4f3fe03}, on \texttt{main}
+        since 03.12), so atc ran an older image until then. On 03.12 a 10-trial check run worked end to end: best fold
+        MAPE 6.93\% (baseline 8.74\%), VALIDATION 5.45\% against the 5.12\% target, so the gate was missed (run
+        \texttt{7f0b526f}). The 100-trial run missed it as well: best fold MAPE 6.89\% (baseline 8.74\%), VALIDATION
+        5.45\% (run \texttt{d249a496}). Its settings are committed in \path{tuned.py}, so weekly training uses them.
   \item \textbf{Settings as code, not as a lookup.} A tuning run leaves a \texttt{tuned\_settings.py} artifact. I
         paste it into \path{src/winterload/forecast/model/tuned.py} and commit it, together with the run ID. Weekly
         retraining then reads the committed settings and logs that run ID, so every registered model leads back to its
         tuning run and commit, and a rollback is a \texttt{git revert}.
   \item \textbf{One read of the test year.} \texttt{final\_test} first checks in MLflow that the committed tuning run
         exists, passed the gate and holds exactly the committed settings. If MLflow is down or a check fails, the
-        execution fails with one error line and the year stays closed. TODO(author): test-year MAPE against the 6.5\%
-        target and the baseline's 7.6\%.
+        execution fails with one error line and the year stays closed. It has not run: the committed tuning
+        run missed the gate, so \texttt{final\_test} refuses and the test year stays unread until a run passes it.
   \item \textbf{Drift triggers a retrain again.} In MS2 I dropped drift as a trigger. I put it back:
-        \texttt{retrain\_monitor} now retrains when the 7-day MAPE exceeds $0.9\times$ the baseline's \emph{or} at least
+        \texttt{retrain\_monitor} now retrains when the 7-day MAPE exceeds the baseline's (B1) \emph{or} at least
         half of the monitored columns drifted (Evidently, default tests). The HTML report goes to MLflow. Before the
         final test the reference is the data the champion trained on, because the same weeks a year earlier lie in the
         closed test year. Champion/challenger still only promotes a better model, and it skips when a comparison already
         ran in the last 24 hours, so the weekly flow and the trigger can't promote twice on one day.
-        TODO(author): one sentence on how often drift fired in the first weeks of the heating season.
-  \item \textbf{CI.} Ruff and 160 unit tests run on every pull request and push, and the image for atc is only
+        The drift step reached atc only with the image of 03.12. The MAPE trigger decided 8 times between 19.11 and
+        03.12 and fired once (20.11).
+  \item \textbf{Open: live MAPE is far above validation.} The 7-day MAPE on atc was 110.6\% for 13--20.11 and has
+        fallen to 12.7\% for 26.11--03.12, against 5.68\% on VALIDATION. The seasonal-naive baseline scores 23--31\% on
+        the same windows (103.9\% on the first), and 6 of the 8 windows hold fewer than the 168 hours of a full week. I
+        have not found the cause yet. I will find and fix it in the next iteration, before MS4, and until then I don't
+        read these live numbers as model quality.
+  \item \textbf{CI.} Ruff and 220 tests run on every pull request and push, and the image for atc is only
         published after they passed. The tests include an end-to-end tuning run against a throwaway MLflow.
   \item \textbf{What it cost.} LightGBM starts one thread per core. On my 16-core machine, 2000 trees with 255 leaves
         took 403\,s with 16 threads and 4.4\,s with 4, so the model now uses 4 threads. The local Kestra moved from 1.1 to
         2.0 to match atc.
   \item \textbf{Open question on deployment.} atc, MLflow and the notebooks run on my own server (srv67); only the
-        features live in Google Cloud (BigQuery). TODO(author): confirm with the lecturers before MS4 that this counts as
+        features live in Google Cloud (BigQuery). I will confirm with the lecturers before MS4 that this counts as
         the required cloud deployment.
   \item \textbf{Look at first:} \path{docker/kestra/files/flows/}, \path{src/winterload/pipeline/training/} (tuning,
         champion/challenger, final test), \path{src/winterload/forecast/lifecycle/}, the experiments on ml.darker.dev,
-        and \path{docs/media/system_design.svg}.
+        \path{docs/media/system_design.svg}, and \path{docs/runs/} for every scheduled run since 06.11 with its log.
 \end{itemize}
 
 \section{Response to MS2 reviews}
-TODO(author): one entry per point from both reviews and the editorial summary, with status (Changed / Partly /
-Rejected / Not yet) and the commit or file. Same point from both reviewers: answer once, name both labels.
+Labels as in the editorial summary of 20.11. Points marked with a path are in the commit after \texttt{323484b}.
 
-\point{A1}{TODO title}{TODO status}{}
-TODO.
+\point{A1}{No schedule and no CI}{Changed}{c7af452, 31d0064}
+Five Kestra flows on atc run on schedule since 06.11 (\path{docker/kestra/files/flows/}). \texttt{ci.yml} runs ruff and
+pytest and builds the image on every push and pull request; \texttt{publish-image.yml} publishes only after CI passed.
 
-\point{B1}{TODO title}{TODO status}{}
-TODO.
+\point{A2}{Live feature stub, no visible runs}{Changed}{bcc2f7a, c521bfd}
+\texttt{daily\_forecast} runs the three backfills daily with moving dates (the last 7 days), which is the daily call.
+I deleted the \texttt{LiveFeaturePipeline} stub (\path{pipeline/features/__init__.py}). \path{docs/runs/} holds every
+execution with its log, failed ones included: \texttt{daily\_forecast} succeeded 31 of 34 times,
+\texttt{daily\_monitoring} 27 of 32 and \texttt{weekly\_training} 7 of 9; the one scheduled \texttt{tuning} run (01.12)
+failed on the stale image. \texttt{outputs.csv} shows 96 weather rows on every day since 06.11 and 24 load hours on
+every day but 17.11, which has 5 and is marked incomplete.
 
-\point{E1}{TODO title}{TODO status}{}
-TODO.
+\point{A4}{A failed day ends green}{Changed}{39662ca, fc2fa30}
+A rejected or incomplete final day raises \texttt{DaysRejected}, and the CLI exits with code 1. The Open-Meteo cache
+keeps only binary data answers, so an error inside a 200 answer is fetched again on the retry.
+
+\point{B1}{0.9 trigger ratio too tight}{Changed}{\path{forecast/lifecycle/retrain_trigger.py}}
+The ratio is now 1.0: retrain when the 7-day MAPE is no better than the seasonal-naive baseline's. In the season replay
+the model/baseline ratio is 0.87 in winter, 0.75 in transition and 0.96 in summer, so 0.9 fired on the summer average
+and 1.0 fires on none. It still fires in the replayed July week (5.85/5.49\%), where the model loses. On atc both ratios
+give the same 8 decisions, with one firing.
+
+\point{B4}{No first champion}{Changed}{0152305}
+Without a champion the challenger is promoted. The first weekly run after the holdout opened (19.11) did so: run
+\texttt{c60040bc} in \texttt{winterload/training} on \url{https://ml.darker.dev}, with its commit and datasets logged.
+
+\point{B3}{Open loop}{Partly}{8338548, b3a1b8e, 390f25c}
+Inference stores each forecast of the champion, challenger and baseline with \texttt{issued\_at}, the model version and
+the Kestra execution. The monitor scores these stored forecasts, not \texttt{champion\_eval}. Because of the stale image
+(see tuning), atc stored its first forecasts on 03.12: 72 rows for 04.12 from the champion, challenger and baseline
+(execution \texttt{3zlwLB9SU837pPt2U2lJ99}). It needed the new columns on the production table and a \texttt{challenger}
+alias, which points at the champion until the weekly run of 07.12 registers its own. The monitor scores stored forecasts
+from about 09.12 on.
+
+\point{A5}{Password in the repository}{Changed}{3bfa51e, 323484b}
+The password is gone from the Makefile and changed; the old one stays in the history but no longer opens Jupyter.
+
+\point{B2}{One winter of training data}{Not yet}{}
+The winter figures rest on 2024/25 alone (2,880 hours). The final evaluation will report them with that caveat.
+
+\point{A3}{Docker image hard to check}{Changed}{e2b1455, \path{README.md}}
+\texttt{libgomp1} is in the image. README, \emph{Tests and CI}, shows how to run a stage with \texttt{docker compose run}.
+
+\point{E1}{Store readable for a second person}{Partly}{c521bfd}
+\path{docs/runs/outputs.csv} lists the stored rows per table and day. The README \emph{Store layout} section is not written yet.
+
+\point{E2}{Broken entry points}{Changed}{\path{pipeline/features/}}
+I deleted the \texttt{main()} functions of the feature modules. The \texttt{winterload} CLI runs every stage.
+
+\point{E3}{Proposal v2}{Changed}{\path{docs/proposal.tex}}
+\path{docs/proposal.pdf} is now version 2: the title \emph{WinterLoad: Day-Ahead Forecasting of Swiss Electricity Demand},
+the HS26 header, and $\le$\,5.12\% MAPE on the held-out year as the success target in place of 6.5\%.
 
 \end{document}

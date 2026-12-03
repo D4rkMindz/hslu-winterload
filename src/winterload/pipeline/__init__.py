@@ -1,7 +1,7 @@
 """Runs every winterload pipeline stage once, in order: features, training, inference. The
 `winterload` console script (pyproject.toml) is this module's `main()`; `-s`/`-e`/`-f` configure
-the features stage's date range/force the same way `python -m winterload.pipeline.features` does
-on its own -- training takes no date range, and inference takes `--target-day` and `--model` instead.
+the date range and force flag of every `features*` stage -- training takes no date range, and inference
+takes `--target-day` and `--model` instead.
 """
 
 import argparse

@@ -1,0 +1,188 @@
+2026-12-03T15:57:24.645222Z INFO features WeatherForecastBackfill: weather_forecast_stats: processing 2026-11-26 (2026-11-26 to 2026-12-04)
+2026-12-03T15:57:26.130788Z INFO features WeatherForecastBackfill: weather_forecast_stats: processing 2026-11-27 (2026-11-26 to 2026-12-04)
+2026-12-03T15:57:27.121238Z INFO features WeatherForecastBackfill: weather_forecast_stats: processing 2026-11-28 (2026-11-26 to 2026-12-04)
+2026-12-03T15:57:28.037750Z INFO features WeatherForecastBackfill: weather_forecast_stats: processing 2026-11-29 (2026-11-26 to 2026-12-04)
+2026-12-03T15:57:28.996020Z INFO features WeatherForecastBackfill: weather_forecast_stats: processing 2026-11-30 (2026-11-26 to 2026-12-04)
+2026-12-03T15:57:29.385704Z INFO features WeatherForecastBackfill: weather_forecast_stats: processing 2026-12-01 (2026-11-26 to 2026-12-04)
+2026-12-03T15:57:30.382517Z INFO features WeatherForecastBackfill: weather_forecast_stats: processing 2026-12-02 (2026-11-26 to 2026-12-04)
+2026-12-03T15:57:31.317405Z INFO features WeatherForecastBackfill: weather_forecast_stats: processing 2026-12-03 (2026-11-26 to 2026-12-04)
+2026-12-03T15:57:31.607605Z INFO features WeatherForecastBackfill: weather_forecast_stats: processing 2026-12-04 (2026-11-26 to 2026-12-04)
+2026-12-03T15:57:31.941429Z INFO features WeatherForecastBackfill: Done: wrote 0 new day(s), skipped 9 already-backfilled day(s), rejected 0 day(s) after repeated failures
+2026-12-03T15:57:38.064874Z INFO features EnergyLoadBackfill: energy_load_stats: processing 2026-11-26 (2026-11-26 to 2026-12-02)
+2026-12-03T15:57:38.859662Z INFO features EntsoE: Getting energy load data from ENTSO-E API between 2026-11-26 00:00:00 and 2026-11-26 23:59:59
+2026-12-03T15:57:44.819074Z INFO features EnergyLoadBackfill: energy_load_stats: processing 2026-11-27 (2026-11-26 to 2026-12-02)
+2026-12-03T15:57:45.236803Z INFO features EntsoE: Getting energy load data from ENTSO-E API between 2026-11-27 00:00:00 and 2026-11-27 23:59:59
+2026-12-03T15:57:51.056958Z INFO features EnergyLoadBackfill: energy_load_stats: processing 2026-11-28 (2026-11-26 to 2026-12-02)
+2026-12-03T15:57:51.970606Z INFO features EntsoE: Getting energy load data from ENTSO-E API between 2026-11-28 00:00:00 and 2026-11-28 23:59:59
+2026-12-03T15:57:57.412712Z INFO features EnergyLoadBackfill: energy_load_stats: processing 2026-11-29 (2026-11-26 to 2026-12-02)
+2026-12-03T15:57:57.759662Z INFO features EntsoE: Getting energy load data from ENTSO-E API between 2026-11-29 00:00:00 and 2026-11-29 23:59:59
+2026-12-03T15:58:02.611028Z INFO features EnergyLoadBackfill: energy_load_stats: processing 2026-11-30 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:03.081873Z INFO features EntsoE: Getting energy load data from ENTSO-E API between 2026-11-30 00:00:00 and 2026-11-30 23:59:59
+2026-12-03T15:58:16.355242Z INFO features EnergyLoadBackfill: energy_load_stats: processing 2026-12-01 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:16.678276Z INFO features EntsoE: Getting energy load data from ENTSO-E API between 2026-12-01 00:00:00 and 2026-12-01 23:59:59
+2026-12-03T15:58:21.837774Z INFO features EnergyLoadBackfill: energy_load_stats: processing 2026-12-02 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:22.757019Z INFO features EntsoE: Getting energy load data from ENTSO-E API between 2026-12-02 00:00:00 and 2026-12-02 23:59:59
+2026-12-03T15:58:34.233449Z INFO features EnergyLoadBackfill: Done: wrote 7 new day(s), skipped 0 already-backfilled day(s), rejected 0 day(s) after repeated failures
+2026-12-03T15:58:40.227286Z INFO features WeatherMeasurementsBackfill: weather_measurements_stats: processing 2026-11-26 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:40.911483Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-26 and 2026-11-26 at (47.559601,7.588576)
+2026-12-03T15:58:41.041464Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-26 and 2026-11-26 at (47.559601,7.588576)
+2026-12-03T15:58:41.121093Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-26 and 2026-11-26 at (46.947975,7.447447)
+2026-12-03T15:58:41.143363Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-26 and 2026-11-26 at (46.947975,7.447447)
+2026-12-03T15:58:41.164037Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-26 and 2026-11-26 at (46.204391,6.143158)
+2026-12-03T15:58:41.188839Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-26 and 2026-11-26 at (46.204391,6.143158)
+2026-12-03T15:58:41.212282Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-26 and 2026-11-26 at (47.376888,8.541694)
+2026-12-03T15:58:41.236936Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-26 and 2026-11-26 at (47.376888,8.541694)
+2026-12-03T15:58:42.913995Z INFO features WeatherMeasurementsBackfill: weather_measurements_stats: processing 2026-11-27 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:43.289073Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-27 and 2026-11-27 at (47.559601,7.588576)
+2026-12-03T15:58:43.322490Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-27 and 2026-11-27 at (47.559601,7.588576)
+2026-12-03T15:58:43.353319Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-27 and 2026-11-27 at (46.947975,7.447447)
+2026-12-03T15:58:43.384566Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-27 and 2026-11-27 at (46.947975,7.447447)
+2026-12-03T15:58:43.413251Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-27 and 2026-11-27 at (46.204391,6.143158)
+2026-12-03T15:58:43.435959Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-27 and 2026-11-27 at (46.204391,6.143158)
+2026-12-03T15:58:43.457043Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-27 and 2026-11-27 at (47.376888,8.541694)
+2026-12-03T15:58:43.478041Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-27 and 2026-11-27 at (47.376888,8.541694)
+2026-12-03T15:58:46.357476Z INFO features WeatherMeasurementsBackfill: weather_measurements_stats: processing 2026-11-28 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:46.758315Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-28 and 2026-11-28 at (47.559601,7.588576)
+2026-12-03T15:58:46.790080Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-28 and 2026-11-28 at (47.559601,7.588576)
+2026-12-03T15:58:46.827146Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-28 and 2026-11-28 at (46.947975,7.447447)
+2026-12-03T15:58:46.861489Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-28 and 2026-11-28 at (46.947975,7.447447)
+2026-12-03T15:58:46.892670Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-28 and 2026-11-28 at (46.204391,6.143158)
+2026-12-03T15:58:46.924284Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-28 and 2026-11-28 at (46.204391,6.143158)
+2026-12-03T15:58:46.954800Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-28 and 2026-11-28 at (47.376888,8.541694)
+2026-12-03T15:58:46.989284Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-28 and 2026-11-28 at (47.376888,8.541694)
+2026-12-03T15:58:48.677142Z INFO features WeatherMeasurementsBackfill: weather_measurements_stats: processing 2026-11-29 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:49.027235Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-29 and 2026-11-29 at (47.559601,7.588576)
+2026-12-03T15:58:49.058572Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-29 and 2026-11-29 at (47.559601,7.588576)
+2026-12-03T15:58:49.089381Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-29 and 2026-11-29 at (46.947975,7.447447)
+2026-12-03T15:58:49.121278Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-29 and 2026-11-29 at (46.947975,7.447447)
+2026-12-03T15:58:49.152600Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-29 and 2026-11-29 at (46.204391,6.143158)
+2026-12-03T15:58:49.181767Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-29 and 2026-11-29 at (46.204391,6.143158)
+2026-12-03T15:58:49.207003Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-29 and 2026-11-29 at (47.376888,8.541694)
+2026-12-03T15:58:49.235604Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-29 and 2026-11-29 at (47.376888,8.541694)
+2026-12-03T15:58:50.654887Z INFO features WeatherMeasurementsBackfill: weather_measurements_stats: processing 2026-11-30 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:51.586757Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-30 and 2026-11-30 at (47.559601,7.588576)
+2026-12-03T15:58:51.617635Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-30 and 2026-11-30 at (47.559601,7.588576)
+2026-12-03T15:58:51.647888Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-30 and 2026-11-30 at (46.947975,7.447447)
+2026-12-03T15:58:51.680351Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-30 and 2026-11-30 at (46.947975,7.447447)
+2026-12-03T15:58:51.712621Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-30 and 2026-11-30 at (46.204391,6.143158)
+2026-12-03T15:58:51.748376Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-30 and 2026-11-30 at (46.204391,6.143158)
+2026-12-03T15:58:51.778098Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-11-30 and 2026-11-30 at (47.376888,8.541694)
+2026-12-03T15:58:51.810501Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-11-30 and 2026-11-30 at (47.376888,8.541694)
+2026-12-03T15:58:53.535456Z INFO features WeatherMeasurementsBackfill: weather_measurements_stats: processing 2026-12-01 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:53.873374Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-12-01 and 2026-12-01 at (47.559601,7.588576)
+2026-12-03T15:58:53.912582Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-12-01 and 2026-12-01 at (47.559601,7.588576)
+2026-12-03T15:58:53.939448Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-12-01 and 2026-12-01 at (46.947975,7.447447)
+2026-12-03T15:58:53.965129Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-12-01 and 2026-12-01 at (46.947975,7.447447)
+2026-12-03T15:58:53.990201Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-12-01 and 2026-12-01 at (46.204391,6.143158)
+2026-12-03T15:58:54.017631Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-12-01 and 2026-12-01 at (46.204391,6.143158)
+2026-12-03T15:58:54.043187Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-12-01 and 2026-12-01 at (47.376888,8.541694)
+2026-12-03T15:58:54.068606Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-12-01 and 2026-12-01 at (47.376888,8.541694)
+2026-12-03T15:58:55.499755Z INFO features WeatherMeasurementsBackfill: weather_measurements_stats: processing 2026-12-02 (2026-11-26 to 2026-12-02)
+2026-12-03T15:58:55.829055Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-12-02 and 2026-12-02 at (47.559601,7.588576)
+2026-12-03T15:58:55.860765Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-12-02 and 2026-12-02 at (47.559601,7.588576)
+2026-12-03T15:58:55.893933Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-12-02 and 2026-12-02 at (46.947975,7.447447)
+2026-12-03T15:58:55.919746Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-12-02 and 2026-12-02 at (46.947975,7.447447)
+2026-12-03T15:58:55.939358Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-12-02 and 2026-12-02 at (46.204391,6.143158)
+2026-12-03T15:58:55.960242Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-12-02 and 2026-12-02 at (46.204391,6.143158)
+2026-12-03T15:58:55.984566Z INFO features OpenMeteo: Getting historical (short-lead) weather data between 2026-12-02 and 2026-12-02 at (47.376888,8.541694)
+2026-12-03T15:58:56.008296Z INFO features OpenMeteo: Getting ERA5 reanalysis between 2026-12-02 and 2026-12-02 at (47.376888,8.541694)
+2026-12-03T15:58:58.168626Z INFO features WeatherMeasurementsBackfill: Done: wrote 7 new day(s), skipped 0 already-backfilled day(s), rejected 0 day(s) after repeated failures
+2026-12-03T15:59:13.022502Z WARN inference py.warnings: /app/.venv/lib/python3.14/site-packages/mlflow/utils/yaml_utils.py:43: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+  with codecs.open(yaml_file_name, mode="w", encoding=ENCODING) as yaml_file:
+
+2026-12-03T15:59:13.472762Z ERROR inference InferencePipeline: INFERENCE: challenger failed: ModelNotRegistered: winterload-load-forecast has no alias 'challenger' on http://mlflow-internal:5000 yet. champion_challenger sets `champion` and `challenger`.
+2026-12-03T15:59:15.489238Z ERROR inference Traceback (most recent call last):
+2026-12-03T15:59:15.495074Z ERROR inference   File "/app/.venv/lib/python3.14/site-packages/google/cloud/bigquery/client.py", line 2736, in load_table_from_file
+2026-12-03T15:59:15.495261Z ERROR inference     response = self._do_multipart_upload(
+2026-12-03T15:59:15.495327Z ERROR inference         file_obj, job_resource, size, num_retries, timeout, project=project
+2026-12-03T15:59:15.495447Z ERROR inference     )
+2026-12-03T15:59:15.495577Z ERROR inference   File "/app/.venv/lib/python3.14/site-packages/google/cloud/bigquery/client.py", line 3306, in _do_multipart_upload
+2026-12-03T15:59:15.495638Z ERROR inference     response = upload.transmit(
+2026-12-03T15:59:15.495691Z ERROR inference         self._http, data, metadata, _GENERIC_CONTENT_TYPE, timeout=timeout
+2026-12-03T15:59:15.495765Z ERROR inference     )
+2026-12-03T15:59:15.495902Z ERROR inference   File "/app/.venv/lib/python3.14/site-packages/google/resumable_media/requests/upload.py", line 152, in transmit
+2026-12-03T15:59:15.495984Z ERROR inference     return _request_helpers.wait_and_retry(
+2026-12-03T15:59:15.496065Z ERROR inference            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-03T15:59:15.496149Z ERROR inference         retriable_request, self._get_status_code, self._retry_strategy
+2026-12-03T15:59:15.496201Z ERROR inference         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.496243Z ERROR inference     )
+2026-12-03T15:59:15.496297Z ERROR inference     ^
+2026-12-03T15:59:15.496374Z ERROR inference   File "/app/.venv/lib/python3.14/site-packages/google/resumable_media/requests/_request_helpers.py", line 154, in wait_and_retry
+2026-12-03T15:59:15.496435Z ERROR inference     response = func()
+2026-12-03T15:59:15.496490Z ERROR inference   File "/app/.venv/lib/python3.14/site-packages/google/resumable_media/requests/upload.py", line 148, in retriable_request
+2026-12-03T15:59:15.497735Z ERROR inference     self._process_response(result)
+2026-12-03T15:59:15.497907Z ERROR inference     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+2026-12-03T15:59:15.498036Z ERROR inference   File "/app/.venv/lib/python3.14/site-packages/google/resumable_media/_upload.py", line 121, in _process_response
+2026-12-03T15:59:15.498112Z ERROR inference     _helpers.require_status_code(response, (http.client.OK,), self._get_status_code)
+2026-12-03T15:59:15.498187Z ERROR inference     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.498264Z ERROR inference   File "/app/.venv/lib/python3.14/site-packages/google/resumable_media/_helpers.py", line 103, in require_status_code
+2026-12-03T15:59:15.498407Z ERROR inference     raise common.InvalidResponse(
+2026-12-03T15:59:15.498468Z ERROR inference     ...<5 lines>...
+2026-12-03T15:59:15.498548Z ERROR inference     )
+2026-12-03T15:59:15.498619Z ERROR inference google.resumable_media.common.InvalidResponse: ('Request failed with status code', 400, 'Expected one of', <HTTPStatus.OK: 200>)
+2026-12-03T15:59:15.499271Z ERROR inference 
+2026-12-03T15:59:15.499325Z ERROR inference During handling of the above exception, another exception occurred:
+2026-12-03T15:59:15.499421Z ERROR inference 
+2026-12-03T15:59:15.499476Z ERROR inference Traceback (most recent call last):
+2026-12-03T15:59:15.508351Z ERROR inference   File "/app/.venv/bin/winterload", line 10, in <module>
+2026-12-03T15:59:15.508436Z ERROR inference     sys.exit(main())
+2026-12-03T15:59:15.508472Z ERROR inference              ~~~~^^
+2026-12-03T15:59:15.508507Z ERROR inference   File "/app/src/winterload/pipeline/__init__.py", line 136, in main
+2026-12-03T15:59:15.508542Z ERROR inference     run_all([stages[name] for name in selected])
+2026-12-03T15:59:15.508572Z ERROR inference     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.508603Z ERROR inference   File "/app/src/winterload/pipeline/__init__.py", line 57, in run_all
+2026-12-03T15:59:15.508630Z ERROR inference     step()
+2026-12-03T15:59:15.508658Z ERROR inference     ~~~~^^
+2026-12-03T15:59:15.508692Z ERROR inference   File "/app/src/winterload/pipeline/__init__.py", line 127, in <lambda>
+2026-12-03T15:59:15.508723Z ERROR inference     "inference": lambda: InferencePipeline().run(
+2026-12-03T15:59:15.508752Z ERROR inference                          ~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-03T15:59:15.508857Z ERROR inference         target_day=args.target_day, models=args.model or [CHAMPION], scheduled_at=args.scheduled_at,
+2026-12-03T15:59:15.508897Z ERROR inference         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.508928Z ERROR inference         kestra_execution_id=args.kestra_execution_id),
+2026-12-03T15:59:15.508961Z ERROR inference         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.508993Z ERROR inference   File "/app/src/winterload/pipeline/inference/__init__.py", line 79, in run
+2026-12-03T15:59:15.509024Z ERROR inference     written = ForecastRepository(self.storage).save(run, forecasts)
+2026-12-03T15:59:15.509056Z ERROR inference   File "/app/src/winterload/repository/forecast.py", line 35, in save
+2026-12-03T15:59:15.509087Z ERROR inference     self._storage.append(RUN_TABLE, pd.DataFrame([{
+2026-12-03T15:59:15.509117Z ERROR inference     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.509150Z ERROR inference         "id": run.id, "started_at": run.started_at, "completed_at": run.completed_at,
+2026-12-03T15:59:15.509181Z ERROR inference         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.509212Z ERROR inference         "target_day": run.target_day, "run_type": run.run_type,
+2026-12-03T15:59:15.509245Z ERROR inference         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.509275Z ERROR inference         "kestra_execution_id": run.kestra_execution_id,
+2026-12-03T15:59:15.509306Z ERROR inference         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.509335Z ERROR inference     }]))
+2026-12-03T15:59:15.509360Z ERROR inference     ^^^^
+2026-12-03T15:59:15.509402Z ERROR inference   File "/app/src/winterload/storage/bigquery.py", line 124, in append
+2026-12-03T15:59:15.509434Z ERROR inference     self.client.load_table_from_dataframe(df, self.table_id(table), job_config=job_config).result()
+2026-12-03T15:59:15.509467Z ERROR inference     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.509528Z ERROR inference   File "/app/.venv/lib/python3.14/site-packages/google/cloud/bigquery/client.py", line 2982, in load_table_from_dataframe
+2026-12-03T15:59:15.509561Z ERROR inference     return self.load_table_from_file(
+2026-12-03T15:59:15.509591Z ERROR inference            ~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-03T15:59:15.509618Z ERROR inference         tmpfile,
+2026-12-03T15:59:15.509646Z ERROR inference         ^^^^^^^^
+2026-12-03T15:59:15.509673Z ERROR inference     ...<9 lines>...
+2026-12-03T15:59:15.509699Z ERROR inference         timeout=timeout,
+2026-12-03T15:59:15.509725Z ERROR inference         ^^^^^^^^^^^^^^^^
+2026-12-03T15:59:15.509751Z ERROR inference     )
+2026-12-03T15:59:15.509775Z ERROR inference     ^
+2026-12-03T15:59:15.509807Z ERROR inference   File "/app/.venv/lib/python3.14/site-packages/google/cloud/bigquery/client.py", line 2740, in load_table_from_file
+2026-12-03T15:59:15.509857Z ERROR inference     raise exceptions.from_http_response(exc.response)
+2026-12-03T15:59:15.509899Z ERROR inference google.api_core.exceptions.BadRequest: 400 POST https://bigquery.googleapis.com/upload/bigquery/v2/projects/winterload/jobs?uploadType=multipart: Provided Schema does not match Table winterload:winterload.winterload_forecast_runs. Cannot add fields (field: run_type)
+2026-12-03T15:59:16.530767Z ERROR inference Command failed with exit code 1
+2026-12-03T15:59:16.530767Z ERROR inference io.kestra.core.models.tasks.runners.TaskException: Command failed with exit code 1
+2026-12-03T16:02:45.388207Z WARN inference py.warnings: /app/.venv/lib/python3.14/site-packages/mlflow/utils/yaml_utils.py:43: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+  with codecs.open(yaml_file_name, mode="w", encoding=ENCODING) as yaml_file:
+
+2026-12-03T16:02:45.836889Z ERROR inference InferencePipeline: INFERENCE: challenger failed: ModelNotRegistered: winterload-load-forecast has no alias 'challenger' on http://mlflow-internal:5000 yet. champion_challenger sets `champion` and `challenger`.
+2026-12-03T16:02:50.420965Z INFO inference InferencePipeline: INFERENCE: run ee7f112d-54de-4403-8496-a263ad27e5a5 (manual) for 2026-12-04 (24 hour(s)) wrote 48 forecast row(s) for champion, baseline
+2026-12-03T16:02:50.421249Z ERROR inference winterload.pipeline: InferenceIncomplete: 2026-12-04: challenger failed (ModelNotRegistered)
+2026-12-03T16:02:51.769944Z ERROR inference io.kestra.core.models.tasks.runners.TaskException: Command failed with exit code 1
+2026-12-03T16:02:51.769944Z ERROR inference Command failed with exit code 1
+2026-12-03T16:07:00.449555Z WARN inference py.warnings: /app/.venv/lib/python3.14/site-packages/mlflow/utils/yaml_utils.py:43: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+  with codecs.open(yaml_file_name, mode="w", encoding=ENCODING) as yaml_file:
+
+2026-12-03T16:07:01.064312Z WARN inference py.warnings: /app/.venv/lib/python3.14/site-packages/mlflow/utils/yaml_utils.py:43: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+  with codecs.open(yaml_file_name, mode="w", encoding=ENCODING) as yaml_file:
+
+2026-12-03T16:07:06.650592Z INFO inference InferencePipeline: INFERENCE: run 169dcfbe-fc1d-4d57-96d9-789a28b882c1 (manual) for 2026-12-04 (24 hour(s)) wrote 72 forecast row(s) for champion, challenger, baseline

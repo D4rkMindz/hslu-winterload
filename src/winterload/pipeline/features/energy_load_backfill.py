@@ -13,7 +13,7 @@ import pandas as pd
 # leaves the SeaweedFS S3 credentials unset and historical retrieval fails with NoCredentialsError.
 from winterload.config import settings  # noqa: F401
 from winterload.forecast.features.completeness import LOAD_FLOOR_MW, implausible_load
-from winterload.pipeline.features import DEFAULT_END_DATE, DEFAULT_START_DATE, BackfillPipeline, retry
+from winterload.pipeline.features import BackfillPipeline, retry
 from winterload.source.entso_e import EnergyLoadRecord, EntsoE
 
 FEATURE_COLUMNS = ["event_timestamp", "bidding_zone_id", "quantity", "unit"]
@@ -72,26 +72,3 @@ class EnergyLoadBackfill(BackfillPipeline):
                 failed += 1
             day += dt.timedelta(days=1)
         self.report(written, skipped, failed)
-
-
-def main() -> None:
-    import argparse
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "-s", "--start", type=dt.date.fromisoformat, default=DEFAULT_START_DATE,
-        help=f"default: {DEFAULT_START_DATE.isoformat()}",
-    )
-    parser.add_argument(
-        "-e", "--end", type=dt.date.fromisoformat, default=DEFAULT_END_DATE,
-        help=f"default: {DEFAULT_END_DATE.isoformat()}",
-    )
-    parser.add_argument("-f", "--force", action="store_true", help="re-fetch days that already have a file")
-    args = parser.parse_args()
-
-    written, skipped, failed = EnergyLoadBackfill().run(
-        args.start, args.end, force=args.force)
-
-
-if __name__ == "__main__":
-    main()

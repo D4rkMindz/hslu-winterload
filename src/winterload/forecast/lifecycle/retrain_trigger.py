@@ -14,7 +14,10 @@ from dataclasses import dataclass
 
 from winterload.forecast.evaluation.splits import TEST_END, training_windows
 
-RETRAIN_BASELINE_RATIO = 0.9
+# MS2 point B1: 0.9 fired on the summer average of the season replay (model 7.61% against 0.9 x 7.96% = 7.16%) and left
+# 0.33 points in winter. 1.0 fires only when the model no longer beats the seasonal-naive baseline: none of the three
+# season averages (model/baseline 0.87 winter, 0.75 transition, 0.96 summer), but the replayed July week (5.85/5.49%).
+RETRAIN_BASELINE_RATIO = 1.0
 ROLLING_WINDOW_DAYS = 7
 # Both MAPEs score the same rows, so a gap stays fair. Below 5 days the result says little.
 MIN_MONITORING_HOURS = 5 * 24

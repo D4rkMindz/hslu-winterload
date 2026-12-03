@@ -113,13 +113,10 @@ tf-apply:
 # Jupyter Lab
 ########################################################################################################################
 JUPYTER_PORT := 8888
-# password for local: do not yap to me about a failure of setup / failing runs!
-# for hashing your own: run
+# The hash of the local development password (the password itself is not in the repository), fixed so the PyCharm IDE
+# can always connect. For your own: run
 #  $ uv run python -c "from jupyter_server.auth import passwd; print(passwd('<your password>'))"
-#  > argon2:$argon2id$v=19$m=10240,t=10,p=8$yqO/ISF45iJk38QaWUVOuQ$ZIxTrQ0Ct/RWe7TyEybtE9hAa4wsEnNdkbMmyEer16s
 # copy the hash and replace $ with $$
-# In case that was not clear: this password is for development only and persisted in the code so the PyCharm IDE can
-# always connect to it using the same password.
 JUPYTER_HASH := argon2:$$argon2id$$v=19$$m=10240,t=10,p=8$$Xa2mjPSWhJy8A7Vy5nYmBw$$9iilAA2NCe4INirkTUXnazwycTdBmJWLjLm+o+6LkzY
 
 lab:

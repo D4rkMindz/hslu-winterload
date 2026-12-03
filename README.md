@@ -255,7 +255,7 @@ uv run winterload -p monitoring
 ```
 
 It has two steps. `retrain_monitor` scores the model and the seasonal-naive baseline on the last 7 days, and measures the
-drift of the same days with Evidently (`drift_report`). It runs champion/challenger when the model's MAPE exceeds 0.9 x the
+drift of the same days with Evidently (`drift_report`). It runs champion/challenger when the model's MAPE exceeds the
 baseline's, or when at least half of the monitored columns (target, load lags, weather, calendar) drifted. Until the final test
 the drift reference is the data `champion_eval` trained on, afterwards the same weeks one year earlier: before that, those
 weeks lie in the closed test year. `publication_probe` appends how late the load and weather sources publish to the result
@@ -326,6 +326,15 @@ make lint   # uv run ruff check .
 
 `.github/workflows/ci.yml` runs both on every pull request and push to `main`. `publish-image.yml` publishes the image for
 atc only after CI passed on `main`.
+
+The image idles (`sleep infinity`) so that `docker compose up` starts no pipeline. To run one stage in it, pass the CLI as
+the command, the same way the Kestra flows do:
+
+```shell
+docker compose --env-file .env --env-file .env.docker run --rm winterload winterload -p monitoring
+```
+
+`winterload -h` lists the stages (`-p`) and their options.
 
 # Data access and results
 

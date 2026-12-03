@@ -1,0 +1,233 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage{needspace}
+
+% -------------------------------------------------
+% HSLU-like Proposal Template (MLOPS HS26)
+% -------------------------------------------------
+
+% ---------- Encoding & Typography ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Page Layout ----------
+\usepackage[a4paper,margin=15mm]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+% ---------- Colors ----------
+\usepackage{xcolor}
+\definecolor{hsluRed}{HTML}{E30613}
+\definecolor{hsluDark}{HTML}{222222}
+\definecolor{hsluGray}{HTML}{666666}
+\definecolor{lineGray}{HTML}{D9D9D9}
+\definecolor{boxGray}{HTML}{F5F5F5}
+
+% ---------- Graphics & Tables ----------
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+
+% ---------- Headers/Footers ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Hochschule Luzern \textbar\ Informatik}
+\rhead{\small MLOPS HS26 Proposal}
+\cfoot{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{lineGray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- Section Style ----------
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\color{hsluDark}}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{hsluDark}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.2em}
+
+% ---------- Hyperlinks ----------
+\usepackage[colorlinks=True, linkcolor=blue, urlcolor=blue]{hyperref}
+
+% ---------- Utility ----------
+\newcommand{\blankline}{\vspace{0.2em}{\color{lineGray}\hrule}\vspace{0.55em}}
+\newcommand{\fieldlabel}[1]{\textbf{#1}\vspace{0.15em}}
+\newcommand{\hsluwordmark}{%
+  {\fontsize{22}{24}\selectfont\bfseries\textcolor{black}{HSLU}}%
+}
+\newcommand{\proposaltype}{%
+  {\fontsize{13}{15}\selectfont\bfseries Project Proposal}
+}
+\newcommand{\moduleline}{%
+  {\fontsize{11}{13}\selectfont I.BA\_MLOPS\_MM.H2601}
+}
+\newcommand{\repourl}{%
+  https://github.com/D4rkMindz/hslu-winterload
+}
+\newcommand{\draft}[1]{\colorbox{yellow}{tbd: #1}}
+
+\begin{document}
+
+% =========================
+% Cover / Title Area
+% =========================
+\begin{minipage}[t]{0.62\textwidth}
+    \hsluwordmark\\[-1mm]
+    {\small\color{hsluGray}Hochschule Luzern}\\[-0.5mm]
+    {\small\color{hsluGray}Departement Informatik}\\
+    {\small\color{hsluGray}Student: Björn Pfoster}
+\end{minipage}
+
+\vspace{0.6em}
+{\raggedright\LARGE\bfseries\color{hsluDark} WinterLoad: Day-Ahead Forecasting of Swiss Electricity Demand\par}
+\vspace{0.1em}
+{\small\color{hsluGray}Project proposal, version 2 (MS3, 03.12.2026) \textbar\ I.BA\_MLOPS\_MM.H2601, HS26\par}
+
+% ===========================================================================
+\section{Problem statement} \label{problem}
+Every morning at 08:00 Swiss time, forecast Switzerland's \textbf{total hourly electricity load (MW)} for all 24 hours of the \textbf{next calendar day} (horizon 16 - 39\,h ahead).
+
+\textbf{Stakeholders:} traders, balance-group managers and energy-aware consumers who plan one day ahead; the target is the
+same quantity a day-ahead market bid is based on.
+\textbf{Scope:} national load, bidding zone CH, hourly resolution, one forecast run per day.
+
+\textbf{Baseline and success criterion} The baseline is the \emph{seasonal-naive} forecast (load at the same hour one
+week earlier). On a held-out year (23.09.2025--23.09.2026, 8\,782 hours) it reaches \textbf{MAPE 7.6\,\%} (MAE 590\,MW);
+48\,h persistence is worse (MAPE 9.2\,\%). \textbf{Success Definition} A MAPE of \textbf{$\le$\,5.12\,\%} on the same held-out year, read once at the end, and
+this advantage maintained live (rolling 7-day MAPE below the rolling baseline) once the system runs daily.
+The bar sits 10\,\% below the VALIDATION MAPE of a preliminary, untuned LightGBM model (calendar, 48\,h/168\,h lags and
+archived weather forecasts; 5.68\,\%), i.e.\ 33\,\% below the baseline. Version 1 set 6.5\,\%, which that untuned model
+already met; the project's focus stays the automated system around the model.
+
+% ===========================================================================
+\section{Originality \& motivation} \label{originality}
+\textbf{Why this problem:} Switzerland's \emph{winter electricity gap} is a recurring national topic: in winter the country
+imports power while demand is highest (mean load Nov--Feb 8.5\,GW vs.\ 7.2\,GW in Jun--Aug, 2022--2026).
+A demand forecast is the first building block for any statement about that gap.
+
+\textbf{What makes it different:} (1) the project runs Oct--Jan, i.e.\ straight into the heating season, so the system
+\emph{will} face real, predictable data drift (monthly baseline MAPE ranges from 4.6\,\% to 10.8\,\% over the year):
+the monitoring and retraining parts are tested on a real event, not on a synthetic one;
+(2) training features are built from \emph{archived weather forecasts} instead of observed weather, so the model is
+trained on exactly the kind of input it sees in production (no hidden training--serving skew).
+
+% ===========================================================================
+\section{Data source \& features} \label{source}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Load (label)} & Energy-Charts API (Fraunhofer ISE), \texttt{/public\_power?country=ch}, field \texttt{Load}. Public
+REST API, no key, no scraping. Hourly values, updated within a few hours. Fallback: ENTSO-E Transparency Platform (free token). \\
+\textbf{Weather} & Open-Meteo: \emph{Forecast API} for live runs, \emph{Historical Forecast API} (archived forecasts,
+available from 2022) for backfill. No key, free for non-commercial use. Zurich, Geneva, Basel, Bern. \\
+\textbf{Volume} & Load history available since 2015; used from 01.2022 (start of the forecast archive):
+41\,447 hourly rows today, no gaps; grows by 24 rows/day ($\approx$\,8\,760/year). \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Labels} \label{source.labels}
+measured national load of hour $t$, published by Energy-Charts after the fact. It is a physical
+measurement, not a rule applied to the features, and it arrives about one day after the forecast, which enables live
+evaluation. \textbf{Class imbalance:} not applicable (regression); public holidays are rare and evaluated separately.
+
+\subsection{Named features} \label{source.features}
+(one row per target hour):
+\begin{itemize}
+  \item \textit{Calendar:} \texttt{hour\_local}, \texttt{day\_of\_week}, \texttt{month}, \texttt{is\_holiday\_ch}
+        (Python \texttt{holidays} package), known in advance.
+  \item \textit{Autoregressive:} \texttt{load\_lag\_48h}, \texttt{load\_lag\_168h}, \texttt{load\_mean\_7d} (7-day mean ending 48\,h before $t$).
+  \item \textit{Weather forecast for hour $t$} (mean of the four cities): \texttt{temp\_2m},
+        \texttt{heating\_degree} $=\max(0, 18^\circ\mathrm{C} - \texttt{temp\_2m})$, \texttt{cloud\_cover},
+        \texttt{shortwave\_radiation} (rooftop PV lowers the measured load on sunny days).
+\end{itemize}
+
+\subsection{Leakage and split} \label{source.split}
+\emph{Out-of-time split:} train 01.2022--22.09.2025, test 23.09.2025--23.09.2026; tuning only with
+\texttt{TimeSeriesSplit} inside the training period.
+\emph{Lags:} at 08:00 on day $D{-}1$ the newest load value is only a few hours old, so no lag shorter than 48\,h is used
+(a lag of 24\,h would read values that do not exist yet); a unit test enforces this.
+\emph{Weather:} using observed weather for training would leak the future; archived forecasts avoid this.
+\emph{Skew:} feature definitions live in one module used by training and inference.
+
+% ===========================================================================
+\needspace{9cm}
+\section{System design} \label{design}
+
+\begin{center}
+\begin{tikzpicture}[
+    font=\footnotesize, x=1cm, y=1cm,
+    box/.style={draw, thick, rounded corners=3pt, align=center, text width=25mm, minimum height=11mm, inner sep=2pt},
+    src/.style={box, thin, draw=Gray, fill=Gray!10, text width=23mm, minimum height=9mm},
+    pipe/.style={box, draw=NavyBlue, fill=NavyBlue!10},
+    store/.style={box, draw=OliveGreen, fill=OliveGreen!12, rounded corners=0pt},
+    ui/.style={box, draw=BurntOrange, fill=BurntOrange!12},
+    mon/.style={box, draw=Purple, fill=Purple!8},
+    arr/.style={-{Stealth[length=2mm]}, thick},
+    lab/.style={font=\scriptsize\itshape, text=Gray, inner sep=1.5pt}
+  ]
+  % live sources
+  \node[src] (ec) at (0, 0.75) {\textbf{Energy-Charts}\\\scriptsize API: hourly CH load};
+  \node[src] (om) at (0,-0.75) {\textbf{Open-Meteo}\\\scriptsize API: weather forecasts};
+  % FTI pipelines and stores
+  \node[pipe]  (fp)  at (3.4, 0)    {\textbf{1 Feature pipeline}\\\scriptsize daily cron + backfill};
+  \node[store] (fs)  at (6.8, 0)    {\textbf{Feature store}\\\scriptsize versioned Parquet};
+  \node[pipe]  (ip)  at (10.4, 1.5) {\textbf{3 Inference pipeline}\\\scriptsize daily 08:00 cron,\\stores forecasts};
+  \node[ui]    (ui)  at (14.4, 1.5) {\textbf{UI}\\\scriptsize forecast vs.\ actual, model version, drift};
+  \node[pipe]  (tp)  at (10.4,-1.5) {\textbf{2 Training pipeline}\\\scriptsize weekly cron or trigger};
+  \node[store] (mr)  at (14.4,-1.5) {\textbf{Model registry}\\\scriptsize MLflow, alias \texttt{@champion}};
+  \node[mon]   (mon) at (10.4,-3.4) {\textbf{Monitoring}\\\scriptsize daily: Evidently drift, rolling MAPE};
+  % data flow
+  \draw[arr] (ec.east) -- ($(fp.west)+(0,0.25)$);
+  \draw[arr] (om.east) -- ($(fp.west)+(0,-0.25)$);
+  \draw[arr] (fp) -- node[lab, above]{write} (fs);
+  \draw[arr] ($(fs.east)+(0,0.2)$) -- ++(0.4,0) |- node[lab, pos=0.78, above]{read} (ip.west);
+  \draw[arr] ($(fs.east)+(0,-0.2)$) -- ++(0.4,0) |- node[lab, pos=0.78, above]{read} (tp.west);
+  \draw[arr] (tp) -- node[lab, above]{register} (mr);
+  \draw[arr] (mr.north west) -- node[lab, right, pos=0.45]{load best} (ip.south east);
+  \draw[arr] (ip) -- node[lab, above]{forecasts} (ui);
+  % monitoring loop
+  \draw[arr, Purple, dashed] (fs.south) |- node[lab, pos=0.3, left, align=right]{forecasts vs.\\actuals, features} (mon.west);
+  \draw[arr, Purple, dashed] (mon) -- node[lab, right]{retrain trigger} (tp);
+  % orchestration frame
+  \begin{scope}[on background layer]
+    \node[draw=Gray, dashed, rounded corners=4pt, inner sep=2.5mm, fit=(fp)(ip)(ui)(tp)(mr)(mon),
+          label={[font=\scriptsize, text=Gray, anchor=north east]south east:all jobs scheduled by GitHub Actions (cron), one Docker image}] {};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\vspace{-2pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.3cm}X@{}}
+\toprule
+\textbf{Layer} & \textbf{Choice} & \textbf{Why} \\
+\midrule
+Orchestration & GitHub Actions (cron) & Free, versioned with the code, no scheduler server to run. \\
+Feature store & Parquet in a Hugging Face Dataset repo & Every write is a commit, so every feature version is kept; free; accepted ``poor man's'' store. \\
+Tracking \& registry & MLflow, hosted on DagsHub & Tool used in the course; aliases give a clear champion/challenger promotion; no own server. \\
+Model & LightGBM regressor & Strong on tabular data, trains in seconds inside a CI runner. \\
+Serving \& UI & Streamlit in Docker on HF Spaces & Free cloud deployment; same Docker image as the pipelines. \\
+Monitoring & Evidently + rolling MAPE & Feature drift before labels arrive, real error once they do. \\
+Quality & \texttt{uv.lock}, Dockerfile, \texttt{pytest} in CI & Pinned, reproducible, tested (no-leakage and no-gap tests). \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Retraining:} weekly cron, plus an extra run when the 7-day MAPE exceeds 8\,\% or Evidently flags feature drift;
+a new model becomes \texttt{@champion} only if it beats the current one on the most recent 8 weeks.
+\textbf{Optional stretch goals} (only after the core FTI system runs): Hopsworks instead of Parquet, a FastAPI prediction
+endpoint, a Grafana dashboard, probabilistic (quantile) forecasts.
+\textbf{The repository is public} at \url{\repourl}.
+
+\end{document}
