@@ -120,7 +120,7 @@ JUPYTER_PORT := 8888
 # copy the hash and replace $ with $$
 # In case that was not clear: this password is for development only and persisted in the code so the PyCharm IDE can
 # always connect to it using the same password.
-JUPYTER_HASH := argon2:$argon2id$v=19$m=10240,t=10,p=8$Xa2mjPSWhJy8A7Vy5nYmBw$9iilAA2NCe4INirkTUXnazwycTdBmJWLjLm+o+6LkzY
+JUPYTER_HASH := argon2:$$argon2id$$v=19$$m=10240,t=10,p=8$$Xa2mjPSWhJy8A7Vy5nYmBw$$9iilAA2NCe4INirkTUXnazwycTdBmJWLjLm+o+6LkzY
 
 lab:
 	@uv run jupyter lab --ServerApp.port=$(JUPYTER_PORT) --ServerApp.port_retries=0 --PasswordIdentityProvider.hashed_password='$(JUPYTER_HASH)'
