@@ -1,0 +1,51 @@
+2026-11-06T10:54:21.100518Z ERROR monitoring Traceback (most recent call last):
+2026-11-06T10:54:21.103059Z ERROR monitoring   File "/app/.venv/bin/winterload", line 10, in <module>
+2026-11-06T10:54:21.103643Z ERROR monitoring     sys.exit(main())
+2026-11-06T10:54:21.103721Z ERROR monitoring              ~~~~^^
+2026-11-06T10:54:21.103836Z ERROR monitoring   File "/app/src/winterload/pipeline/__init__.py", line 64, in main
+2026-11-06T10:54:21.103875Z ERROR monitoring     run_all([stages[name] for name in selected])
+2026-11-06T10:54:21.103931Z ERROR monitoring     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T10:54:21.103965Z ERROR monitoring   File "/app/src/winterload/pipeline/__init__.py", line 28, in run_all
+2026-11-06T10:54:21.103996Z ERROR monitoring     step()
+2026-11-06T10:54:21.104027Z ERROR monitoring     ~~~~^^
+2026-11-06T10:54:21.104075Z ERROR monitoring   File "/app/src/winterload/pipeline/__init__.py", line 61, in <lambda>
+2026-11-06T10:54:21.104109Z ERROR monitoring     "monitoring": lambda: MonitoringPipeline.run_all(),
+2026-11-06T10:54:21.104141Z ERROR monitoring                           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-11-06T10:54:21.104174Z ERROR monitoring   File "/app/src/winterload/pipeline/base.py", line 63, in run_all
+2026-11-06T10:54:21.104206Z ERROR monitoring     pipelines = Pipeline._discover_pipelines(pipeline_class=cls)
+2026-11-06T10:54:21.104238Z ERROR monitoring   File "/app/src/winterload/pipeline/base.py", line 41, in _discover_pipelines
+2026-11-06T10:54:21.104271Z ERROR monitoring     importlib.import_module(module_info.name)
+2026-11-06T10:54:21.104304Z ERROR monitoring     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+2026-11-06T10:54:21.104336Z ERROR monitoring   File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+2026-11-06T10:54:21.104368Z ERROR monitoring     return _bootstrap._gcd_import(name[level:], package, level)
+2026-11-06T10:54:21.104399Z ERROR monitoring            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T10:54:21.104431Z ERROR monitoring   File "<frozen importlib._bootstrap>", line 1398, in _gcd_import
+2026-11-06T10:54:21.104464Z ERROR monitoring   File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+2026-11-06T10:54:21.104496Z ERROR monitoring   File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+2026-11-06T10:54:21.104529Z ERROR monitoring   File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+2026-11-06T10:54:21.104562Z ERROR monitoring   File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+2026-11-06T10:54:21.104594Z ERROR monitoring   File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+2026-11-06T10:54:21.104627Z ERROR monitoring   File "/app/src/winterload/pipeline/monitoring/publication_probe.py", line 15, in <module>
+2026-11-06T10:54:21.104662Z ERROR monitoring     from winterload.forecast.evaluation.backtest import compare_load_versions, observe_publication, observe_weather_run
+2026-11-06T10:54:21.104694Z ERROR monitoring   File "/app/src/winterload/forecast/evaluation/backtest.py", line 16, in <module>
+2026-11-06T10:54:21.104726Z ERROR monitoring     from winterload.forecast.model.preliminary import PreliminaryModel
+2026-11-06T10:54:21.104760Z ERROR monitoring   File "/app/src/winterload/forecast/model/preliminary.py", line 3, in <module>
+2026-11-06T10:54:21.104828Z ERROR monitoring     import lightgbm as lgb
+2026-11-06T10:54:21.104865Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/lightgbm/__init__.py", line 11, in <module>
+2026-11-06T10:54:21.104897Z ERROR monitoring     from .basic import Booster, Dataset, EvalResult, Sequence, register_logger
+2026-11-06T10:54:21.104929Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/lightgbm/basic.py", line 9, in <module>
+2026-11-06T10:54:21.104961Z ERROR monitoring     from .libpath import _LIB  # isort: skip
+2026-11-06T10:54:21.104990Z ERROR monitoring     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T10:54:21.105022Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/lightgbm/libpath.py", line 49, in <module>
+2026-11-06T10:54:21.106001Z ERROR monitoring     _LIB = ctypes.cdll.LoadLibrary(_find_lib_path()[0])
+2026-11-06T10:54:21.106108Z ERROR monitoring   File "/usr/local/lib/python3.14/ctypes/__init__.py", line 552, in LoadLibrary
+2026-11-06T10:54:21.106151Z ERROR monitoring     return self._dlltype(name)
+2026-11-06T10:54:21.106187Z ERROR monitoring            ~~~~~~~~~~~~~^^^^^^
+2026-11-06T10:54:21.106221Z ERROR monitoring   File "/usr/local/lib/python3.14/ctypes/__init__.py", line 433, in __init__
+2026-11-06T10:54:21.106255Z ERROR monitoring     self._handle = self._load_library(name, mode, handle, winmode)
+2026-11-06T10:54:21.106294Z ERROR monitoring                    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T10:54:21.106328Z ERROR monitoring   File "/usr/local/lib/python3.14/ctypes/__init__.py", line 473, in _load_library
+2026-11-06T10:54:21.106359Z ERROR monitoring     return _dlopen(name, mode)
+2026-11-06T10:54:21.106393Z ERROR monitoring OSError: libgomp.so.1: cannot open shared object file: No such file or directory
+2026-11-06T10:54:28.310847Z ERROR monitoring io.kestra.core.models.tasks.runners.TaskException: Command failed with exit code 1
+2026-11-06T10:54:28.310847Z ERROR monitoring Command failed with exit code 1

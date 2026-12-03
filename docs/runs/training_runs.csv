@@ -1,0 +1,5 @@
+run_id,run_name,started_at,status,promoted
+c60040bc7b0a4e84822698cd9ae855f4,champion_challenger,2026-11-19T12:16:12.829000+00:00,FINISHED,True
+7cd6cd38cdf04fa38e2d56f12ad02e05,champion_challenger,2026-11-26T10:47:43.276000+00:00,FINISHED,False
+84f73df39e954e5eb3d362a26ca5b2e4,drift_report,2026-11-19T12:22:23.300000+00:00,FINISHED,
+51bcecf488c044feabd57a6c04c1c6c2,retrain_monitor,2026-11-19T12:22:29.098000+00:00,FINISHED,
