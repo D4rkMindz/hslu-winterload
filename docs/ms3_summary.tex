@@ -63,11 +63,13 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
         ran in the last 24 hours, so the weekly flow and the trigger can't promote twice on one day.
         The drift step reached atc only with the image of 03.12. The MAPE trigger decided 8 times between 19.11 and
         03.12 and fired once (20.11).
-  \item \textbf{Open: live MAPE is far above validation.} The 7-day MAPE on atc was 110.6\% for 13--20.11 and has
-        fallen to 12.7\% for 26.11--03.12, against 5.68\% on VALIDATION. The seasonal-naive baseline scores 23--31\% on
-        the same windows (103.9\% on the first), and 6 of the 8 windows hold fewer than the 168 hours of a full week. I
-        have not found the cause yet. I will find and fix it in the next iteration, before MS4, and until then I don't
-        read these live numbers as model quality.
+  \item \textbf{Found: why live MAPE was far above validation.} The 7-day MAPE on atc was 110.6\% for 13--20.11
+        (baseline 103.9\%), and the champion/challenger holdouts scored 18--21\%, against 5.68\% on VALIDATION. The
+        source broke on 16--17.11: the Swiss load sticks at 24\,781\,MW for 7 hours, then at 672\,MW for 15
+        (Energy-Charts shows the same). Ingestion only had a floor of 2\,000\,MW, so the 25\,GW hours entered the
+        labels and the lags. \path{forecast/features/completeness.py} now rejects loads outside 2\,000--15\,000\,MW, at
+        ingestion and when reading. On the public series this brings the 8-week baseline MAPE from 25\% back to
+        8.7--9.7\%. Next: a forced backfill of the stored days and a manual champion/challenger.
   \item \textbf{CI.} Ruff and 220 tests run on every pull request and push, and the image for atc is only
         published after they passed. The tests include an end-to-end tuning run against a throwaway MLflow.
   \item \textbf{What it cost.} LightGBM starts one thread per core. On my 16-core machine, 2000 trees with 255 leaves
@@ -135,6 +137,8 @@ I deleted the \texttt{main()} functions of the feature modules. The \texttt{wint
 
 \point{E3}{Proposal v2}{Changed}{\path{docs/proposal.tex}}
 \path{docs/proposal.pdf} is now version 2: the title \emph{WinterLoad: Day-Ahead Forecasting of Swiss Electricity Demand},
-the HS26 header, and $\le$\,5.12\% MAPE on the held-out year as the success target in place of 6.5\%.
+the HS26 header, and $\le$\,5.12\% MAPE on the held-out year as the success target in place of 6.5\%
+(\texttt{FINAL\_TARGET\_MAPE} in \path{forecast/lifecycle/final_test.py} too). It also names the Single Runs weather
+archive, the baseline-relative trigger and the stack as built, and has the originality check back.
 
 \end{document}
