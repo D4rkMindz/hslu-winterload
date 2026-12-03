@@ -12,13 +12,13 @@ You need a browser and a login for https://atc.darker.dev. The Kestra API return
 page with Cmd+S as a raw JSON file.
 
 1. Sign in at https://atc.darker.dev in the browser.
-2. Open this URL and save the page as `evidence/inbox/executions.json`:
+2. Open this URL and save the page as `../../evidence`:
 
    ```
    https://atc.darker.dev/api/v1/main/executions/search?filters[namespace][PREFIX]=winterload&filters[startDate][GREATER_THAN_OR_EQUAL_TO]=2026-11-06T00:00:00Z&size=1000
    ```
 
-3. Open this URL and save the page as `evidence/inbox/logs_1.json`:
+3. Open this URL and save the page as `../../evidence`:
 
    ```
    https://atc.darker.dev/api/v1/main/logs/search?filters[namespace][PREFIX]=winterload&filters[startDate][GREATER_THAN_OR_EQUAL_TO]=2026-11-06T00:00:00Z&filters[level][GREATER_THAN_OR_EQUAL_TO]=INFO&size=1000&page=1
@@ -27,7 +27,7 @@ page with Cmd+S as a raw JSON file.
    The logs endpoint rejects `size` above 1000, so logs come in pages. Change `page=1` to `page=2` and save as
    `logs_2.json`, then continue with `page=3` and so on until a page shows an empty `results` list. Keep that
    empty page out of the folder or keep it, either works.
-4. Run `make evidence`. It reads `evidence/inbox/` (override with `make evidence FROM=some/folder`) and rewrites the
+4. Run `make evidence`. It reads `../../evidence` (override with `make evidence FROM=some/folder`) and rewrites the
    files in this folder.
 5. Review `git diff docs/runs` and commit the result.
 

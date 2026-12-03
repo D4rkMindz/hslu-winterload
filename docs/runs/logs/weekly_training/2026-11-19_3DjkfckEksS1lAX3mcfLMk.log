@@ -1,0 +1,172 @@
+2026-11-19T11:37:01.169709Z INFO training 2026-11-19 12:37:01,167 INFO     TrainingPipeline: === preliminary_training ===
+2026-11-19T11:37:12.310872Z INFO training 2026-11-19 12:37:12,310 INFO     TrainingPipeline: TRAINING: 11329 train row(s), 1872 validation row(s)
+2026-11-19T11:37:12.460067Z INFO training 2026-11-19 12:37:12,459 INFO     TrainingPipeline: TRAINING: preliminary model validation MAPE = 5.6843%; a tuned model must reach <= 5.1159% on VALIDATION (10% relative improvement) before the final test year may be touched (see winterload.pipeline.training.final_test_guard)
+2026-11-19T11:37:13.468864Z ERROR training 2026/11/19 12:37:13 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+2026-11-19T11:37:13.469091Z ERROR training The git executable must be specified in one of the following ways:
+2026-11-19T11:37:13.469194Z ERROR training     - be included in your $PATH
+2026-11-19T11:37:13.469323Z ERROR training     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-19T11:37:13.469408Z ERROR training     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-19T11:37:13.469550Z ERROR training 
+2026-11-19T11:37:13.469633Z ERROR training All git commands will error until this is rectified.
+2026-11-19T11:37:13.469717Z ERROR training 
+2026-11-19T11:37:13.469774Z ERROR training This initial message can be silenced or aggravated in the future by setting the
+2026-11-19T11:37:13.469854Z ERROR training $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-19T11:37:13.469930Z ERROR training     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-19T11:37:13.470008Z ERROR training     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-19T11:37:13.470113Z ERROR training     - error|e|exception|raise|r|2: for a raised exception
+2026-11-19T11:37:13.470189Z ERROR training 
+2026-11-19T11:37:13.470245Z ERROR training Example:
+2026-11-19T11:37:13.470322Z ERROR training     export GIT_PYTHON_REFRESH=quiet
+2026-11-19T11:37:13.471989Z ERROR training 
+2026-11-19T11:37:13.472150Z ERROR training 2026/11/19 12:37:13 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+2026-11-19T11:37:13.472357Z ERROR training The git executable must be specified in one of the following ways:
+2026-11-19T11:37:13.472673Z ERROR training     - be included in your $PATH
+2026-11-19T11:37:13.472772Z ERROR training     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-19T11:37:13.472852Z ERROR training     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-19T11:37:13.472953Z ERROR training 
+2026-11-19T11:37:13.473009Z ERROR training All git commands will error until this is rectified.
+2026-11-19T11:37:13.473108Z ERROR training 
+2026-11-19T11:37:13.473161Z ERROR training This initial message can be silenced or aggravated in the future by setting the
+2026-11-19T11:37:13.473223Z ERROR training $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-19T11:37:13.473285Z ERROR training     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-19T11:37:13.473362Z ERROR training     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-19T11:37:13.473427Z ERROR training     - error|e|exception|raise|r|2: for a raised exception
+2026-11-19T11:37:13.473507Z ERROR training 
+2026-11-19T11:37:13.473561Z ERROR training Example:
+2026-11-19T11:37:13.473637Z ERROR training     export GIT_PYTHON_REFRESH=quiet
+2026-11-19T11:37:13.473792Z ERROR training 
+2026-11-19T11:37:13.473850Z ERROR training 2026/11/19 12:37:13 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+2026-11-19T11:37:13.473915Z ERROR training The git executable must be specified in one of the following ways:
+2026-11-19T11:37:13.473991Z ERROR training     - be included in your $PATH
+2026-11-19T11:37:13.474069Z ERROR training     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-19T11:37:13.474139Z ERROR training     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-19T11:37:13.474208Z ERROR training 
+2026-11-19T11:37:13.474262Z ERROR training All git commands will error until this is rectified.
+2026-11-19T11:37:13.474337Z ERROR training 
+2026-11-19T11:37:13.474388Z ERROR training This initial message can be silenced or aggravated in the future by setting the
+2026-11-19T11:37:13.474463Z ERROR training $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-19T11:37:13.474546Z ERROR training     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-19T11:37:13.474617Z ERROR training     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-19T11:37:13.474695Z ERROR training     - error|e|exception|raise|r|2: for a raised exception
+2026-11-19T11:37:13.474766Z ERROR training 
+2026-11-19T11:37:13.474810Z ERROR training Example:
+2026-11-19T11:37:13.474865Z ERROR training     export GIT_PYTHON_REFRESH=quiet
+2026-11-19T11:37:13.611717Z INFO training 🏃 View run preliminary_training at: http://mlflow-internal:5000/#/experiments/2/runs/81757cfb6ccf407283905057e33a980d
+2026-11-19T11:37:13.611947Z INFO training 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/2
+2026-11-19T11:37:13.631740Z INFO training 2026-11-19 12:37:13,631 INFO     TrainingPipeline: preliminary_training: done. Took 0:00:12.847186
+2026-11-19T11:37:13.631930Z INFO training 2026-11-19 12:37:13,631 INFO     TrainingPipeline: === champion_challenger ===
+2026-11-19T11:37:26.953038Z INFO training 2026-11-19 12:37:26,952 INFO     TrainingPipeline: CHAMPION/CHALLENGER: holdout 2026-09-24..2026-11-19 (1325 row(s)), champion MAPE=none yet, challenger MAPE=18.2906%: promoted
+2026-11-19T11:37:33.499135Z ERROR training 
+2026-11-19T11:37:33.499330Z ERROR training 2026/11/19 12:37:33 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-11-19T11:37:34.668402Z ERROR training 2026/11/19 12:37:34 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-11-19T11:37:34.668553Z ERROR training 2026/11/19 12:37:34 INFO mlflow.utils.environment: Detected uv project at /app. Attempting to export requirements via 'uv export'.
+2026-11-19T11:37:34.908792Z ERROR training 2026/11/19 12:37:34 INFO mlflow.utils.uv_utils: Exported 235 dependencies via uv
+2026-11-19T11:37:34.909008Z ERROR training 2026/11/19 12:37:34 INFO mlflow.utils.environment: Successfully exported 235 requirements from uv project. Skipping package capture based inference.
+2026-11-19T11:37:36.299831Z ERROR training 2026/11/19 12:37:36 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026-11-19T11:37:36.307711Z ERROR training /app/.venv/lib/python3.14/site-packages/mlflow/utils/file_utils.py:304: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+2026-11-19T11:37:36.307817Z ERROR training   with codecs.open(filename, mode="w", encoding=ENCODING) as handle:
+2026-11-19T11:37:36.937093Z ERROR training Successfully registered model 'winterload-load-forecast'.
+2026-11-19T11:37:36.976004Z INFO training 🏃 View run champion_challenger at: http://mlflow-internal:5000/#/experiments/2/runs/f4a790d53f6c4446bc3e53d471664ef8
+2026-11-19T11:37:36.976202Z INFO training 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/2
+2026-11-19T11:37:37.002073Z ERROR training Traceback (most recent call last):
+2026-11-19T11:37:37.004891Z ERROR training   File "/app/.venv/bin/winterload", line 10, in <module>
+2026-11-19T11:37:37.005059Z ERROR training     sys.exit(main())
+2026-11-19T11:37:37.005140Z ERROR training              ~~~~^^
+2026-11-19T11:37:37.005220Z ERROR training   File "/app/src/winterload/pipeline/__init__.py", line 64, in main
+2026-11-19T11:37:37.005292Z ERROR training     run_all([stages[name] for name in selected])
+2026-11-19T11:37:37.005363Z ERROR training     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-19T11:37:37.005432Z ERROR training   File "/app/src/winterload/pipeline/__init__.py", line 28, in run_all
+2026-11-19T11:37:37.005493Z ERROR training     step()
+2026-11-19T11:37:37.005556Z ERROR training     ~~~~^^
+2026-11-19T11:37:37.005627Z ERROR training   File "/app/src/winterload/pipeline/__init__.py", line 59, in <lambda>
+2026-11-19T11:37:37.005695Z ERROR training     "training": lambda: TrainingPipeline.run_all(),
+2026-11-19T11:37:37.005771Z ERROR training                         ~~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-11-19T11:37:37.005835Z ERROR training   File "/app/src/winterload/pipeline/base.py", line 72, in run_all
+2026-11-19T11:37:37.005909Z ERROR training     pipeline.run(*args, **kwargs)
+2026-11-19T11:37:37.005975Z ERROR training     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+2026-11-19T11:37:37.006060Z ERROR training   File "/app/src/winterload/pipeline/training/champion_challenger.py", line 71, in run
+2026-11-19T11:37:37.006134Z ERROR training     registry.promote(challenger, serving_model, challenger_mape, dt.datetime.now(dt.UTC))
+2026-11-19T11:37:37.006209Z ERROR training     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-19T11:37:37.006281Z ERROR training   File "/app/src/winterload/repository/champion.py", line 56, in promote
+2026-11-19T11:37:37.006362Z ERROR training     version = self._register(evaluation_model, "evaluation_model")
+2026-11-19T11:37:37.006434Z ERROR training   File "/app/src/winterload/repository/champion.py", line 67, in _register
+2026-11-19T11:37:37.006510Z ERROR training     info = mlflow.lightgbm.log_model(
+2026-11-19T11:37:37.006581Z ERROR training         model.estimator,
+2026-11-19T11:37:37.006656Z ERROR training     ...<3 lines>...
+2026-11-19T11:37:37.006721Z ERROR training         skops_trusted_types=SKOPS_TRUSTED_TYPES,
+2026-11-19T11:37:37.006780Z ERROR training     )
+2026-11-19T11:37:37.006844Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/lightgbm/__init__.py", line 471, in log_model
+2026-11-19T11:37:37.006903Z ERROR training     return Model.log(
+2026-11-19T11:37:37.006962Z ERROR training            ~~~~~~~~~^
+2026-11-19T11:37:37.007032Z ERROR training         artifact_path=artifact_path,
+2026-11-19T11:37:37.007119Z ERROR training         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-19T11:37:37.007196Z ERROR training     ...<20 lines>...
+2026-11-19T11:37:37.007272Z ERROR training         **kwargs,
+2026-11-19T11:37:37.007374Z ERROR training         ^^^^^^^^^
+2026-11-19T11:37:37.007430Z ERROR training     )
+2026-11-19T11:37:37.007494Z ERROR training     ^
+2026-11-19T11:37:37.007566Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/telemetry/track.py", line 24, in wrapper
+2026-11-19T11:37:37.007624Z ERROR training     return func(*args, **kwargs)
+2026-11-19T11:37:37.007685Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/models/model.py", line 1377, in log
+2026-11-19T11:37:37.007745Z ERROR training     registered_model = mlflow.tracking._model_registry.fluent._register_model(
+2026-11-19T11:37:37.007801Z ERROR training         f"models:/{model.model_id}",
+2026-11-19T11:37:37.007859Z ERROR training     ...<3 lines>...
+2026-11-19T11:37:37.007915Z ERROR training         tags=tags,
+2026-11-19T11:37:37.007970Z ERROR training     )
+2026-11-19T11:37:37.008038Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/tracking/_model_registry/fluent.py", line 273, in _register_model
+2026-11-19T11:37:37.008119Z ERROR training     create_version_response = _create_model_version(local_model_path)
+2026-11-19T11:37:37.008188Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/tracking/_model_registry/fluent.py", line 248, in _create_model_version
+2026-11-19T11:37:37.008248Z ERROR training     return client._create_model_version(
+2026-11-19T11:37:37.008301Z ERROR training            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-11-19T11:37:37.008356Z ERROR training         name=name,
+2026-11-19T11:37:37.008410Z ERROR training         ^^^^^^^^^^
+2026-11-19T11:37:37.008468Z ERROR training     ...<5 lines>...
+2026-11-19T11:37:37.008527Z ERROR training         model_id=model_id,
+2026-11-19T11:37:37.008606Z ERROR training         ^^^^^^^^^^^^^^^^^^
+2026-11-19T11:37:37.008668Z ERROR training     )
+2026-11-19T11:37:37.008732Z ERROR training     ^
+2026-11-19T11:37:37.008808Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/tracking/client.py", line 4652, in _create_model_version
+2026-11-19T11:37:37.008877Z ERROR training     return self._get_registry_client().create_model_version(
+2026-11-19T11:37:37.008935Z ERROR training            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-11-19T11:37:37.008989Z ERROR training         name=name,
+2026-11-19T11:37:37.009054Z ERROR training         ^^^^^^^^^^
+2026-11-19T11:37:37.009096Z ERROR training     ...<7 lines>...
+2026-11-19T11:37:37.009133Z ERROR training         model_id=model_id,
+2026-11-19T11:37:37.009168Z ERROR training         ^^^^^^^^^^^^^^^^^^
+2026-11-19T11:37:37.009201Z ERROR training     )
+2026-11-19T11:37:37.009235Z ERROR training     ^
+2026-11-19T11:37:37.009270Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/telemetry/track.py", line 24, in wrapper
+2026-11-19T11:37:37.009309Z ERROR training     return func(*args, **kwargs)
+2026-11-19T11:37:37.009359Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/tracking/_model_registry/client.py", line 268, in create_model_version
+2026-11-19T11:37:37.009397Z ERROR training     mv = self.store.create_model_version(
+2026-11-19T11:37:37.009431Z ERROR training         name,
+2026-11-19T11:37:37.009466Z ERROR training     ...<6 lines>...
+2026-11-19T11:37:37.009502Z ERROR training         model_id=model_id,
+2026-11-19T11:37:37.009535Z ERROR training     )
+2026-11-19T11:37:37.009576Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/store/model_registry/rest_store.py", line 311, in create_model_version
+2026-11-19T11:37:37.009612Z ERROR training     response_proto = self._call_endpoint(CreateModelVersion, req_body)
+2026-11-19T11:37:37.009650Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/store/model_registry/rest_store.py", line 68, in _call_endpoint
+2026-11-19T11:37:37.009685Z ERROR training     return super()._call_endpoint(
+2026-11-19T11:37:37.009724Z ERROR training            ~~~~~~~~~~~~~~~~~~~~~~^
+2026-11-19T11:37:37.009759Z ERROR training         api,
+2026-11-19T11:37:37.009793Z ERROR training         ^^^^
+2026-11-19T11:37:37.009826Z ERROR training     ...<2 lines>...
+2026-11-19T11:37:37.009859Z ERROR training         extra_headers=extra_headers,
+2026-11-19T11:37:37.009894Z ERROR training         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-19T11:37:37.009929Z ERROR training     )
+2026-11-19T11:37:37.009962Z ERROR training     ^
+2026-11-19T11:37:37.009999Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/store/model_registry/base_rest_store.py", line 42, in _call_endpoint
+2026-11-19T11:37:37.010062Z ERROR training     return call_endpoint(
+2026-11-19T11:37:37.010131Z ERROR training         self.get_host_creds(), endpoint, method, json_body, response_proto, extra_headers
+2026-11-19T11:37:37.010208Z ERROR training     )
+2026-11-19T11:37:37.010323Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/utils/rest_utils.py", line 676, in call_endpoint
+2026-11-19T11:37:37.010380Z ERROR training     response = verify_rest_response(
+2026-11-19T11:37:37.010433Z ERROR training         response,
+2026-11-19T11:37:37.010484Z ERROR training         endpoint,
+2026-11-19T11:37:37.010535Z ERROR training         expected_status=expected_status,
+2026-11-19T11:37:37.010609Z ERROR training     )
+2026-11-19T11:37:37.010690Z ERROR training   File "/app/.venv/lib/python3.14/site-packages/mlflow/utils/rest_utils.py", line 383, in verify_rest_response
+2026-11-19T11:37:37.010761Z ERROR training     raise RestException(json.loads(response.text))
+2026-11-19T11:37:37.010830Z ERROR training mlflow.exceptions.RestException: INTERNAL_ERROR: Permission denied
+2026-11-19T11:37:39.071280Z ERROR training io.kestra.core.models.tasks.runners.TaskException: Command failed with exit code 1
+2026-11-19T11:37:39.071280Z ERROR training Command failed with exit code 1

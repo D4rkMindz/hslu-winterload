@@ -1,0 +1,53 @@
+2026-11-06T11:18:37.576393Z INFO monitoring 2026-11-06 12:18:37,575 INFO     MonitoringPipeline: === retrain_monitor ===
+2026-11-06T11:18:42.207403Z ERROR monitoring Traceback (most recent call last):
+2026-11-06T11:18:42.208804Z ERROR monitoring   File "/app/.venv/bin/winterload", line 10, in <module>
+2026-11-06T11:18:42.208896Z ERROR monitoring     sys.exit(main())
+2026-11-06T11:18:42.208943Z ERROR monitoring              ~~~~^^
+2026-11-06T11:18:42.209038Z ERROR monitoring   File "/app/src/winterload/pipeline/__init__.py", line 64, in main
+2026-11-06T11:18:42.209084Z ERROR monitoring     run_all([stages[name] for name in selected])
+2026-11-06T11:18:42.209108Z ERROR monitoring     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T11:18:42.209129Z ERROR monitoring   File "/app/src/winterload/pipeline/__init__.py", line 28, in run_all
+2026-11-06T11:18:42.209147Z ERROR monitoring     step()
+2026-11-06T11:18:42.209164Z ERROR monitoring     ~~~~^^
+2026-11-06T11:18:42.209183Z ERROR monitoring   File "/app/src/winterload/pipeline/__init__.py", line 61, in <lambda>
+2026-11-06T11:18:42.209201Z ERROR monitoring     "monitoring": lambda: MonitoringPipeline.run_all(),
+2026-11-06T11:18:42.209218Z ERROR monitoring                           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-11-06T11:18:42.209235Z ERROR monitoring   File "/app/src/winterload/pipeline/base.py", line 72, in run_all
+2026-11-06T11:18:42.209251Z ERROR monitoring     pipeline.run(*args, **kwargs)
+2026-11-06T11:18:42.209266Z ERROR monitoring     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+2026-11-06T11:18:42.209282Z ERROR monitoring   File "/app/src/winterload/pipeline/monitoring/retrain_monitor.py", line 42, in run
+2026-11-06T11:18:42.209298Z ERROR monitoring     champion = registry.load_champion()
+2026-11-06T11:18:42.209316Z ERROR monitoring   File "/app/src/winterload/repository/champion.py", line 40, in load_champion
+2026-11-06T11:18:42.209334Z ERROR monitoring     version = self._client.get_model_version_by_alias(REGISTERED_MODEL_NAME, EVALUATION_ALIAS)
+2026-11-06T11:18:42.209353Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/mlflow/tracking/client.py", line 5820, in get_model_version_by_alias
+2026-11-06T11:18:42.209370Z ERROR monitoring     mv = self._get_registry_client().get_model_version_by_alias(name, alias)
+2026-11-06T11:18:42.209392Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/mlflow/tracking/_model_registry/client.py", line 475, in get_model_version_by_alias
+2026-11-06T11:18:42.209409Z ERROR monitoring     return self.store.get_model_version_by_alias(name, alias)
+2026-11-06T11:18:42.209425Z ERROR monitoring            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+2026-11-06T11:18:42.209446Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/mlflow/store/model_registry/rest_store.py", line 516, in get_model_version_by_alias
+2026-11-06T11:18:42.209491Z ERROR monitoring     response_proto = self._call_endpoint(GetModelVersionByAlias, req_body)
+2026-11-06T11:18:42.209514Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/mlflow/store/model_registry/rest_store.py", line 68, in _call_endpoint
+2026-11-06T11:18:42.209530Z ERROR monitoring     return super()._call_endpoint(
+2026-11-06T11:18:42.209546Z ERROR monitoring            ~~~~~~~~~~~~~~~~~~~~~~^
+2026-11-06T11:18:42.209560Z ERROR monitoring         api,
+2026-11-06T11:18:42.209574Z ERROR monitoring         ^^^^
+2026-11-06T11:18:42.209610Z ERROR monitoring     ...<2 lines>...
+2026-11-06T11:18:42.209634Z ERROR monitoring         extra_headers=extra_headers,
+2026-11-06T11:18:42.209654Z ERROR monitoring         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T11:18:42.209671Z ERROR monitoring     )
+2026-11-06T11:18:42.209687Z ERROR monitoring     ^
+2026-11-06T11:18:42.209710Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/mlflow/store/model_registry/base_rest_store.py", line 42, in _call_endpoint
+2026-11-06T11:18:42.209726Z ERROR monitoring     return call_endpoint(
+2026-11-06T11:18:42.209746Z ERROR monitoring         self.get_host_creds(), endpoint, method, json_body, response_proto, extra_headers
+2026-11-06T11:18:42.209762Z ERROR monitoring     )
+2026-11-06T11:18:42.209784Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/mlflow/utils/rest_utils.py", line 676, in call_endpoint
+2026-11-06T11:18:42.209801Z ERROR monitoring     response = verify_rest_response(
+2026-11-06T11:18:42.209818Z ERROR monitoring         response,
+2026-11-06T11:18:42.209835Z ERROR monitoring         endpoint,
+2026-11-06T11:18:42.209852Z ERROR monitoring         expected_status=expected_status,
+2026-11-06T11:18:42.209868Z ERROR monitoring     )
+2026-11-06T11:18:42.209891Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/mlflow/utils/rest_utils.py", line 383, in verify_rest_response
+2026-11-06T11:18:42.209912Z ERROR monitoring     raise RestException(json.loads(response.text))
+2026-11-06T11:18:42.209936Z ERROR monitoring mlflow.exceptions.RestException: INTERNAL_ERROR: Permission denied
+2026-11-06T11:18:43.098524Z ERROR monitoring io.kestra.core.models.tasks.runners.TaskException: Command failed with exit code 1
+2026-11-06T11:18:43.098524Z ERROR monitoring Command failed with exit code 1

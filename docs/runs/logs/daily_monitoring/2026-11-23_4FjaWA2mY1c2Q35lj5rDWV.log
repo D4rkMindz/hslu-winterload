@@ -1,0 +1,8 @@
+2026-11-23T07:00:19.693787Z INFO monitoring 2026-11-23 08:00:19,693 INFO     MonitoringPipeline: === retrain_monitor ===
+2026-11-23T07:00:27.424525Z ERROR monitoring 2026-11-23 08:00:27,424 WARNING  MonitoringPipeline: RETRAIN MONITOR: skipped, 2026-11-16..2026-11-23 has 111 row(s), below the minimum of 120.
+2026-11-23T07:00:27.424575Z INFO monitoring 2026-11-23 08:00:27,424 INFO     MonitoringPipeline: retrain_monitor: done. Took 0:00:08.024647
+2026-11-23T07:00:27.425534Z INFO monitoring 2026-11-23 08:00:27,425 INFO     MonitoringPipeline: === publication_probe ===
+2026-11-23T07:00:27.426757Z INFO monitoring 2026-11-23 08:00:27,426 INFO     EntsoE: Getting energy load data from ENTSO-E API between 2026-11-20 07:00:27+00:00 and 2026-11-23 07:00:27+00:00
+2026-11-23T07:00:42.537693Z INFO monitoring 2026-11-23 08:00:42,536 INFO     FrauenhoferISE: Getting public power from 2026-11-20T07:00:27 to 2026-11-23T07:00:27
+2026-11-23T07:00:46.532008Z INFO monitoring 2026-11-23 08:00:46,530 INFO     EntsoE: Getting energy load data from ENTSO-E API between 2025-07-01 00:00:00 and 2025-07-08 00:00:00
+2026-11-23T07:00:59.915303Z INFO monitoring 2026-11-23 08:00:59,914 INFO     MonitoringPipeline: publication_probe: done. Took 0:00:32.490624

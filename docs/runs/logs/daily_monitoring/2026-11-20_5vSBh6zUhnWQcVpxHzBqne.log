@@ -1,0 +1,103 @@
+2026-11-20T07:00:10.731352Z INFO monitoring 2026-11-20 08:00:10,730 INFO     MonitoringPipeline: === retrain_monitor ===
+2026-11-20T07:00:17.576917Z ERROR monitoring Downloading artifacts:   0%|          | 0/5 [00:00<?, ?it/s]
+2026-11-20T07:00:17.577139Z ERROR monitoring Downloading artifacts:  20%|██        | 1/5 [00:00<00:00, 17.00it/s]
+2026-11-20T07:00:17.577223Z ERROR monitoring Downloading artifacts:  40%|████      | 2/5 [00:00<00:00, 28.58it/s]
+2026-11-20T07:00:17.577296Z ERROR monitoring Downloading artifacts:  60%|██████    | 3/5 [00:00<00:00, 39.29it/s]
+2026-11-20T07:00:17.577356Z ERROR monitoring Downloading artifacts:  80%|████████  | 4/5 [00:00<00:00, 47.70it/s]
+2026-11-20T07:00:17.577408Z ERROR monitoring Downloading artifacts: 100%|██████████| 5/5 [00:00<00:00, 54.37it/s]
+2026-11-20T07:00:17.577502Z ERROR monitoring Downloading artifacts: 100%|██████████| 5/5 [00:00<00:00, 54.28it/s]
+2026-11-20T07:00:17.577694Z ERROR monitoring /app/.venv/lib/python3.14/site-packages/mlflow/utils/yaml_utils.py:43: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+2026-11-20T07:00:17.577775Z ERROR monitoring   with codecs.open(yaml_file_name, mode="w", encoding=ENCODING) as yaml_file:
+2026-11-20T07:00:18.502481Z INFO monitoring 2026-11-20 08:00:18,502 INFO     MonitoringPipeline: RETRAIN MONITOR: 2026-11-13..2026-11-20 (130 row(s)), model MAPE=110.5505%, baseline MAPE=103.8767%, threshold=93.4890%: retrain
+2026-11-20T07:00:18.555390Z ERROR monitoring 2026/11/20 08:00:18 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+2026-11-20T07:00:18.555481Z ERROR monitoring The git executable must be specified in one of the following ways:
+2026-11-20T07:00:18.555529Z ERROR monitoring     - be included in your $PATH
+2026-11-20T07:00:18.555572Z ERROR monitoring     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-20T07:00:18.555606Z ERROR monitoring     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-20T07:00:18.555653Z ERROR monitoring 
+2026-11-20T07:00:18.555668Z ERROR monitoring All git commands will error until this is rectified.
+2026-11-20T07:00:18.555699Z ERROR monitoring 
+2026-11-20T07:00:18.555711Z ERROR monitoring This initial message can be silenced or aggravated in the future by setting the
+2026-11-20T07:00:18.555755Z ERROR monitoring $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-20T07:00:18.555786Z ERROR monitoring     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-20T07:00:18.555862Z ERROR monitoring     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-20T07:00:18.555898Z ERROR monitoring     - error|e|exception|raise|r|2: for a raised exception
+2026-11-20T07:00:18.555926Z ERROR monitoring 
+2026-11-20T07:00:18.555938Z ERROR monitoring Example:
+2026-11-20T07:00:18.555962Z ERROR monitoring     export GIT_PYTHON_REFRESH=quiet
+2026-11-20T07:00:18.557705Z ERROR monitoring 
+2026-11-20T07:00:18.557762Z ERROR monitoring 2026/11/20 08:00:18 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+2026-11-20T07:00:18.557856Z ERROR monitoring The git executable must be specified in one of the following ways:
+2026-11-20T07:00:18.557886Z ERROR monitoring     - be included in your $PATH
+2026-11-20T07:00:18.557926Z ERROR monitoring     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-20T07:00:18.557979Z ERROR monitoring     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-20T07:00:18.558022Z ERROR monitoring 
+2026-11-20T07:00:18.558036Z ERROR monitoring All git commands will error until this is rectified.
+2026-11-20T07:00:18.558110Z ERROR monitoring 
+2026-11-20T07:00:18.558126Z ERROR monitoring This initial message can be silenced or aggravated in the future by setting the
+2026-11-20T07:00:18.558176Z ERROR monitoring $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-20T07:00:18.558221Z ERROR monitoring     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-20T07:00:18.558268Z ERROR monitoring     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-20T07:00:18.558312Z ERROR monitoring     - error|e|exception|raise|r|2: for a raised exception
+2026-11-20T07:00:18.558350Z ERROR monitoring 
+2026-11-20T07:00:18.558364Z ERROR monitoring Example:
+2026-11-20T07:00:18.558403Z ERROR monitoring     export GIT_PYTHON_REFRESH=quiet
+2026-11-20T07:00:18.559141Z ERROR monitoring 
+2026-11-20T07:00:18.559172Z ERROR monitoring 2026/11/20 08:00:18 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+2026-11-20T07:00:18.559216Z ERROR monitoring The git executable must be specified in one of the following ways:
+2026-11-20T07:00:18.559248Z ERROR monitoring     - be included in your $PATH
+2026-11-20T07:00:18.559281Z ERROR monitoring     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-20T07:00:18.559342Z ERROR monitoring     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-20T07:00:18.559386Z ERROR monitoring 
+2026-11-20T07:00:18.559399Z ERROR monitoring All git commands will error until this is rectified.
+2026-11-20T07:00:18.559449Z ERROR monitoring 
+2026-11-20T07:00:18.559462Z ERROR monitoring This initial message can be silenced or aggravated in the future by setting the
+2026-11-20T07:00:18.559503Z ERROR monitoring $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-20T07:00:18.559541Z ERROR monitoring     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-20T07:00:18.559590Z ERROR monitoring     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-20T07:00:18.559627Z ERROR monitoring     - error|e|exception|raise|r|2: for a raised exception
+2026-11-20T07:00:18.559679Z ERROR monitoring 
+2026-11-20T07:00:18.559699Z ERROR monitoring Example:
+2026-11-20T07:00:18.559737Z ERROR monitoring     export GIT_PYTHON_REFRESH=quiet
+2026-11-20T07:00:18.650763Z INFO monitoring 🏃 View run retrain_monitor at: http://mlflow-internal:5000/#/experiments/2/runs/e42315bd4904428ea35473867bed6f72
+2026-11-20T07:00:18.650896Z INFO monitoring 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/2
+2026-11-20T07:00:35.982617Z ERROR monitoring 
+2026-11-20T07:00:35.982681Z ERROR monitoring Downloading artifacts:   0%|          | 0/5 [00:00<?, ?it/s]
+2026-11-20T07:00:35.982743Z ERROR monitoring Downloading artifacts:  20%|██        | 1/5 [00:00<00:00, 26.35it/s]
+2026-11-20T07:00:35.982804Z ERROR monitoring Downloading artifacts:  40%|████      | 2/5 [00:00<00:00, 32.08it/s]
+2026-11-20T07:00:35.982852Z ERROR monitoring Downloading artifacts:  60%|██████    | 3/5 [00:00<00:00, 39.38it/s]
+2026-11-20T07:00:35.982888Z ERROR monitoring Downloading artifacts:  80%|████████  | 4/5 [00:00<00:00, 42.41it/s]
+2026-11-20T07:00:35.982960Z ERROR monitoring Downloading artifacts: 100%|██████████| 5/5 [00:00<00:00, 46.02it/s]
+2026-11-20T07:00:35.983011Z ERROR monitoring Downloading artifacts: 100%|██████████| 5/5 [00:00<00:00, 46.02it/s]
+2026-11-20T07:00:35.983064Z ERROR monitoring Downloading artifacts: 100%|██████████| 5/5 [00:00<00:00, 45.92it/s]
+2026-11-20T07:00:35.983202Z ERROR monitoring /app/.venv/lib/python3.14/site-packages/mlflow/utils/yaml_utils.py:43: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+2026-11-20T07:00:35.983257Z ERROR monitoring   with codecs.open(yaml_file_name, mode="w", encoding=ENCODING) as yaml_file:
+2026-11-20T07:00:36.003478Z INFO monitoring 2026-11-20 08:00:35,996 INFO     MonitoringPipeline: CHAMPION/CHALLENGER: holdout 2026-09-25..2026-11-20 (1306 row(s)), champion MAPE=19.2448%, challenger MAPE=19.0841%: promoted
+2026-11-20T07:00:42.250176Z ERROR monitoring 2026/11/20 08:00:42 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-11-20T07:00:42.676506Z ERROR monitoring 2026/11/20 08:00:42 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-11-20T07:00:42.676575Z ERROR monitoring 2026/11/20 08:00:42 INFO mlflow.utils.environment: Detected uv project at /app. Attempting to export requirements via 'uv export'.
+2026-11-20T07:00:42.981603Z ERROR monitoring 2026/11/20 08:00:42 INFO mlflow.utils.uv_utils: Exported 235 dependencies via uv
+2026-11-20T07:00:42.981847Z ERROR monitoring 2026/11/20 08:00:42 INFO mlflow.utils.environment: Successfully exported 235 requirements from uv project. Skipping package capture based inference.
+2026-11-20T07:00:43.837274Z ERROR monitoring 2026/11/20 08:00:43 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026-11-20T07:00:43.845054Z ERROR monitoring /app/.venv/lib/python3.14/site-packages/mlflow/utils/file_utils.py:304: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+2026-11-20T07:00:43.845136Z ERROR monitoring   with codecs.open(filename, mode="w", encoding=ENCODING) as handle:
+2026-11-20T07:00:44.118567Z ERROR monitoring Registered model 'winterload-load-forecast' already exists. Creating a new version of this model...
+2026-11-20T07:00:44.165484Z ERROR monitoring 2026/11/20 08:00:44 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: winterload-load-forecast, version 3
+2026-11-20T07:00:44.165636Z ERROR monitoring Created version '3' of model 'winterload-load-forecast'.
+2026-11-20T07:00:44.411215Z ERROR monitoring 2026/11/20 08:00:44 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-11-20T07:00:44.550079Z ERROR monitoring 2026/11/20 08:00:44 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-11-20T07:00:44.550168Z ERROR monitoring 2026/11/20 08:00:44 INFO mlflow.utils.environment: Detected uv project at /app. Attempting to export requirements via 'uv export'.
+2026-11-20T07:00:44.576533Z ERROR monitoring 2026/11/20 08:00:44 INFO mlflow.utils.uv_utils: Exported 235 dependencies via uv
+2026-11-20T07:00:44.576619Z ERROR monitoring 2026/11/20 08:00:44 INFO mlflow.utils.environment: Successfully exported 235 requirements from uv project. Skipping package capture based inference.
+2026-11-20T07:00:44.769131Z ERROR monitoring 2026/11/20 08:00:44 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026-11-20T07:00:44.956892Z ERROR monitoring Registered model 'winterload-load-forecast' already exists. Creating a new version of this model...
+2026-11-20T07:00:45.000350Z ERROR monitoring 2026/11/20 08:00:44 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: winterload-load-forecast, version 4
+2026-11-20T07:00:45.000499Z ERROR monitoring Created version '4' of model 'winterload-load-forecast'.
+2026-11-20T07:00:45.113160Z INFO monitoring 🏃 View run champion_challenger at: http://mlflow-internal:5000/#/experiments/2/runs/1ea1a37f903143f084061c638cc0515f
+2026-11-20T07:00:45.113247Z INFO monitoring 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/2
+2026-11-20T07:00:45.131680Z INFO monitoring 2026-11-20 08:00:45,131 INFO     MonitoringPipeline: retrain_monitor: done. Took 0:00:34.554670
+2026-11-20T07:00:45.132573Z INFO monitoring 2026-11-20 08:00:45,132 INFO     MonitoringPipeline: === publication_probe ===
+2026-11-20T07:00:45.133706Z INFO monitoring 2026-11-20 08:00:45,133 INFO     EntsoE: Getting energy load data from ENTSO-E API between 2026-11-17 07:00:45+00:00 and 2026-11-20 07:00:45+00:00
+2026-11-20T07:00:54.221509Z INFO monitoring 2026-11-20 08:00:54,220 INFO     FrauenhoferISE: Getting public power from 2026-11-17T07:00:45 to 2026-11-20T07:00:45
+2026-11-20T07:00:57.091280Z INFO monitoring 2026-11-20 08:00:57,089 INFO     EntsoE: Getting energy load data from ENTSO-E API between 2025-07-01 00:00:00 and 2025-07-08 00:00:00
+2026-11-20T07:01:06.226710Z INFO monitoring 2026-11-20 08:01:06,225 INFO     MonitoringPipeline: publication_probe: done. Took 0:00:21.094055

@@ -1,0 +1,101 @@
+2026-11-06T11:06:01.592550Z INFO monitoring 2026-11-06 12:06:01,591 INFO     MonitoringPipeline: === retrain_monitor ===
+2026-11-06T11:06:04.316935Z ERROR monitoring Traceback (most recent call last):
+2026-11-06T11:06:04.322174Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/google/api_core/grpc_helpers.py", line 76, in error_remapped_callable
+2026-11-06T11:06:04.322512Z ERROR monitoring     return callable_(*args, **kwargs)
+2026-11-06T11:06:04.322876Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/grpc/_interceptor.py", line 276, in __call__
+2026-11-06T11:06:04.323126Z ERROR monitoring     response, ignored_call = self._with_call(
+2026-11-06T11:06:04.323378Z ERROR monitoring                              ~~~~~~~~~~~~~~~^
+2026-11-06T11:06:04.323575Z ERROR monitoring         request,
+2026-11-06T11:06:04.323785Z ERROR monitoring         ^^^^^^^^
+2026-11-06T11:06:04.323938Z ERROR monitoring     ...<4 lines>...
+2026-11-06T11:06:04.324184Z ERROR monitoring         compression=compression,
+2026-11-06T11:06:04.324422Z ERROR monitoring         ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T11:06:04.324585Z ERROR monitoring     )
+2026-11-06T11:06:04.324774Z ERROR monitoring     ^
+2026-11-06T11:06:04.324968Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/grpc/_interceptor.py", line 331, in _with_call
+2026-11-06T11:06:04.325445Z ERROR monitoring     return call.result(), call
+2026-11-06T11:06:04.325629Z ERROR monitoring            ~~~~~~~~~~~^^
+2026-11-06T11:06:04.325820Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/grpc/_channel.py", line 447, in result
+2026-11-06T11:06:04.326012Z ERROR monitoring     raise self
+2026-11-06T11:06:04.326199Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/grpc/_interceptor.py", line 314, in continuation
+2026-11-06T11:06:04.326348Z ERROR monitoring     response, call = self._thunk(new_method).with_call(
+2026-11-06T11:06:04.326518Z ERROR monitoring                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-11-06T11:06:04.327348Z ERROR monitoring         request,
+2026-11-06T11:06:04.327672Z ERROR monitoring         ^^^^^^^^
+2026-11-06T11:06:04.327879Z ERROR monitoring     ...<4 lines>...
+2026-11-06T11:06:04.328080Z ERROR monitoring         compression=new_compression,
+2026-11-06T11:06:04.328264Z ERROR monitoring         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T11:06:04.328421Z ERROR monitoring     )
+2026-11-06T11:06:04.328596Z ERROR monitoring     ^
+2026-11-06T11:06:04.328776Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/grpc/_channel.py", line 1182, in with_call
+2026-11-06T11:06:04.328934Z ERROR monitoring     return _end_unary_response_blocking(state, call, True, None)
+2026-11-06T11:06:04.331164Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/grpc/_channel.py", line 999, in _end_unary_response_blocking
+2026-11-06T11:06:04.331309Z ERROR monitoring     raise _InactiveRpcError(state)  # pytype: disable=not-instantiable
+2026-11-06T11:06:04.331381Z ERROR monitoring     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T11:06:04.331438Z ERROR monitoring grpc._channel._InactiveRpcError: <_InactiveRpcError of RPC that terminated with:
+2026-11-06T11:06:04.331490Z ERROR monitoring 	status = StatusCode.PERMISSION_DENIED
+2026-11-06T11:06:04.331544Z ERROR monitoring 	details = "request failed: the user does not have 'bigquery.readsessions.create' permission for 'projects/winterload'"
+2026-11-06T11:06:04.331613Z ERROR monitoring 	debug_error_string = "PERMISSION_DENIED:request failed: the user does not have 'bigquery.readsessions.create' permission for 'projects/winterload'"
+2026-11-06T11:06:04.331675Z ERROR monitoring >
+2026-11-06T11:06:04.331755Z ERROR monitoring 
+2026-11-06T11:06:04.331819Z ERROR monitoring The above exception was the direct cause of the following exception:
+2026-11-06T11:06:04.331933Z ERROR monitoring 
+2026-11-06T11:06:04.332024Z ERROR monitoring Traceback (most recent call last):
+2026-11-06T11:06:04.334104Z ERROR monitoring   File "/app/.venv/bin/winterload", line 10, in <module>
+2026-11-06T11:06:04.334476Z ERROR monitoring     sys.exit(main())
+2026-11-06T11:06:04.334652Z ERROR monitoring              ~~~~^^
+2026-11-06T11:06:04.334790Z ERROR monitoring   File "/app/src/winterload/pipeline/__init__.py", line 64, in main
+2026-11-06T11:06:04.334873Z ERROR monitoring     run_all([stages[name] for name in selected])
+2026-11-06T11:06:04.334961Z ERROR monitoring     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T11:06:04.335034Z ERROR monitoring   File "/app/src/winterload/pipeline/__init__.py", line 28, in run_all
+2026-11-06T11:06:04.335116Z ERROR monitoring     step()
+2026-11-06T11:06:04.335169Z ERROR monitoring     ~~~~^^
+2026-11-06T11:06:04.335224Z ERROR monitoring   File "/app/src/winterload/pipeline/__init__.py", line 61, in <lambda>
+2026-11-06T11:06:04.335277Z ERROR monitoring     "monitoring": lambda: MonitoringPipeline.run_all(),
+2026-11-06T11:06:04.335330Z ERROR monitoring                           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-11-06T11:06:04.335383Z ERROR monitoring   File "/app/src/winterload/pipeline/base.py", line 72, in run_all
+2026-11-06T11:06:04.335435Z ERROR monitoring     pipeline.run(*args, **kwargs)
+2026-11-06T11:06:04.335493Z ERROR monitoring     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+2026-11-06T11:06:04.335550Z ERROR monitoring   File "/app/src/winterload/pipeline/monitoring/retrain_monitor.py", line 35, in run
+2026-11-06T11:06:04.335603Z ERROR monitoring     frame = load_dataframe(self.storage, start, end)
+2026-11-06T11:06:04.335657Z ERROR monitoring   File "/app/src/winterload/repository/training_frame.py", line 26, in load_dataframe
+2026-11-06T11:06:04.335710Z ERROR monitoring     load = LoadRepository(storage).hourly(lookback_start, end)
+2026-11-06T11:06:04.335764Z ERROR monitoring   File "/app/src/winterload/repository/load.py", line 19, in hourly
+2026-11-06T11:06:04.335822Z ERROR monitoring     load = self._storage.read_range(ENERGY_LOAD_TABLE, start, end)
+2026-11-06T11:06:04.335876Z ERROR monitoring   File "/app/src/winterload/storage/bigquery.py", line 110, in read_range
+2026-11-06T11:06:04.335932Z ERROR monitoring     return self.client.query(query, job_config=job_config).result().to_dataframe()
+2026-11-06T11:06:04.336037Z ERROR monitoring            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-11-06T11:06:04.336121Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/google/cloud/bigquery/table.py", line 2908, in to_dataframe
+2026-11-06T11:06:04.336193Z ERROR monitoring     record_batch = self.to_arrow(
+2026-11-06T11:06:04.336272Z ERROR monitoring         progress_bar_type=progress_bar_type,
+2026-11-06T11:06:04.336383Z ERROR monitoring     ...<2 lines>...
+2026-11-06T11:06:04.336470Z ERROR monitoring         timeout=timeout,
+2026-11-06T11:06:04.336554Z ERROR monitoring     )
+2026-11-06T11:06:04.336650Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/google/cloud/bigquery/table.py", line 2411, in to_arrow
+2026-11-06T11:06:04.336739Z ERROR monitoring     for record_batch in self.to_arrow_iterable(
+2026-11-06T11:06:04.336783Z ERROR monitoring                         ~~~~~~~~~~~~~~~~~~~~~~^
+2026-11-06T11:06:04.336821Z ERROR monitoring         bqstorage_client=bqstorage_client, timeout=timeout
+2026-11-06T11:06:04.336867Z ERROR monitoring         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-06T11:06:04.336930Z ERROR monitoring     ):
+2026-11-06T11:06:04.336992Z ERROR monitoring     ^
+2026-11-06T11:06:04.339167Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/google/cloud/bigquery/table.py", line 2212, in _to_page_iterable
+2026-11-06T11:06:04.339503Z ERROR monitoring     yield from result_pages
+2026-11-06T11:06:04.339590Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/google/cloud/bigquery/_pandas_helpers.py", line 978, in _download_table_bqstorage
+2026-11-06T11:06:04.339653Z ERROR monitoring     session = bqstorage_client.create_read_session(
+2026-11-06T11:06:04.339719Z ERROR monitoring         parent="projects/{}".format(project_id),
+2026-11-06T11:06:04.339776Z ERROR monitoring     ...<3 lines>...
+2026-11-06T11:06:04.339838Z ERROR monitoring         timeout=timeout,
+2026-11-06T11:06:04.339881Z ERROR monitoring     )
+2026-11-06T11:06:04.339931Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/google/cloud/bigquery_storage_v1/services/big_query_read/client.py", line 790, in create_read_session
+2026-11-06T11:06:04.339976Z ERROR monitoring     response = rpc(
+2026-11-06T11:06:04.340020Z ERROR monitoring         request,
+2026-11-06T11:06:04.340294Z ERROR monitoring     ...<2 lines>...
+2026-11-06T11:06:04.340349Z ERROR monitoring         metadata=metadata,
+2026-11-06T11:06:04.340393Z ERROR monitoring     )
+2026-11-06T11:06:04.340441Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/google/api_core/gapic_v1/method.py", line 390, in __call__
+2026-11-06T11:06:04.340487Z ERROR monitoring     result = wrapped_func(*args, **kwargs)
+2026-11-06T11:06:04.340536Z ERROR monitoring   File "/app/.venv/lib/python3.14/site-packages/google/api_core/grpc_helpers.py", line 78, in error_remapped_callable
+2026-11-06T11:06:04.340619Z ERROR monitoring     raise exceptions.from_grpc_error(exc) from exc
+2026-11-06T11:06:04.340672Z ERROR monitoring google.api_core.exceptions.PermissionDenied: 403 request failed: the user does not have 'bigquery.readsessions.create' permission for 'projects/winterload'
+2026-11-06T11:06:05.131845Z ERROR monitoring io.kestra.core.models.tasks.runners.TaskException: Command failed with exit code 1
+2026-11-06T11:06:05.131845Z ERROR monitoring Command failed with exit code 1
