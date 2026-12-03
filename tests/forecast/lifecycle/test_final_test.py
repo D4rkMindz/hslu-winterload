@@ -24,16 +24,16 @@ def _run(settings=SETTINGS, **metrics) -> TrackedRun:
 
 
 def test_a_run_that_passed_with_the_committed_settings_opens_the_year():
-    FinalTestGate().check(SETTINGS, _run())
+    assert FinalTestGate().check(SETTINGS, _run())
 
 
-def test_a_missed_gate_keeps_the_year_closed():
-    with pytest.raises(GateNotPassed, match="missed the validation gate"):
-        FinalTestGate().check(SETTINGS, _run(validation_mape=0.06))
+def test_a_missed_gate_still_opens_the_year_and_reports_the_miss():
+    # MS3 review C2: the year is read once either way, and the result says whether the gate was met.
+    assert not FinalTestGate().check(SETTINGS, _run(validation_mape=0.06))
 
 
 def test_exactly_at_the_target_passes():
-    FinalTestGate().check(SETTINGS, _run(validation_mape=0.0512))
+    assert FinalTestGate().check(SETTINGS, _run(validation_mape=0.0512))
 
 
 def test_a_run_without_a_validation_gate_is_refused():

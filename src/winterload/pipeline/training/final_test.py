@@ -1,10 +1,11 @@
 """The one-time final test on the held-out year (`-p training.final_test`, Kestra flow `final_test`, manual
 only), reviewer point B1/A4 and docs/proposal.pdf, section 1.
 
-It first checks, without touching the year, that the committed TUNED_SETTINGS passed the validation gate:
-their tuning run must exist in MLflow, hold a validation MAPE at or below its target, and hold exactly these
-settings (winterload.forecast.lifecycle.final_test). Any failure stops the stage with one ERROR line and
-exit code 1, and the year stays closed. Then the tuned model fits on TRAIN and VALIDATION and scores the test
+It first checks, without touching the year, that the committed TUNED_SETTINGS come from a gated tuning run:
+the run must exist in MLflow, have scored VALIDATION, and hold exactly these settings
+(winterload.forecast.lifecycle.final_test). A missed gate is logged and tagged, and does not stop the stage.
+Any failed check stops the stage with one ERROR line and exit code 1, and the year stays closed.
+Then the tuned model fits on TRAIN and VALIDATION and scores the test
 year against the seasonal-naive baseline. The model is logged, not registered: live serving goes through
 champion/challenger.
 
@@ -40,8 +41,9 @@ class FinalTestPipeline(Pipeline):
             )
         run_id = tuning_run_id or TUNING_RUN_ID
         registry = champion_repository()
-        FinalTestGate().check(TUNED_SETTINGS, registry.get_run(run_id))
-        self.logger.info("FINAL TEST: tuning run %s passed the validation gate with the committed settings", run_id)
+        gate_met = FinalTestGate().check(TUNED_SETTINGS, registry.get_run(run_id))
+        self.logger.info("FINAL TEST: tuning run %s holds the committed settings and %s the validation gate", run_id,
+                         "met" if gate_met else "missed")
 
         train = load_dataframe(self.storage, TRAIN_START, VALIDATION_END)
         model = PreliminaryModel(TUNED_SETTINGS).fit(train)
@@ -64,7 +66,7 @@ class FinalTestPipeline(Pipeline):
                          "target_test_mape": FINAL_TARGET_MAPE},
                 datasets={"train": train, "test": test},
             )
-            registry.tag({"target_met": passed})
+            registry.tag({"target_met": passed, "validation_gate_met": gate_met})
             registry.log_dict(self._by_month(test, forecast, baseline), "test_mape_by_month.json")
             registry.log_unregistered_model(model, "final_test_model")
 

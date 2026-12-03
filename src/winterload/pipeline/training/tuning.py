@@ -6,7 +6,7 @@ preliminary model (LightGBM's defaults) on VALIDATION, which sets the target 10%
 B1/A4), then scores the best trial once on VALIDATION: the validation gate that final_test checks.
 
 After the final test, it tunes on the six newest 8-week folds before the current champion/challenger holdout,
-so a monthly run follows the season. VALIDATION lies a year back by then, so these runs have no gate and only
+so a new run follows the season. VALIDATION lies a year back by then, so these runs have no gate and only
 report the folds against the seasonal-naive baseline.
 
 Either way the result only takes effect once its tuned_settings.py artifact is committed to

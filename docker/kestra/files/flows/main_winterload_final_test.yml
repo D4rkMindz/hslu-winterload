@@ -5,7 +5,8 @@ description: |
   Manual only, no trigger.
 
   It first checks in MLflow that the tuning run committed next to TUNED_SETTINGS (or `tuning_run_id`)
-  exists, passed the validation gate and holds exactly the committed settings. If MLflow is unreachable or
+  exists, scored the validation gate and holds exactly the committed settings; a missed gate is tagged, not
+  blocking. If MLflow is unreachable or
   any check fails, the execution fails with one error line and the year stays closed. Then it fits the
   tuned model on TRAIN and VALIDATION, scores the year against the seasonal-naive baseline and logs run
   `final_test` in experiment winterload/training. The year can be read once: a second run fails.

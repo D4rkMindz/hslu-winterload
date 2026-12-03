@@ -25,7 +25,7 @@
 <rect x="220" y="284" width="300" height="116" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
 <text x="370.0" y="322.0" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">2 Training pipeline</text>
 <text x="370.0" y="338.0" font-size="12" text-anchor="middle" fill="#333">weekly_training, Mon 06:00: champion/challenger</text>
-<text x="370.0" y="354.0" font-size="12" text-anchor="middle" fill="#333">tuning, monthly + manual: Optuna, nested runs</text>
+<text x="370.0" y="354.0" font-size="12" text-anchor="middle" fill="#333">tuning, manual: Optuna, nested runs</text>
 <text x="370.0" y="370.0" font-size="12" text-anchor="middle" fill="#333">final_test, manual, once: held-out year</text>
 <rect x="220" y="444" width="300" height="92" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
 <text x="370.0" y="470.0" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">Monitoring</text>

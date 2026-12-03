@@ -200,7 +200,7 @@ the UI land in the same folder:
 | `daily_forecast` | Daily 07:00 | The three feature backfills over the last 7 days, then `-p inference` for tomorrow with champion, challenger and baseline |
 | `daily_monitoring` | Daily 08:00 | `-p monitoring`: retrain triggers (MAPE and drift), publication delays |
 | `weekly_training` | Mondays 06:00 | `-p training`: champion/challenger |
-| `tuning` | 1st of the month 03:00, and manual | `-p training.tuning --trials <trials>` |
+| `tuning` | Manual only | `-p training.tuning --trials <trials>` |
 | `final_test` | Manual only | `-p training.final_test`, once |
 
 All training runs through these flows; `uv run winterload -p ...` runs the same code locally, for development.
@@ -272,7 +272,8 @@ store.
 Tuned settings take effect through a commit, not at runtime: each tuning run logs an artifact `tuned_settings.py`. Paste it
 into `src/winterload/forecast/model/tuned.py` and commit it. Until then champion/challenger trains with LightGBM's defaults.
 `TUNING_RUN_ID` stays next to the settings, champion/challenger logs it as `settings_source`, and `final_test` refuses to
-open the year unless that run exists, passed the gate and holds exactly the committed settings (`--tuning-run-id` checks a
+open the year unless that run exists, scored the gate and holds exactly the committed settings; whether it met the gate
+is logged and tagged on the `final_test` run (`--tuning-run-id` checks a
 different run).
 
 ## Inference
