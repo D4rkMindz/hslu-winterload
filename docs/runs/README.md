@@ -27,8 +27,8 @@ page with Cmd+S as a raw JSON file.
    The logs endpoint rejects `size` above 1000, so logs come in pages. Change `page=1` to `page=2` and save as
    `logs_2.json`, then continue with `page=3` and so on until a page shows an empty `results` list. Keep that
    empty page out of the folder or keep it, either works.
-4. Run `make evidence`. It reads `../../evidence` (override with `make evidence FROM=some/folder`) and rewrites the
-   files in this folder.
+4. Run `make evidence`. It reads `../../evidence` (override with `make evidence FROM=some/folder`), rewrites the
+   files in this folder and redraws the charts in `docs/media/runs` (`make charts` alone redraws them).
 5. Review `git diff docs/runs` and commit the result.
 
 ### Export from the local Kestra
@@ -49,6 +49,7 @@ Export every Monday after `weekly_training` has finished, and once more before t
 | `logs/<flow>/<date>_<executionId>.log` | The log of one execution, sorted by time, one line per entry: `<timestamp> <LEVEL> <taskId> <message>`. `<date>` is the scheduled date, or the start date for manual runs. |
 | `outputs.csv` | One row per Zurich day from the first day to yesterday: `energy_load_hours`, `weather_forecast_rows`, the hours stored per forecast role (`forecasts_<role>`) and `complete`. `complete` is true when energy has 24 hours and weather has 4 forecast rows per local hour. |
 | `training_runs.csv` | MLflow runs of the training and monitoring experiments: `run_id`, `run_name`, `started_at`, `status`, `promoted`. |
+| `mlflow_runs.csv` | Every MLflow run of the training, tuning, monitoring and studies experiments, Optuna trials included: one row per run with `experiment`, `run_id`, `status`, `start_time`, `end_time` and MLflow's `params.*`, `metrics.*` and `tags.*` columns. `make charts` draws `docs/media/runs/*.png` from it. |
 
 ## Reading `missing_runs.csv`
 

@@ -11,7 +11,12 @@ from winterload.forecast.evidence import execution_rows, log_text, missing_runs
 from winterload.forecast.features.completeness import local_hours
 from winterload.forecast.features.dataset import ZURICH_TZ
 from winterload.forecast.inference import MODEL_ROLES
-from winterload.repository.champion import MONITORING_EXPERIMENT, TRAINING_EXPERIMENT
+from winterload.repository.champion import (
+    MONITORING_EXPERIMENT,
+    STUDIES_EXPERIMENT,
+    TRAINING_EXPERIMENT,
+    TUNING_EXPERIMENT,
+)
 from winterload.repository.factory import champion_repository, evidence_repository
 from winterload.repository.forecast import ForecastRepository
 from winterload.repository.load import LoadRepository
@@ -47,6 +52,8 @@ class EvidenceExport:
         experiments = ("winterload", TRAINING_EXPERIMENT, MONITORING_EXPERIMENT)
         runs = [champion.runs_since(experiment, since) for experiment in experiments]
         results.write("training_runs", pd.concat(runs, ignore_index=True))
+        results.write("mlflow_runs", champion.runs_table(
+            [*experiments, TUNING_EXPERIMENT, STUDIES_EXPERIMENT], since))
         self.logger.info("EVIDENCE: wrote %s execution(s) to docs/runs", len(rows))
 
     def _outputs(self, first_day: dt.date, today: dt.date) -> pd.DataFrame:
