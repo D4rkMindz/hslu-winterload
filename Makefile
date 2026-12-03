@@ -50,9 +50,10 @@ lint:
 	@uv run ruff check .
 
 .PHONY: evidence evidence-local
-# Exports the run evidence to docs/runs. FROM= picks the folder with the atc browser downloads.
+# Exports the run evidence to docs/runs. FROM= picks the folder with the atc browser downloads. The MLflow runs come
+# from ml.darker.dev, whatever MLFLOW_TRACKING_URI says, with MLFLOW_TRACKING_USERNAME/PASSWORD from .env.
 evidence:
-	@uv run winterload -p evidence --evidence-from $(or $(FROM),evidence/inbox)
+	@MLFLOW_TRACKING_URI=https://ml.darker.dev uv run winterload -p evidence --evidence-from $(or $(FROM),evidence/inbox)
 
 # The same, fetching from the local Kestra (KESTRA_PORT, KESTRA_UI_USER, KESTRA_UI_PASSWORD).
 evidence-local:
