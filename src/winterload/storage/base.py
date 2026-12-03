@@ -24,6 +24,11 @@ class Storage(ABC):
         Returns where it was written to, for logging."""
 
     @abstractmethod
+    def append(self, table: str, df: pd.DataFrame) -> str:
+        """Adds `df`'s rows to `table` and leaves its earlier rows alone. Returns where it wrote to, for
+        logging. Used by the append-only forecast tables (winterload.repository.forecast)."""
+
+    @abstractmethod
     def source(self, table: str, model: str | None = None) -> DataSource:
         """The Feast data source reading `table`, for the feature views in definitions.py. Pass
         `model` when the table holds several models, so one hour and city stay one row."""
@@ -33,6 +38,11 @@ class Storage(ABC):
         """Reads `table`'s rows with `event_timestamp` in `[start, end)` as one DataFrame. Used by
         winterload.pipeline.training to assemble train/validation/test dataframes directly from
         the feature tables, without going through Feast's point-in-time join."""
+
+    @abstractmethod
+    def read_appended(self, table: str, column: str, start: dt.datetime, end: dt.datetime) -> pd.DataFrame:
+        """Reads the rows of an append-only table whose timestamp `column` lies in `[start, end)`. `column` comes
+        from code, never from input. Returns an empty frame when the table does not exist yet."""
 
     @abstractmethod
     def read_marker(self, key: str) -> dict[str, Any] | None:
