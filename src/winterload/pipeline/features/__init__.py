@@ -1,7 +1,7 @@
 """The feature pipelines: one `BackfillPipeline` per feature view, each writing one Parquet file
 per day so a long backfill is resumable (see pipeline.weather_backfill for the layout this
 mirrors). `run_all` discovers and runs every pipeline defined in this package;
-`python -m winterload.pipeline` is its CLI entry point (see __main__.py).
+the `winterload` CLI (winterload.pipeline) is the entry point.
 """
 
 import datetime as dt
@@ -24,7 +24,7 @@ RETRY_WAIT_SECONDS = 30
 __all__ = [
     "BackfillPipeline", "DaysRejected", "DEFAULT_START_DATE", "DEFAULT_END_DATE",
     "RETRY_ATTEMPTS", "RETRY_WAIT_SECONDS",
-    "discover_pipelines", "retry", "main",
+    "discover_pipelines", "retry",
 ]
 
 class DaysRejected(StageError):
@@ -38,18 +38,7 @@ class FeaturePipeline(Pipeline):
     def run(self, start_date: dt.date, end_date: dt.date, force: bool = False) -> None:
         """"Run all pipelines in the right order and discover them, therefore override the run method here"""
         self.logger.info("== FeaturePipeline ==")
-        self.logger.info("Starting LiveFeaturePipeline")
-        LiveFeaturePipeline.run_all()
-        self.logger.info("Starting Backfill")
         BackfillPipeline.run_all(start_date, end_date, force=force)
-
-class LiveFeaturePipeline(FeaturePipeline):
-    name: str = "LiveFeaturePipeline"
-    order: int = 0
-
-    def run(self) -> None:
-        self.logger.info("TODO")
-
 
 class BackfillPipeline(FeaturePipeline):
     """A feature pipeline that (re)builds a date range of per-day Parquet files for the feature
@@ -99,28 +88,6 @@ class BackfillPipeline(FeaturePipeline):
         self.logger.error("%s: %s holds %s of %s row(s), and the day is final", self.name, day, rows, expected)
         return False
 
-
-
-def main() -> None:
-    import argparse
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "-s", "--start", type=dt.date.fromisoformat, default=DEFAULT_START_DATE,
-        help=f"default: {DEFAULT_START_DATE.isoformat()} (start of the forecast archive, docs/proposal.pdf)",
-    )
-    parser.add_argument(
-        "-e", "--end", type=dt.date.fromisoformat, default=DEFAULT_END_DATE,
-        help=f"default: {DEFAULT_END_DATE.isoformat()} (end of the held-out test year, docs/proposal.pdf)",
-    )
-    parser.add_argument(
-        "-p", "--pipeline", type=dt.date.fromisoformat, default=DEFAULT_END_DATE,
-        help="default: run all",
-    )
-    parser.add_argument("-f", "--force", action="store_true", help="re-fetch days that already have a file")
-    args = parser.parse_args()
-
-    FeaturePipeline.run_all(args.start, args.end, force=args.force)
 
 
 def retry(callable: Callable[[], Any], identifier: str = "__retry__", retry_attempts: int = RETRY_ATTEMPTS,

@@ -11,8 +11,19 @@ and final_test refuses to run.
 
 from winterload.forecast.model.preliminary import PRELIMINARY_SETTINGS, LightGBMSettings
 
-TUNED_SETTINGS: LightGBMSettings | None = None
-TUNING_RUN_ID: str | None = None
+TUNED_SETTINGS: LightGBMSettings | None = LightGBMSettings(
+    n_estimators=476,
+    learning_rate=0.012719617643373583,
+    num_leaves=32,
+    max_depth=-1,
+    min_child_samples=14,
+    early_stopping_rounds=None,
+    subsample=0.6274170660139481,
+    subsample_freq=1,
+    colsample_bytree=0.7228997563375167,
+    reg_lambda=0.954939692572261,
+)
+TUNING_RUN_ID: str | None = 'd249a49683b741a6a39f1154368cad86'
 
 
 def live_settings() -> tuple[LightGBMSettings, str]:
