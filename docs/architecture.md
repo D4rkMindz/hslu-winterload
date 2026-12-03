@@ -354,6 +354,14 @@ held-out year); embed it here then.
 touch the test year" lives in `forecast/` as a pure function with unit tests; the pipeline loads the data, calls it,
 and logs the result.
 
+### Commits
+
+- Every commit is signed with the maintainer's SSH key (`commit.gpgsign = true`, `gpg.format = ssh`), so GitHub
+  shows it as Verified. An unsigned commit is not pushed: sign it again first
+  (`git commit --amend --no-edit -S` for the last one).
+- Commits made with an AI assistant carry no assistant signature, author or `Co-Authored-By` trailer, unless the
+  maintainer explicitly allows it for that one commit. The author is always the maintainer.
+
 ## 12. Questions reviewers ask
 
 **Where do I see that the system ran on its own?** `docs/runs/executions.csv` and the logs next to it, chart
