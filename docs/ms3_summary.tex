@@ -31,13 +31,15 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
 
 \section{What I achieved in this milestone}
 \begin{itemize}
-  \item \textbf{Every training run goes through Kestra and lands in one MLflow.} Kestra on
+  \item \textbf{Training runs on schedule in Kestra and lands in one MLflow.} Kestra on
         \url{https://atc.darker.dev} pulls the flows from \texttt{main} and the image that CI published, and logs to
         \url{https://ml.darker.dev}. \texttt{weekly\_training} runs champion/challenger every Monday,
-        \texttt{tuning} runs monthly and by hand, \texttt{final\_test} only by hand, and \texttt{daily\_monitoring}
+        \texttt{tuning} runs by hand, \texttt{final\_test} only by hand, and \texttt{daily\_monitoring}
         starts a retrain when a trigger fires. Each stage has its own experiment (\texttt{winterload/training},
         \texttt{tuning}, \texttt{monitoring}, \texttt{studies}), and every run carries the commit of its image and the
-        frames it trained on as MLflow datasets. The same flows run locally with docker compose against a local MLflow.
+        frames it trained on as MLflow datasets. The same flows run locally with docker compose against a local MLflow. Four runs on 19.11 and 26.11,
+        the first champion among them, came from my laptop with the CLI after the Kestra run of 19.11 failed on an
+        MLflow permission; every training run since then ran in Kestra.
   \item \textbf{Tuning with a gate before the test year.} Optuna searches seven LightGBM settings. Each trial scores
         six chronological 8-week folds inside TRAIN, as a nested MLflow run. The run first scores the untuned model on
         VALIDATION (5.68\%), which sets the target of 5.12\% (B1/A4 in MS2), and then scores only the best trial on
@@ -52,9 +54,10 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
         retraining then reads the committed settings and logs that run ID, so every registered model leads back to its
         tuning run and commit, and a rollback is a \texttt{git revert}.
   \item \textbf{One read of the test year.} \texttt{final\_test} first checks in MLflow that the committed tuning run
-        exists, passed the gate and holds exactly the committed settings. If MLflow is down or a check fails, the
-        execution fails with one error line and the year stays closed. It has not run: the committed tuning
-        run missed the gate, so \texttt{final\_test} refuses and the test year stays unread until a run passes it.
+        exists, scored the gate and holds exactly the committed settings. If MLflow is down or a check fails, the
+        execution fails with one error line and the year stays closed. A missed gate no longer blocks it, it is
+        tagged: a blocking gate could leave the target unmeasured, and tuning until it passes would make VALIDATION a
+        tuning set. So I read the year once before MS4 either way, and tuning runs only by hand now.
   \item \textbf{Drift triggers a retrain again.} In MS2 I dropped drift as a trigger. I put it back:
         \texttt{retrain\_monitor} now retrains when the 7-day MAPE exceeds the baseline's (B1) \emph{or} at least
         half of the monitored columns drifted (Evidently, default tests). The HTML report goes to MLflow. Before the
@@ -75,9 +78,9 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
   \item \textbf{What it cost.} LightGBM starts one thread per core. On my 16-core machine, 2000 trees with 255 leaves
         took 403\,s with 16 threads and 4.4\,s with 4, so the model now uses 4 threads. The local Kestra moved from 1.1 to
         2.0 to match atc.
-  \item \textbf{Open question on deployment.} atc, MLflow and the notebooks run on my own server (srv67); only the
-        features live in Google Cloud (BigQuery). I will confirm with the lecturers before MS4 that this counts as
-        the required cloud deployment.
+  \item \textbf{Deployment.} atc, MLflow and the notebooks run on my own server (srv67); features and forecasts
+        live in Google Cloud (BigQuery). The lecturers confirmed that self-hosting counts if the result is an
+        accessible product: MS4 adds a self-hosted UI that reads BigQuery, and the run logs stay in \path{docs/runs/}.
   \item \textbf{Look at first:} \path{docker/kestra/files/flows/}, \path{src/winterload/pipeline/training/} (tuning,
         champion/challenger, final test), \path{src/winterload/forecast/lifecycle/}, the experiments on ml.darker.dev,
         \path{docs/media/system_design.svg}, and \path{docs/runs/} for every scheduled run since 06.11 with its log.
@@ -109,8 +112,10 @@ and 1.0 fires on none. It still fires in the replayed July week (5.85/5.49\%), w
 give the same 8 decisions, with one firing.
 
 \point{B4}{No first champion}{Changed}{0152305}
-Without a champion the challenger is promoted. The first weekly run after the holdout opened (19.11) did so: run
-\texttt{c60040bc} in \texttt{winterload/training} on \url{https://ml.darker.dev}, with its commit and datasets logged.
+Without a champion the challenger is promoted; that rule was already in \texttt{0152305}, and no run could use it before
+the holdout opened on 18.11. The Kestra run of 19.11 failed on an MLflow permission, so I started the first champion by
+hand with the CLI: run \texttt{c60040bc} on \url{https://ml.darker.dev}, with its commit and datasets logged. Since then
+Kestra promoted once (20.11, trigger) and kept the champion twice (23.11, 30.11).
 
 \point{B3}{Open loop}{Partly}{8338548, b3a1b8e, 390f25c}
 Inference stores each forecast of the champion, challenger and baseline with \texttt{issued\_at}, the model version and
