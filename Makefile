@@ -118,7 +118,7 @@ JUPYTER_PORT := 8888
 # can always connect. For your own: run
 #  $ uv run python -c "from jupyter_server.auth import passwd; print(passwd('<your password>'))"
 # copy the hash and replace $ with $$
-JUPYTER_HASH := argon2:$$argon2id$$v=19$$m=10240,t=10,p=8$$Xa2mjPSWhJy8A7Vy5nYmBw$$9iilAA2NCe4INirkTUXnazwycTdBmJWLjLm+o+6LkzY
+JUPYTER_HASH := argon2:$$argon2id$$v=19$$m=10240,t=10,p=8$$2lqexcURFVaXL+cylP8Ruw$$1ks8giO4WUDQD0BbfObkX44hsWd0g/ZZgGCK3TCYzoo
 
 lab:
 	@uv run jupyter lab --ServerApp.port=$(JUPYTER_PORT) --ServerApp.port_retries=0 --PasswordIdentityProvider.hashed_password='$(JUPYTER_HASH)'
