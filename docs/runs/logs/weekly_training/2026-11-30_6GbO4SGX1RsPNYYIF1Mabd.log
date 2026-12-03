@@ -1,0 +1,84 @@
+2026-11-30T05:00:16.195773Z INFO training 2026-11-30 06:00:16,195 INFO     TrainingPipeline: === preliminary_training ===
+2026-11-30T05:00:30.527048Z INFO training 2026-11-30 06:00:30,526 INFO     TrainingPipeline: TRAINING: 11329 train row(s), 1872 validation row(s)
+2026-11-30T05:00:30.676326Z INFO training 2026-11-30 06:00:30,675 INFO     TrainingPipeline: TRAINING: preliminary model validation MAPE = 5.6843%; a tuned model must reach <= 5.1159% on VALIDATION (10% relative improvement) before the final test year may be touched (see winterload.pipeline.training.final_test_guard)
+2026-11-30T05:00:31.647603Z ERROR training 2026/11/30 06:00:31 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+2026-11-30T05:00:31.647665Z ERROR training The git executable must be specified in one of the following ways:
+2026-11-30T05:00:31.647721Z ERROR training     - be included in your $PATH
+2026-11-30T05:00:31.647749Z ERROR training     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-30T05:00:31.647771Z ERROR training     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-30T05:00:31.647799Z ERROR training 
+2026-11-30T05:00:31.647808Z ERROR training All git commands will error until this is rectified.
+2026-11-30T05:00:31.647837Z ERROR training 
+2026-11-30T05:00:31.647852Z ERROR training This initial message can be silenced or aggravated in the future by setting the
+2026-11-30T05:00:31.647896Z ERROR training $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-30T05:00:31.647919Z ERROR training     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-30T05:00:31.647948Z ERROR training     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-30T05:00:31.647982Z ERROR training     - error|e|exception|raise|r|2: for a raised exception
+2026-11-30T05:00:31.648017Z ERROR training 
+2026-11-30T05:00:31.648027Z ERROR training Example:
+2026-11-30T05:00:31.648053Z ERROR training     export GIT_PYTHON_REFRESH=quiet
+2026-11-30T05:00:31.650742Z ERROR training 
+2026-11-30T05:00:31.650789Z ERROR training 2026/11/30 06:00:31 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+2026-11-30T05:00:31.650836Z ERROR training The git executable must be specified in one of the following ways:
+2026-11-30T05:00:31.650857Z ERROR training     - be included in your $PATH
+2026-11-30T05:00:31.650889Z ERROR training     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-30T05:00:31.650918Z ERROR training     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-30T05:00:31.650941Z ERROR training 
+2026-11-30T05:00:31.650949Z ERROR training All git commands will error until this is rectified.
+2026-11-30T05:00:31.650968Z ERROR training 
+2026-11-30T05:00:31.650975Z ERROR training This initial message can be silenced or aggravated in the future by setting the
+2026-11-30T05:00:31.650991Z ERROR training $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-30T05:00:31.651034Z ERROR training     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-30T05:00:31.651059Z ERROR training     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-30T05:00:31.651107Z ERROR training     - error|e|exception|raise|r|2: for a raised exception
+2026-11-30T05:00:31.651149Z ERROR training 
+2026-11-30T05:00:31.651167Z ERROR training Example:
+2026-11-30T05:00:31.651304Z ERROR training     export GIT_PYTHON_REFRESH=quiet
+2026-11-30T05:00:31.657319Z ERROR training 
+2026-11-30T05:00:31.657364Z ERROR training 2026/11/30 06:00:31 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+2026-11-30T05:00:31.658278Z ERROR training The git executable must be specified in one of the following ways:
+2026-11-30T05:00:31.658329Z ERROR training     - be included in your $PATH
+2026-11-30T05:00:31.658345Z ERROR training     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-30T05:00:31.658356Z ERROR training     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-30T05:00:31.658401Z ERROR training 
+2026-11-30T05:00:31.658406Z ERROR training All git commands will error until this is rectified.
+2026-11-30T05:00:31.658420Z ERROR training 
+2026-11-30T05:00:31.658423Z ERROR training This initial message can be silenced or aggravated in the future by setting the
+2026-11-30T05:00:31.658433Z ERROR training $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-30T05:00:31.658442Z ERROR training     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-30T05:00:31.658452Z ERROR training     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-30T05:00:31.658461Z ERROR training     - error|e|exception|raise|r|2: for a raised exception
+2026-11-30T05:00:31.658474Z ERROR training 
+2026-11-30T05:00:31.658477Z ERROR training Example:
+2026-11-30T05:00:31.658486Z ERROR training     export GIT_PYTHON_REFRESH=quiet
+2026-11-30T05:00:31.774294Z INFO training 🏃 View run preliminary_training at: http://mlflow-internal:5000/#/experiments/2/runs/80f12b35942c4f619c1a0ffb9f52b06b
+2026-11-30T05:00:31.774408Z INFO training 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/2
+2026-11-30T05:00:31.794925Z INFO training 2026-11-30 06:00:31,794 INFO     TrainingPipeline: preliminary_training: done. Took 0:00:15.963903
+2026-11-30T05:00:31.795024Z INFO training 2026-11-30 06:00:31,794 INFO     TrainingPipeline: === champion_challenger ===
+2026-11-30T05:00:47.820868Z ERROR training 
+2026-11-30T05:00:47.820902Z ERROR training Downloading artifacts:   0%|          | 0/5 [00:00<?, ?it/s]
+2026-11-30T05:00:47.820916Z ERROR training Downloading artifacts:  20%|██        | 1/5 [00:00<00:00,  7.17it/s]
+2026-11-30T05:00:47.820930Z ERROR training Downloading artifacts:  20%|██        | 1/5 [00:00<00:00,  7.17it/s]
+2026-11-30T05:00:47.820944Z ERROR training Downloading artifacts:  40%|████      | 2/5 [00:00<00:00,  7.17it/s]
+2026-11-30T05:00:47.820954Z ERROR training Downloading artifacts:  60%|██████    | 3/5 [00:00<00:00,  7.17it/s]
+2026-11-30T05:00:47.820963Z ERROR training Downloading artifacts:  80%|████████  | 4/5 [00:00<00:00,  7.17it/s]
+2026-11-30T05:00:47.820972Z ERROR training Downloading artifacts: 100%|██████████| 5/5 [00:00<00:00,  7.17it/s]
+2026-11-30T05:00:47.820987Z ERROR training Downloading artifacts: 100%|██████████| 5/5 [00:00<00:00, 28.84it/s]
+2026-11-30T05:00:47.823060Z ERROR training /app/.venv/lib/python3.14/site-packages/mlflow/utils/yaml_utils.py:43: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+2026-11-30T05:00:47.823111Z ERROR training   with codecs.open(yaml_file_name, mode="w", encoding=ENCODING) as yaml_file:
+2026-11-30T05:00:48.647988Z INFO training 2026-11-30 06:00:48,647 INFO     TrainingPipeline: CHAMPION/CHALLENGER: holdout 2026-10-05..2026-11-30 (1244 row(s)), champion MAPE=21.2600%, challenger MAPE=21.3303%: kept champion
+2026-11-30T05:00:57.078437Z ERROR training 2026/11/30 06:00:57 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-11-30T05:00:57.289127Z ERROR training 2026/11/30 06:00:57 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-11-30T05:00:57.289191Z ERROR training 2026/11/30 06:00:57 INFO mlflow.utils.environment: Detected uv project at /app. Attempting to export requirements via 'uv export'.
+2026-11-30T05:00:57.529336Z ERROR training 2026/11/30 06:00:57 INFO mlflow.utils.uv_utils: Exported 235 dependencies via uv
+2026-11-30T05:00:57.529388Z ERROR training 2026/11/30 06:00:57 INFO mlflow.utils.environment: Successfully exported 235 requirements from uv project. Skipping package capture based inference.
+2026-11-30T05:00:58.297807Z ERROR training 2026/11/30 06:00:58 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026-11-30T05:00:58.305085Z ERROR training /app/.venv/lib/python3.14/site-packages/mlflow/utils/file_utils.py:304: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+2026-11-30T05:00:58.305133Z ERROR training   with codecs.open(filename, mode="w", encoding=ENCODING) as handle:
+2026-11-30T05:00:58.510182Z ERROR training Registered model 'winterload-load-forecast' already exists. Creating a new version of this model...
+2026-11-30T05:00:58.585693Z ERROR training 2026/11/30 06:00:58 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: winterload-load-forecast, version 8
+2026-11-30T05:00:58.585861Z ERROR training Created version '8' of model 'winterload-load-forecast'.
+2026-11-30T05:00:58.713242Z INFO training 🏃 View run champion_challenger at: http://mlflow-internal:5000/#/experiments/2/runs/c483f7914bc245ea8ca47f3024fcfc8d
+2026-11-30T05:00:58.713318Z INFO training 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/2
+2026-11-30T05:00:58.733602Z INFO training 2026-11-30 06:00:58,733 INFO     TrainingPipeline: champion_challenger: done. Took 0:00:26.938651
+d

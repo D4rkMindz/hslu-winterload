@@ -1,0 +1,59 @@
+2026-11-06T11:18:15.712423Z INFO training 2026-11-06 12:18:15,711 INFO     TrainingPipeline: === preliminary_training ===
+2026-11-06T11:18:25.067727Z INFO training 2026-11-06 12:18:25,067 INFO     TrainingPipeline: TRAINING: 11329 train row(s), 1872 validation row(s)
+2026-11-06T11:18:25.181958Z INFO training 2026-11-06 12:18:25,181 INFO     TrainingPipeline: TRAINING: preliminary model validation MAPE = 5.6843%; a tuned model must reach <= 5.1159% on VALIDATION (10% relative improvement) before the final test year may be touched (see winterload.pipeline.training.final_test_guard)
+2026-11-06T11:18:26.118732Z ERROR training 2026/11/06 12:18:26 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+2026-11-06T11:18:26.118812Z ERROR training The git executable must be specified in one of the following ways:
+2026-11-06T11:18:26.118858Z ERROR training     - be included in your $PATH
+2026-11-06T11:18:26.118936Z ERROR training     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-06T11:18:26.118983Z ERROR training     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-06T11:18:26.119076Z ERROR training 
+2026-11-06T11:18:26.119108Z ERROR training All git commands will error until this is rectified.
+2026-11-06T11:18:26.119142Z ERROR training 
+2026-11-06T11:18:26.119168Z ERROR training This initial message can be silenced or aggravated in the future by setting the
+2026-11-06T11:18:26.119198Z ERROR training $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-06T11:18:26.119231Z ERROR training     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-06T11:18:26.119273Z ERROR training     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-06T11:18:26.119315Z ERROR training     - error|e|exception|raise|r|2: for a raised exception
+2026-11-06T11:18:26.119346Z ERROR training 
+2026-11-06T11:18:26.119365Z ERROR training Example:
+2026-11-06T11:18:26.119392Z ERROR training     export GIT_PYTHON_REFRESH=quiet
+2026-11-06T11:18:26.121628Z ERROR training 
+2026-11-06T11:18:26.121712Z ERROR training 2026/11/06 12:18:26 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+2026-11-06T11:18:26.121759Z ERROR training The git executable must be specified in one of the following ways:
+2026-11-06T11:18:26.121792Z ERROR training     - be included in your $PATH
+2026-11-06T11:18:26.121818Z ERROR training     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-06T11:18:26.121843Z ERROR training     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-06T11:18:26.121872Z ERROR training 
+2026-11-06T11:18:26.121889Z ERROR training All git commands will error until this is rectified.
+2026-11-06T11:18:26.121936Z ERROR training 
+2026-11-06T11:18:26.121963Z ERROR training This initial message can be silenced or aggravated in the future by setting the
+2026-11-06T11:18:26.121997Z ERROR training $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-06T11:18:26.122033Z ERROR training     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-06T11:18:26.122084Z ERROR training     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-06T11:18:26.122133Z ERROR training     - error|e|exception|raise|r|2: for a raised exception
+2026-11-06T11:18:26.122174Z ERROR training 
+2026-11-06T11:18:26.122196Z ERROR training Example:
+2026-11-06T11:18:26.122224Z ERROR training     export GIT_PYTHON_REFRESH=quiet
+2026-11-06T11:18:26.122417Z ERROR training 
+2026-11-06T11:18:26.122444Z ERROR training 2026/11/06 12:18:26 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+2026-11-06T11:18:26.122475Z ERROR training The git executable must be specified in one of the following ways:
+2026-11-06T11:18:26.122508Z ERROR training     - be included in your $PATH
+2026-11-06T11:18:26.122549Z ERROR training     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-06T11:18:26.122609Z ERROR training     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-06T11:18:26.122650Z ERROR training 
+2026-11-06T11:18:26.122670Z ERROR training All git commands will error until this is rectified.
+2026-11-06T11:18:26.122704Z ERROR training 
+2026-11-06T11:18:26.122723Z ERROR training This initial message can be silenced or aggravated in the future by setting the
+2026-11-06T11:18:26.122753Z ERROR training $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-06T11:18:26.122784Z ERROR training     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-06T11:18:26.122815Z ERROR training     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-06T11:18:26.122845Z ERROR training     - error|e|exception|raise|r|2: for a raised exception
+2026-11-06T11:18:26.122944Z ERROR training 
+2026-11-06T11:18:26.123009Z ERROR training Example:
+2026-11-06T11:18:26.123061Z ERROR training     export GIT_PYTHON_REFRESH=quiet
+2026-11-06T11:18:26.415666Z INFO training 🏃 View run preliminary_training at: http://mlflow-internal:5000/#/experiments/2/runs/d80322e17cce496c9ed231d87a826b58
+2026-11-06T11:18:26.416150Z INFO training 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/2
+2026-11-06T11:18:26.503841Z INFO training 2026-11-06 12:18:26,503 INFO     TrainingPipeline: preliminary_training: done. Took 0:00:10.946370
+2026-11-06T11:18:26.504037Z INFO training 2026-11-06 12:18:26,503 INFO     TrainingPipeline: === champion_challenger ===
+2026-11-06T11:18:26.504232Z INFO training 2026-11-06 12:18:26,503 INFO     TrainingPipeline: CHAMPION/CHALLENGER: skipped, an 8-week holdout from 2026-11-06 would overlap the final test year (2025-09-23..2026-09-23). Earliest valid run: 2026-11-18.
+2026-11-06T11:18:26.504351Z INFO training 2026-11-06 12:18:26,503 INFO     TrainingPipeline: champion_challenger: done. Took 0:00:00.000192

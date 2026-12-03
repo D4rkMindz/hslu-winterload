@@ -98,7 +98,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def evidence_export(args: argparse.Namespace) -> KestraExport:
     if args.evidence_from:
-        return KestraExport.from_files(Path(args.evidence_from))
+        folder = Path(args.evidence_from)
+        if not (folder / "executions.json").is_file():
+            raise StageError(f"{folder}/executions.json is missing: save it and logs_*.json from atc as "
+                             "docs/runs/README.md describes, or run `make evidence-local` for the local Kestra")
+        return KestraExport.from_files(folder)
     since = dt.datetime.combine(args.since, dt.time(), tzinfo=dt.UTC)
     return KestraExport.from_api(f"http://localhost:{settings.kestra_port}", settings.kestra_ui_user,
                                  settings.kestra_ui_password, since)

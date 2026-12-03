@@ -1,0 +1,70 @@
+2026-11-29T07:00:10.325158Z INFO monitoring 2026-11-29 08:00:10,324 INFO     MonitoringPipeline: === retrain_monitor ===
+2026-11-29T07:00:24.929640Z ERROR monitoring Downloading artifacts:   0%|          | 0/5 [00:00<?, ?it/s]
+2026-11-29T07:00:24.929712Z ERROR monitoring Downloading artifacts:  20%|██        | 1/5 [00:00<00:00,  7.82it/s]
+2026-11-29T07:00:24.929751Z ERROR monitoring Downloading artifacts:  20%|██        | 1/5 [00:00<00:00,  7.82it/s]
+2026-11-29T07:00:24.929788Z ERROR monitoring Downloading artifacts:  40%|████      | 2/5 [00:00<00:00,  7.82it/s]
+2026-11-29T07:00:24.929831Z ERROR monitoring Downloading artifacts:  60%|██████    | 3/5 [00:00<00:00,  7.82it/s]
+2026-11-29T07:00:24.929858Z ERROR monitoring Downloading artifacts:  80%|████████  | 4/5 [00:00<00:00,  7.82it/s]
+2026-11-29T07:00:24.929885Z ERROR monitoring Downloading artifacts: 100%|██████████| 5/5 [00:00<00:00,  7.82it/s]
+2026-11-29T07:00:24.929922Z ERROR monitoring Downloading artifacts: 100%|██████████| 5/5 [00:00<00:00, 28.80it/s]
+2026-11-29T07:00:24.931968Z ERROR monitoring /app/.venv/lib/python3.14/site-packages/mlflow/utils/yaml_utils.py:43: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+2026-11-29T07:00:24.932029Z ERROR monitoring   with codecs.open(yaml_file_name, mode="w", encoding=ENCODING) as yaml_file:
+2026-11-29T07:00:25.837497Z INFO monitoring 2026-11-29 08:00:25,837 INFO     MonitoringPipeline: RETRAIN MONITOR: 2026-11-22..2026-11-29 (149 row(s)), model MAPE=15.8546%, baseline MAPE=30.3095%, threshold=27.2785%: keep
+2026-11-29T07:00:25.889975Z ERROR monitoring 2026/11/29 08:00:25 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+2026-11-29T07:00:25.890071Z ERROR monitoring The git executable must be specified in one of the following ways:
+2026-11-29T07:00:25.890112Z ERROR monitoring     - be included in your $PATH
+2026-11-29T07:00:25.890156Z ERROR monitoring     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-29T07:00:25.890225Z ERROR monitoring     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-29T07:00:25.890268Z ERROR monitoring 
+2026-11-29T07:00:25.890295Z ERROR monitoring All git commands will error until this is rectified.
+2026-11-29T07:00:25.890345Z ERROR monitoring 
+2026-11-29T07:00:25.890355Z ERROR monitoring This initial message can be silenced or aggravated in the future by setting the
+2026-11-29T07:00:25.890375Z ERROR monitoring $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-29T07:00:25.890415Z ERROR monitoring     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-29T07:00:25.890441Z ERROR monitoring     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-29T07:00:25.890467Z ERROR monitoring     - error|e|exception|raise|r|2: for a raised exception
+2026-11-29T07:00:25.890509Z ERROR monitoring 
+2026-11-29T07:00:25.890517Z ERROR monitoring Example:
+2026-11-29T07:00:25.890533Z ERROR monitoring     export GIT_PYTHON_REFRESH=quiet
+2026-11-29T07:00:25.891948Z ERROR monitoring 
+2026-11-29T07:00:25.891982Z ERROR monitoring 2026/11/29 08:00:25 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+2026-11-29T07:00:25.892026Z ERROR monitoring The git executable must be specified in one of the following ways:
+2026-11-29T07:00:25.892053Z ERROR monitoring     - be included in your $PATH
+2026-11-29T07:00:25.892084Z ERROR monitoring     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-29T07:00:25.892111Z ERROR monitoring     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-29T07:00:25.892153Z ERROR monitoring 
+2026-11-29T07:00:25.892164Z ERROR monitoring All git commands will error until this is rectified.
+2026-11-29T07:00:25.892204Z ERROR monitoring 
+2026-11-29T07:00:25.892217Z ERROR monitoring This initial message can be silenced or aggravated in the future by setting the
+2026-11-29T07:00:25.892247Z ERROR monitoring $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-29T07:00:25.892277Z ERROR monitoring     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-29T07:00:25.892333Z ERROR monitoring     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-29T07:00:25.892371Z ERROR monitoring     - error|e|exception|raise|r|2: for a raised exception
+2026-11-29T07:00:25.892402Z ERROR monitoring 
+2026-11-29T07:00:25.892411Z ERROR monitoring Example:
+2026-11-29T07:00:25.892427Z ERROR monitoring     export GIT_PYTHON_REFRESH=quiet
+2026-11-29T07:00:25.893570Z ERROR monitoring 
+2026-11-29T07:00:25.893593Z ERROR monitoring 2026/11/29 08:00:25 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+2026-11-29T07:00:25.893622Z ERROR monitoring The git executable must be specified in one of the following ways:
+2026-11-29T07:00:25.893639Z ERROR monitoring     - be included in your $PATH
+2026-11-29T07:00:25.893654Z ERROR monitoring     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+2026-11-29T07:00:25.893669Z ERROR monitoring     - explicitly set via git.refresh(<full-path-to-git-executable>)
+2026-11-29T07:00:25.893687Z ERROR monitoring 
+2026-11-29T07:00:25.893694Z ERROR monitoring All git commands will error until this is rectified.
+2026-11-29T07:00:25.893717Z ERROR monitoring 
+2026-11-29T07:00:25.893724Z ERROR monitoring This initial message can be silenced or aggravated in the future by setting the
+2026-11-29T07:00:25.893753Z ERROR monitoring $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+2026-11-29T07:00:25.893773Z ERROR monitoring     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+2026-11-29T07:00:25.893790Z ERROR monitoring     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+2026-11-29T07:00:25.893805Z ERROR monitoring     - error|e|exception|raise|r|2: for a raised exception
+2026-11-29T07:00:25.893853Z ERROR monitoring 
+2026-11-29T07:00:25.893858Z ERROR monitoring Example:
+2026-11-29T07:00:25.893879Z ERROR monitoring     export GIT_PYTHON_REFRESH=quiet
+2026-11-29T07:00:26.012441Z INFO monitoring 🏃 View run retrain_monitor at: http://mlflow-internal:5000/#/experiments/2/runs/2d425a8750114a8aa6b48a2985c50419
+2026-11-29T07:00:26.012611Z INFO monitoring 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/2
+2026-11-29T07:00:26.031650Z INFO monitoring 2026-11-29 08:00:26,031 INFO     MonitoringPipeline: retrain_monitor: done. Took 0:00:15.870133
+2026-11-29T07:00:26.032831Z INFO monitoring 2026-11-29 08:00:26,032 INFO     MonitoringPipeline: === publication_probe ===
+2026-11-29T07:00:26.034115Z INFO monitoring 2026-11-29 08:00:26,033 INFO     EntsoE: Getting energy load data from ENTSO-E API between 2026-11-26 07:00:26+00:00 and 2026-11-29 07:00:26+00:00
+2026-11-29T07:00:46.365808Z INFO monitoring 2026-11-29 08:00:46,364 INFO     FrauenhoferISE: Getting public power from 2026-11-26T07:00:26 to 2026-11-29T07:00:26
+2026-11-29T07:00:49.454102Z INFO monitoring 2026-11-29 08:00:49,452 INFO     EntsoE: Getting energy load data from ENTSO-E API between 2025-07-01 00:00:00 and 2025-07-08 00:00:00
+2026-11-29T07:01:04.363766Z INFO monitoring 2026-11-29 08:01:04,363 INFO     MonitoringPipeline: publication_probe: done. Took 0:00:38.331780
