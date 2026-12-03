@@ -30,7 +30,7 @@
 <rect x="220" y="444" width="300" height="92" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
 <text x="370.0" y="470.0" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">Monitoring</text>
 <text x="370.0" y="486.0" font-size="12" text-anchor="middle" fill="#333">daily_monitoring, daily 08:00</text>
-<text x="370.0" y="502.0" font-size="12" text-anchor="middle" fill="#333">MAPE vs. 0.9 x baseline OR</text>
+<text x="370.0" y="502.0" font-size="12" text-anchor="middle" fill="#333">MAPE vs. 1.0 x baseline OR</text>
 <text x="370.0" y="518.0" font-size="12" text-anchor="middle" fill="#333">Evidently drift share &gt;= 0.5</text>
 <rect x="220" y="590" width="300" height="70" rx="6" fill="#ffffff" stroke="#999999" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="370.0" y="621.0" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">3 Inference pipeline (MS4)</text>

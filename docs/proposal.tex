@@ -19,7 +19,7 @@
 % ---------- Page Layout ----------
 \usepackage[a4paper,margin=15mm]{geometry}
 \usepackage{setspace}
-\setstretch{1.15}
+\setstretch{1.1}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
 
@@ -119,6 +119,10 @@ already met; the project's focus stays the automated system around the model.
 imports power while demand is highest (mean load Nov--Feb 8.5\,GW vs.\ 7.2\,GW in Jun--Aug, 2022--2026).
 A demand forecast is the first building block for any statement about that gap.
 
+\textbf{Checked against past work:} none of the 15 FS26 projects on \texttt{mlops-lab.ch} forecasts grid-level demand;
+the closest (rooftop PV, \emph{gizstrom}) predicts generation of a single private installation. The topic is not one of
+the repeatedly done directions (crypto, air quality, news).
+
 \textbf{What makes it different:} (1) the project runs Oct--Jan, i.e.\ straight into the heating season, so the system
 \emph{will} face real, predictable data drift (monthly baseline MAPE ranges from 4.6\,\% to 10.8\,\% over the year):
 the monitoring and retraining parts are tested on a real event, not on a synthetic one;
@@ -131,10 +135,10 @@ trained on exactly the kind of input it sees in production (no hidden training--
 \toprule
 \textbf{Load (label)} & Energy-Charts API (Fraunhofer ISE), \texttt{/public\_power?country=ch}, field \texttt{Load}. Public
 REST API, no key, no scraping. Hourly values, updated within a few hours. Fallback: ENTSO-E Transparency Platform (free token). \\
-\textbf{Weather} & Open-Meteo: \emph{Forecast API} for live runs, \emph{Historical Forecast API} (archived forecasts,
-available from 2022) for backfill. No key, free for non-commercial use. Zurich, Geneva, Basel, Bern. \\
-\textbf{Volume} & Load history available since 2015; used from 01.2022 (start of the forecast archive):
-41\,447 hourly rows today, no gaps; grows by 24 rows/day ($\approx$\,8\,760/year). \\
+\textbf{Weather} & Open-Meteo: \emph{Single Runs API} for backfill and live runs (ECMWF IFS runs
+published before 08:00 on $D{-}1$, archive from 03.2024). No key, free for non-commercial use. Zurich, Geneva, Basel, Bern. \\
+\textbf{Volume} & Load history available since 2015; used from 16.03.2024 (start of the weather archive):
+13\,201 hourly rows before the test year; grows by 24 rows/day ($\approx$\,8\,760/year). \\
 \bottomrule
 \end{tabularx}
 
@@ -224,8 +228,10 @@ Quality & \texttt{uv.lock}, Dockerfile, \texttt{pytest} in CI & Pinned, reproduc
 \bottomrule
 \end{tabularx}
 
-\textbf{Retraining:} weekly cron, plus an extra run when the 7-day MAPE exceeds 8\,\% or Evidently flags feature drift;
+\textbf{Retraining:} weekly cron, plus an extra run when the 7-day MAPE is no better than the baseline's or Evidently flags feature drift;
 a new model becomes \texttt{@champion} only if it beats the current one on the most recent 8 weeks.
+\textbf{As built (MS2/MS3):} Kestra instead of GitHub Actions, Feast on BigQuery instead of the Hugging Face repo, MLflow
+self-hosted on \texttt{ml.darker.dev} instead of DagsHub, load from ENTSO-E (Energy-Charts as fallback); see the README.
 \textbf{Optional stretch goals} (only after the core FTI system runs): Hopsworks instead of Parquet, a FastAPI prediction
 endpoint, a Grafana dashboard, probabilistic (quantile) forecasts.
 \textbf{The repository is public} at \url{\repourl}.

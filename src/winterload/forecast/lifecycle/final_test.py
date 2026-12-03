@@ -13,8 +13,9 @@ from winterload.errors import StageError
 from winterload.forecast.evaluation.tuning import settings_params
 from winterload.forecast.model.preliminary import LightGBMSettings
 
-# docs/proposal.pdf, section 1: MAPE <= 6.5% on the held-out year, at least 15% below the baseline's 7.6%.
-FINAL_TARGET_MAPE = 0.065
+# docs/proposal.pdf (v2), section 1: MAPE <= 5.12% on the held-out year, 10% below the untuned model's VALIDATION
+# MAPE of 5.68% (MS1 point B1/A4: v1's 6.5% was already met by the untuned model).
+FINAL_TARGET_MAPE = 0.0512
 # Tuning logs its best settings as `best_<name>` params.
 BEST_PARAM_PREFIX = "best_"
 

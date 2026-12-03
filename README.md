@@ -214,7 +214,7 @@ get no `.env` file. `docker/kestra/docker-compose.yaml` passes the settings to K
 `.env.docker`, and the flows read them as `{{ envs.<name> }}`: `ENV_S3_ENDPOINT` becomes `{{ envs.s3_endpoint }}`. A new
 setting needs an `ENV_*` line there and an `env:` entry in each flow task.
 
-A final day (2+ days old) with missing rows or a load hour below 2,000 MW fails the feature task (exit 1, alert mail). A recent partial day only warns.
+A final day (2+ days old) with missing rows or a load hour outside 2,000 to 15,000 MW fails the feature task (exit 1, alert mail). A recent partial day only warns.
 
 ### Local runs stay out of production
 
@@ -267,7 +267,7 @@ store.
 |---|---|
 | `-p training` | champion/challenger: the challenger trains up to 8 weeks ago, both models score those 8 weeks, the winner refits on all data. Skips if another comparison finished in the last 24 hours. |
 | `-p training.tuning --trials 100` | Optuna (TPE, seed 42, median pruning) over the LightGBM settings. Each trial scores six chronological 8-week folds. Before the final test: the folds lie in TRAIN, the run first scores the default model on VALIDATION (the 10% target) and then the best trial once (the gate). Afterwards: the newest folds before the champion/challenger holdout, no gate. |
-| `-p training.final_test` | The one read of the test year: checks the committed tuning run in MLflow, fits on TRAIN and VALIDATION, scores the year against the baseline (target MAPE <= 6.5%). |
+| `-p training.final_test` | The one read of the test year: checks the committed tuning run in MLflow, fits on TRAIN and VALIDATION, scores the year against the baseline (target MAPE <= 5.12%). |
 
 Tuned settings take effect through a commit, not at runtime: each tuning run logs an artifact `tuned_settings.py`. Paste it
 into `src/winterload/forecast/model/tuned.py` and commit it. Until then champion/challenger trains with LightGBM's defaults.
