@@ -5,6 +5,7 @@ read by Feast's `file` offline store (feature_store.yaml).
 import datetime as dt
 import json
 import logging
+import uuid
 from typing import Any
 from urllib.parse import urlparse
 
@@ -60,6 +61,14 @@ class S3Storage(Storage):
         pq.write_table(pa.Table.from_pandas(df, preserve_index=False), path, filesystem=filesystem)
         return path
 
+    def append(self, table: str, df: pd.DataFrame) -> str:
+        # One new file per call: an S3 object can't grow, and a new file never replaces an earlier run's rows.
+        path = f"{settings.feast_store_path}/{table}/{uuid.uuid4()}.parquet"
+        filesystem = get_filesystem(path)
+        filesystem.makedirs(path.rsplit("/", 1)[0], exist_ok=True)
+        pq.write_table(pa.Table.from_pandas(df, preserve_index=False), path, filesystem=filesystem)
+        return path
+
     def source(self, table: str, model: str | None = None) -> FileSource:
         # A FileSource reads the directory of per-day Parquet files as one dataset. It can't filter
         # rows, so `model` has no effect here, and Feast sees every model of a table on this backend.
@@ -82,6 +91,17 @@ class S3Storage(Storage):
         end_ts = pd.Timestamp(end, tz="UTC")
         in_range = (df["event_timestamp"] >= start_ts) & (df["event_timestamp"] < end_ts)
         return df.loc[in_range].sort_values("event_timestamp").reset_index(drop=True)
+
+    def read_appended(self, table: str, column: str, start: dt.datetime, end: dt.datetime) -> pd.DataFrame:
+        path = f"{settings.feast_store_path}/{table}"
+        filesystem = get_filesystem(path)
+        if not filesystem.exists(path):
+            return pd.DataFrame()
+        df = pq.read_table(path, filesystem=filesystem).to_pandas()
+        # Naive bounds count as UTC, like the rest of the store.
+        bounds = [pd.Timestamp(bound) for bound in (start, end)]
+        lower, upper = [b if b.tzinfo else b.tz_localize("UTC") for b in bounds]
+        return df.loc[(df[column] >= lower) & (df[column] < upper)].reset_index(drop=True)
 
     def marker_path(self, key: str) -> str:
         return f"{settings.feast_store_path}/_markers/{key}.json"

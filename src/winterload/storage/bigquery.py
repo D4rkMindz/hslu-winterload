@@ -51,6 +51,29 @@ SCHEMAS: dict[str, list[bigquery.SchemaField]] = {
     ],
 }
 
+# The append-only tables of winterload.repository.forecast. No backfill_day: a run never replaces a day, it adds
+# rows. Each table is partitioned by the day of the column in APPEND_PARTITIONS.
+APPEND_SCHEMAS: dict[str, list[bigquery.SchemaField]] = {
+    "winterload_forecasts": [
+        bigquery.SchemaField("id", "STRING", mode="REQUIRED"),
+        bigquery.SchemaField("prediction_time", "TIMESTAMP", mode="REQUIRED"),
+        bigquery.SchemaField("model_id", "STRING", mode="REQUIRED"),
+        bigquery.SchemaField("model_role", "STRING", mode="REQUIRED"),
+        bigquery.SchemaField("result", "FLOAT64"),
+        bigquery.SchemaField("run_id", "STRING", mode="REQUIRED"),
+    ],
+    "winterload_forecast_runs": [
+        bigquery.SchemaField("id", "STRING", mode="REQUIRED"),
+        bigquery.SchemaField("started_at", "TIMESTAMP", mode="REQUIRED"),
+        bigquery.SchemaField("completed_at", "TIMESTAMP", mode="REQUIRED"),
+        bigquery.SchemaField("target_day", "DATE", mode="REQUIRED"),
+        bigquery.SchemaField("run_type", "STRING"),
+        bigquery.SchemaField("kestra_execution_id", "STRING"),
+    ],
+}
+APPEND_PARTITIONS = {"winterload_forecasts": "prediction_time", "winterload_forecast_runs": "started_at"}
+LATEST_FORECASTS_VIEW = "winterload_forecasts_latest"
+
 
 class BigQueryStorage(Storage):
     @cached_property
@@ -92,6 +115,29 @@ class BigQueryStorage(Storage):
         self.client.load_table_from_dataframe(df, destination, job_config=job_config).result()
         return destination
 
+    def append(self, table: str, df: pd.DataFrame) -> str:
+        job_config = bigquery.LoadJobConfig(
+            schema=APPEND_SCHEMAS[table],
+            write_disposition=bigquery.WriteDisposition.WRITE_APPEND,
+            create_disposition=bigquery.CreateDisposition.CREATE_NEVER,
+        )
+        self.client.load_table_from_dataframe(df, self.table_id(table), job_config=job_config).result()
+        return self.table_id(table)
+
+    def _latest_forecasts_sql(self) -> str:
+        """The newest run's result per role, model version and hour. After a promotion champion and challenger
+        share a version, so the role stays in the key. Hours a run skipped have no row, so an older run's result
+        stays visible for them."""
+        return f"""
+            CREATE OR REPLACE VIEW `{self.table_id(LATEST_FORECASTS_VIEW)}` AS
+            SELECT f.id, f.model_id, f.model_role, f.prediction_time, f.result, f.run_id, r.started_at
+            FROM `{self.table_id("winterload_forecasts")}` f
+            JOIN `{self.table_id("winterload_forecast_runs")}` r ON f.run_id = r.id
+            WHERE f.result IS NOT NULL
+            QUALIFY ROW_NUMBER() OVER (
+                PARTITION BY f.model_role, f.model_id, f.prediction_time ORDER BY r.started_at DESC) = 1
+        """
+
     def source(self, table: str, model: str | None = None) -> BigQuerySource:
         if model is None:
             return BigQuerySource(name=table, table=self.table_id(table), timestamp_field="event_timestamp")
@@ -109,6 +155,17 @@ class BigQueryStorage(Storage):
             bigquery.ScalarQueryParameter("end", "TIMESTAMP", dt.datetime.combine(end, dt.time.min)),
         ])
         return self.client.query(query, job_config=job_config).result().to_dataframe()
+
+    def read_appended(self, table: str, column: str, start: dt.datetime, end: dt.datetime) -> pd.DataFrame:
+        query = f"SELECT * FROM `{self.table_id(table)}` WHERE {column} >= @start AND {column} < @end"
+        job_config = bigquery.QueryJobConfig(query_parameters=[
+            bigquery.ScalarQueryParameter("start", "TIMESTAMP", start),
+            bigquery.ScalarQueryParameter("end", "TIMESTAMP", end),
+        ])
+        try:
+            return self.client.query(query, job_config=job_config).result().to_dataframe()
+        except NotFound:
+            return pd.DataFrame()
 
     def read_marker(self, key: str) -> dict[str, Any] | None:
         query = f"SELECT data FROM `{self.table_id(MARKERS_TABLE)}` WHERE key = @key ORDER BY updated_at DESC LIMIT 1"
@@ -146,4 +203,15 @@ class BigQueryStorage(Storage):
             bigquery.SchemaField("updated_at", "TIMESTAMP", mode="REQUIRED"),
         ])
         self.client.create_table(markers_table, exists_ok=True)
-        logger.info("Dataset %r ready with tables %s", dataset.dataset_id, ", ".join([*SCHEMAS, MARKERS_TABLE]))
+        for table, schema in APPEND_SCHEMAS.items():
+            bq_table = bigquery.Table(self.table_id(table), schema=schema)
+            bq_table.time_partitioning = bigquery.TimePartitioning(field=APPEND_PARTITIONS[table])
+            self.client.create_table(bq_table, exists_ok=True)
+        runs = self.table_id("winterload_forecast_runs")
+        # Tables from before run_type existed: add the columns, and mark their earlier rows as manual test runs.
+        self.client.query(f"ALTER TABLE `{runs}` ADD COLUMN IF NOT EXISTS run_type STRING, "
+                          f"ADD COLUMN IF NOT EXISTS kestra_execution_id STRING").result()
+        self.client.query(f"UPDATE `{runs}` SET run_type = 'manual' WHERE run_type IS NULL").result()
+        self.client.query(self._latest_forecasts_sql()).result()
+        logger.info("Dataset %r ready with tables %s and view %s", dataset.dataset_id,
+                    ", ".join([*SCHEMAS, MARKERS_TABLE, *APPEND_SCHEMAS]), LATEST_FORECASTS_VIEW)
