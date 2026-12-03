@@ -1,0 +1,26 @@
+flowchart TD
+    start(["-p training.tuning --trials N<br/>(Kestra flow tuning, manual)"]) --> released{"test year<br/>already read?"}
+    released -->|"no (now)"| fixed["fixed folds: TRAIN and VALIDATION<br/>mode = fixed_folds"]
+    released -->|"yes (after final test)"| rolling["rolling folds: everything before<br/>the current holdout, no gate"]
+    fixed --> folds["6 chronological 8-week folds<br/>at the end of TRAIN"]
+    rolling --> folds
+    folds --> base["log the seasonal-naive MAPE per fold"]
+    base --> prelim{"fixed folds?"}
+    prelim -- yes --> p1["fit defaults on TRAIN, score VALIDATION<br/>= preliminary_validation_mape (5.68%)<br/>target = 0.9 x that (5.12%)"]
+    prelim -- no --> study
+    p1 --> study["Optuna study: TPE sampler seed 42,<br/>median pruner after 5 trials,<br/>trial 0 = LightGBM defaults"]
+    study --> trial["each trial (nested MLflow run):<br/>fit on fold train, score fold validation,<br/>report the running mean after each fold"]
+    trial --> prune{"worse than the median<br/>of earlier trials at this fold?"}
+    prune -- yes --> pruned["stop the trial: state = pruned"]
+    prune -- no --> more{"more folds?"}
+    more -- yes --> trial
+    more -- no --> done["state = complete,<br/>objective = mean of 6 fold MAPEs"]
+    pruned --> next{"trials left?"}
+    done --> next
+    next -- yes --> trial
+    next -- no --> best["best trial = lowest mean fold MAPE<br/>log best_* params"]
+    best --> gate{"fixed folds?"}
+    gate -- yes --> g1["fit best settings on TRAIN, score VALIDATION once<br/>gate_passed = validation_mape <= target"]
+    gate -- no --> art
+    g1 --> art["artifact tuned_settings.py"]
+    art --> commit["a person pastes it into<br/>forecast/model/tuned.py and commits"]

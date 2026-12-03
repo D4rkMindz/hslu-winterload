@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph gh["GitHub"]
+        code["repository (main)"]
+        ci["Actions: ci.yml<br/>ruff + pytest"]
+        pub["Actions: publish-image.yml"]
+        ghcr["ghcr.io/d4rkmindz/hslu-winterload<br/>tagged with the git SHA"]
+        code --> ci --> pub --> ghcr
+    end
+
+    subgraph atc["atc.darker.dev"]
+        kestra["Kestra 2.0<br/>flows pulled from main"]
+        task["one container per task<br/>from the image"]
+        kestra --> task
+    end
+
+    subgraph ml["ml.darker.dev"]
+        mlf["MLflow server<br/>tracking + registry + artifacts"]
+    end
+
+    subgraph gcp["Google Cloud (Terraform: infra/)"]
+        bq["BigQuery dataset winterload<br/>feature + forecast tables"]
+        sa["service account"]
+    end
+
+    subgraph notebooks["note.darker.dev"]
+        jl["JupyterLab<br/>the notebooks"]
+    end
+
+    s3["SeaweedFS S3<br/>result store"]
+
+    code -->|"flows"| kestra
+    ghcr -->|"image"| task
+    task -->|"features, forecasts"| bq
+    task -->|"runs, models"| mlf
+    task -->|"results CSV"| s3
+    jl --> bq
+    jl --> mlf
+    jl --> s3

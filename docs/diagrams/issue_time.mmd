@@ -1,0 +1,13 @@
+gantt
+    title Forecast for day D (here D = Thu 2025-01-16), issued Wed 08:00 Zurich
+    dateFormat YYYY-MM-DD HH:mm
+    axisFormat %a %H:%M
+    section Weather
+    ECMWF 18 UTC run of D-2 out (about 00.30 UTC) :milestone, 2025-01-15 01:30, 0h
+    Forecast hours used (lead 28-52h)               :w1, 2025-01-16 00:00, 24h
+    section Load
+    Last load surely published (48h lag rule)       :l1, 2025-01-14 00:00, 24h
+    168h lag hours (baseline)                       :l2, 2025-01-09 00:00, 24h
+    section Issue
+    Data fetch 07h, forecast issued 08h :milestone, 2025-01-15 08:00, 0h
+    Target day D                                    :crit, d, 2025-01-16 00:00, 24h

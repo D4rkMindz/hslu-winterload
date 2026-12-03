@@ -1,0 +1,12 @@
+flowchart TB
+    cli(["CLI: winterload -p stage"]) --> pipe
+    pipe["<b>pipeline/</b>: the stages, all I/O and logging<br/>features/, training/, inference/, monitoring/,<br/>evidence.py, evidence_charts.py"]
+    repo["<b>repository/</b>: the only readers of stored data<br/>load, weather, forecast, training_frame,<br/>champion (MLflow), results (CSV on S3 or docs/runs)"]
+    dom["<b>forecast/</b>: pure rules, no I/O<br/>features/ (frame, holidays, completeness)<br/>evaluation/ (splits, folds, tuning, drift, target)<br/>lifecycle/ (promotion, retrain, final test, test-year access)<br/>model/ (LightGBM wrapper, baseline, tuned.py)"]
+    st["<b>storage/</b>: BigQuery or S3,<br/>day partitions, markers"]
+    so["<b>source/</b>: ENTSO-E, Open-Meteo, Kestra<br/>(the only HTTP callers)"]
+    pipe --> repo
+    pipe --> so
+    pipe --> dom
+    repo --> st
+    repo --> dom

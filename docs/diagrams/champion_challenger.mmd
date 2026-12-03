@@ -1,0 +1,13 @@
+flowchart TD
+    s(["-p training, reference date R"]) --> h{"holdout [R - 8 weeks, R)<br/>overlaps TEST?"}
+    h -- yes --> skip1["skip, log the earliest valid date"]
+    h -- no --> recent{"a comparison finished<br/>in the last 24h?"}
+    recent -- yes --> skip2["skip"]
+    recent -- no --> rows{"holdout has >= 168 rows?"}
+    rows -- no --> skip3["skip, warn"]
+    rows -- yes --> ch["challenger: fit live settings<br/>(tuned.py, or defaults) on data before the holdout"]
+    ch --> sc["score challenger on the holdout"]
+    sc --> champ["load @champion_eval<br/>(stops at its own training_end),<br/>score it on the same rows"]
+    champ --> dec{"no champion yet, or<br/>challenger MAPE < champion MAPE?"}
+    dec -->|"yes: promote"| p["register challenger as @champion_eval<br/>(tags holdout_mape, training_end)<br/>refit on all data up to R: @champion, @challenger"]
+    dec -->|"no: keep"| k["refit the champion's settings on all data: @champion<br/>refit the challenger on all data: @challenger"]

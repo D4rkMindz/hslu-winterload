@@ -1,6 +1,7 @@
 # Winterload
 
-see `docs/proposal.pdf`
+see `docs/proposal.pdf`, and `docs/architecture.md` for how the system works: diagrams of the components, the data
+model, the data handling, every experiment step by step, and charts of the MLflow runs.
 
 ![System design](docs/media/system_design.svg)
 

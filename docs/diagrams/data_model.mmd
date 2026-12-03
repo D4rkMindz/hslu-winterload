@@ -1,0 +1,107 @@
+erDiagram
+    BIDDING_ZONE ||--o{ ENERGY_LOAD : "measured in"
+    LOCATION ||--o{ WEATHER_FORECAST : "forecast for"
+    LOCATION ||--o{ WEATHER_MEASUREMENTS : "measured at"
+    FORECAST_RUN ||--o{ FORECAST : "produces"
+    MODEL_VERSION ||--o{ FORECAST : "model_id names"
+    ENERGY_LOAD ||--o| FORECAST : "scores (same hour)"
+    REGISTERED_MODEL ||--o{ MODEL_VERSION : "has"
+    ALIAS }o--|| MODEL_VERSION : "points at"
+    RUN ||--o| MODEL_VERSION : "logged"
+    EXPERIMENT ||--o{ RUN : "contains"
+    RUN ||--o{ RUN : "parent of (Optuna trials)"
+    RUN ||--o{ DATASET_INPUT : "logs schema of"
+    KESTRA_EXECUTION ||--o| FORECAST_RUN : "kestra_execution_id"
+
+    BIDDING_ZONE {
+        string bidding_zone_id PK "10YCH-SWISSGRIDZ"
+    }
+    LOCATION {
+        string location_id PK "basel, bern, geneva, zurich"
+        float lat
+        float lon
+    }
+    ENERGY_LOAD {
+        timestamp event_timestamp PK "UTC hour"
+        string bidding_zone_id PK
+        float quantity "MW, 2000..15000"
+        string unit
+        date backfill_day "partition"
+    }
+    WEATHER_FORECAST {
+        timestamp event_timestamp PK "UTC hour"
+        string location_id PK
+        string model "ecmwf_ifs"
+        float temperature_2m
+        float cloud_cover
+        float shortwave_radiation
+        timestamp run_timestamp "18 UTC of D-2"
+        float lead_time_hours "28..52"
+        date backfill_day "partition"
+    }
+    WEATHER_MEASUREMENTS {
+        timestamp event_timestamp PK
+        string location_id PK
+        string model PK "ecmwf_ifs or era5"
+        float temperature_2m
+        float cloud_cover
+        float shortwave_radiation
+        date backfill_day "partition"
+    }
+    FORECAST_RUN {
+        string id PK "uuid"
+        timestamp started_at
+        timestamp completed_at
+        date target_day
+        string run_type "scheduled or manual"
+        string kestra_execution_id
+    }
+    FORECAST {
+        string id PK "uuid"
+        timestamp prediction_time "UTC hour"
+        string model_id "winterload-load-forecast/7 or seasonal_naive_168h"
+        string model_role "champion, challenger, baseline"
+        float result "MW"
+        string run_id FK
+    }
+    MARKER {
+        string key PK "final_test_year_access"
+        string data "JSON: accessed_at, previous_access_at, access_count"
+        timestamp updated_at
+    }
+    EXPERIMENT {
+        string name PK "winterload/training, tuning, monitoring, studies"
+    }
+    RUN {
+        string run_id PK
+        string run_name "champion_challenger, tuning, trial-042, ..."
+        string params
+        string metrics
+        string tags "git_sha, gate_passed, state, ..."
+        string artifacts "tuned_settings.py, drift_report.html, ..."
+    }
+    DATASET_INPUT {
+        string context "train, holdout, validation, ..."
+        string digest
+        string schema
+        int rows
+    }
+    REGISTERED_MODEL {
+        string name PK "winterload-load-forecast"
+    }
+    MODEL_VERSION {
+        int version PK
+        string run_id FK
+        string holdout_mape "tag"
+        string promoted_at "tag"
+        string training_end "tag"
+    }
+    ALIAS {
+        string name PK "champion, champion_eval, challenger"
+        int version FK
+    }
+    KESTRA_EXECUTION {
+        string execution_id PK
+        string flow
+        string state
+    }

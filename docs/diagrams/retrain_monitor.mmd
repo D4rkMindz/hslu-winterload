@@ -1,0 +1,14 @@
+flowchart TD
+    s(["-p monitoring, reference date R"]) --> w{"window [R - 7 days, R)<br/>reaches into TEST?"}
+    w -- yes --> skip0["skip"]
+    w -- no --> j["join realised load, scheduled champion<br/>and baseline forecasts on the hour"]
+    j --> n{"at least 120 hours?"}
+    n -- no --> skip1["skip, warn"]
+    n -- yes --> c{"a champion exists?"}
+    c -- no --> skip2["skip"]
+    c -- yes --> d["drift_report: Evidently DataDriftPreset<br/>on target, 3 lags, 3 weather, 5 calendar columns<br/>against the drift reference"]
+    d --> m["MAPE trigger: champion MAPE > 1.0 x baseline MAPE"]
+    m --> dt["drift trigger: drifted share >= 0.5"]
+    dt --> any{"either fired?"}
+    any -- yes --> cc["run champion/challenger now"]
+    any -- no --> keep["keep"]

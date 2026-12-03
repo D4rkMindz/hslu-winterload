@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    participant K as Kestra
+    participant F as features stage
+    participant S as offline store
+    participant I as inference stage
+    participant M as MLflow
+    participant R as retrain monitor
+
+    Note over K: 07:00 Zurich, daily_forecast
+    K->>F: forecast backfill, last 7 days up to tomorrow
+    F->>S: weather_forecast (18 UTC run of D-2 per target day)
+    K->>F: energy backfill -f, last 7 days up to yesterday
+    F->>S: energy_load (re-fetched: ENTSO-E revises)
+    K->>F: weather measurements backfill -f
+    F->>S: weather_measurements (ECMWF short lead, ERA5 lags)
+    K->>I: inference --target-day tomorrow, 3 models
+    I->>S: read 8 days of load, weather of the day
+    I->>M: load @champion and @challenger
+    I->>S: append winterload_forecasts + winterload_forecast_runs
+    Note over I: an hour with a missing input is skipped,<br/>exit 1 and an alert mail, a rerun fills it
+
+    Note over K: 08:00 Zurich, daily_monitoring
+    K->>R: retrain_monitor
+    R->>S: realised load + scheduled forecasts, last 7 days
+    R->>M: drift_report run (Evidently HTML + JSON)
+    R->>M: retrain_monitor run (MAPEs, decision)
+    alt champion MAPE > baseline MAPE, or drift share >= 0.5
+        R->>M: champion_challenger (at most once per 24h)
+    end
+    K->>K: publication_probe: how late each source publishes
+
+    Note over K: Mondays 06:00, weekly_training
+    K->>M: champion_challenger
