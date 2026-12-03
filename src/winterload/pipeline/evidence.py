@@ -43,7 +43,9 @@ class EvidenceExport:
         results.write("outputs", self._outputs(first_day, today))
         since = dt.datetime.combine(first_day, dt.time(), tzinfo=dt.UTC)
         champion = champion_repository()
-        runs = [champion.runs_since(experiment, since) for experiment in (TRAINING_EXPERIMENT, MONITORING_EXPERIMENT)]
+        # Images before the per-stage experiments logged every stage to the experiment `winterload`.
+        experiments = ("winterload", TRAINING_EXPERIMENT, MONITORING_EXPERIMENT)
+        runs = [champion.runs_since(experiment, since) for experiment in experiments]
         results.write("training_runs", pd.concat(runs, ignore_index=True))
         self.logger.info("EVIDENCE: wrote %s execution(s) to docs/runs", len(rows))
 

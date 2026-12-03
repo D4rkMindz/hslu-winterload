@@ -1,0 +1,38 @@
+2026-12-03T16:10:59.848417Z INFO tuning TuningPipeline: TUNING: fixed_folds, 10 trial(s) on 6 fold(s) of 11329 row(s)
+2026-12-03T16:10:59.973889Z INFO tuning TuningPipeline: TUNING: preliminary validation MAPE 5.6843%, target 5.1159%
+2026-12-03T16:10:59.974511Z INFO tuning optuna.storages._in_memory: A new study created in memory with name: no-name-584742bd-03c0-4c20-9a69-571b099c0cc2
+2026-12-03T16:11:00.564605Z INFO tuning 🏃 View run trial-000 at: http://mlflow-internal:5000/#/experiments/4/runs/59b9f065a61a4801a63158975928967e
+2026-12-03T16:11:00.564647Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:00.582167Z INFO tuning optuna.study.study: Trial 0 finished with value: 0.07081879012168563 and parameters: {'n_estimators': 100, 'learning_rate': 0.1, 'num_leaves': 31, 'min_child_samples': 20, 'subsample': 1.0, 'colsample_bytree': 1.0, 'reg_lambda': 0.001}. Best is trial 0 with value: 0.07081879012168563.
+2026-12-03T16:11:03.019701Z INFO tuning 🏃 View run trial-001 at: http://mlflow-internal:5000/#/experiments/4/runs/19df466e64614698ab86e024a6f591fb
+2026-12-03T16:11:03.019757Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:03.043803Z INFO tuning optuna.study.study: Trial 1 finished with value: 0.07803101095614051 and parameters: {'n_estimators': 306, 'learning_rate': 0.2536999076681772, 'num_leaves': 118, 'min_child_samples': 44, 'subsample': 0.5780093202212182, 'colsample_bytree': 0.5779972601681014, 'reg_lambda': 0.0017073967431528124}. Best is trial 0 with value: 0.07081879012168563.
+2026-12-03T16:11:17.602755Z INFO tuning 🏃 View run trial-002 at: http://mlflow-internal:5000/#/experiments/4/runs/673ff0981e1847029d5d9ab1279b5cbc
+2026-12-03T16:11:17.602812Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:17.620362Z INFO tuning optuna.study.study: Trial 2 finished with value: 0.07216658305782749 and parameters: {'n_estimators': 1339, 'learning_rate': 0.07725378389307355, 'num_leaves': 111, 'min_child_samples': 5, 'subsample': 0.9849549260809971, 'colsample_bytree': 0.9162213204002109, 'reg_lambda': 0.0070689749506246055}. Best is trial 0 with value: 0.07081879012168563.
+2026-12-03T16:11:18.546344Z INFO tuning 🏃 View run trial-003 at: http://mlflow-internal:5000/#/experiments/4/runs/4ca675e769d14de1aa27a1580a21af7b
+2026-12-03T16:11:18.546399Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:18.563007Z INFO tuning optuna.study.study: Trial 3 finished with value: 0.07044634990248856 and parameters: {'n_estimators': 172, 'learning_rate': 0.018659959624904916, 'num_leaves': 35, 'min_child_samples': 33, 'subsample': 0.7159725093210578, 'colsample_bytree': 0.645614570099021, 'reg_lambda': 0.2801635158716261}. Best is trial 3 with value: 0.07044634990248856.
+2026-12-03T16:11:19.488051Z INFO tuning 🏃 View run trial-004 at: http://mlflow-internal:5000/#/experiments/4/runs/30668e61286e4015a6a8353b591f0945
+2026-12-03T16:11:19.488101Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:19.506491Z INFO tuning optuna.study.study: Trial 4 finished with value: 0.06929351808215123 and parameters: {'n_estimators': 151, 'learning_rate': 0.027010527749605478, 'num_leaves': 41, 'min_child_samples': 25, 'subsample': 0.8925879806965068, 'colsample_bytree': 0.5998368910791798, 'reg_lambda': 0.11400863701127326}. Best is trial 4 with value: 0.06929351808215123.
+2026-12-03T16:11:25.342790Z INFO tuning 🏃 View run trial-005 at: http://mlflow-internal:5000/#/experiments/4/runs/1db44c132884412cb8886f9f5663134d
+2026-12-03T16:11:25.342841Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:25.360182Z INFO tuning optuna.study.study: Trial 5 finished with value: 0.06960177104842534 and parameters: {'n_estimators': 589, 'learning_rate': 0.011711509955524094, 'num_leaves': 83, 'min_child_samples': 9, 'subsample': 0.5325257964926398, 'colsample_bytree': 0.9744427686266666, 'reg_lambda': 7.2866537374910445}. Best is trial 4 with value: 0.06929351808215123.
+2026-12-03T16:11:25.910512Z INFO tuning 🏃 View run trial-006 at: http://mlflow-internal:5000/#/experiments/4/runs/93e56067327440559cad99bc15a08709
+2026-12-03T16:11:25.910557Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:25.928160Z INFO tuning optuna.study._optimize: Trial 6 pruned. 
+2026-12-03T16:11:26.126069Z INFO tuning 🏃 View run trial-007 at: http://mlflow-internal:5000/#/experiments/4/runs/a5a9bb3068b8422293068e60d356e015
+2026-12-03T16:11:26.126114Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:26.148810Z INFO tuning optuna.study._optimize: Trial 7 pruned. 
+2026-12-03T16:11:26.371185Z INFO tuning 🏃 View run trial-008 at: http://mlflow-internal:5000/#/experiments/4/runs/cd7afa10214f4fdeb1c05dcfed0dc742
+2026-12-03T16:11:26.371237Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:26.388439Z INFO tuning optuna.study._optimize: Trial 8 pruned. 
+2026-12-03T16:11:26.865486Z INFO tuning 🏃 View run trial-009 at: http://mlflow-internal:5000/#/experiments/4/runs/3cd2ed592b244fad9a90c4ac5c94d38e
+2026-12-03T16:11:26.865535Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4
+2026-12-03T16:11:26.882106Z INFO tuning optuna.study._optimize: Trial 9 pruned. 
+2026-12-03T16:11:26.922878Z INFO tuning TuningPipeline: TUNING: best trial 4, fold MAPE 6.9294% (baseline 8.7429%)
+2026-12-03T16:11:27.124730Z INFO tuning TuningPipeline: TUNING: validation MAPE 5.4487%, target 5.1159%: gate missed
+2026-12-03T16:11:27.168207Z INFO tuning TuningPipeline: TUNING: run 7f0b526fdee04772a0a518fc129df67a. To use these settings, paste its tuned_settings.py artifact into src/winterload/forecast/model/tuned.py and commit it.
+2026-12-03T16:11:27.189315Z INFO tuning 🏃 View run tuning at: http://mlflow-internal:5000/#/experiments/4/runs/7f0b526fdee04772a0a518fc129df67a
+2026-12-03T16:11:27.189353Z INFO tuning 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/4

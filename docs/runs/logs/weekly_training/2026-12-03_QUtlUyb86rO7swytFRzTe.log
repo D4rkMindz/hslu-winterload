@@ -1,0 +1,29 @@
+2026-12-03T21:40:25.214224Z INFO training TrainingPipeline: === champion_challenger ===
+2026-12-03T21:40:39.159900Z WARN training py.warnings: /app/.venv/lib/python3.14/site-packages/mlflow/utils/yaml_utils.py:43: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+  with codecs.open(yaml_file_name, mode="w", encoding=ENCODING) as yaml_file:
+
+2026-12-03T21:40:39.913532Z INFO training TrainingPipeline: CHAMPION/CHALLENGER: holdout 2026-10-08..2026-12-03 (1256 row(s)), champion MAPE=13.3147%, challenger MAPE=13.0285% (settings: d249a49683b741a6a39f1154368cad86): promoted
+2026-12-03T21:40:47.920738Z INFO training mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-12-03T21:40:48.231886Z INFO training mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-12-03T21:40:48.231944Z INFO training mlflow.utils.environment: Detected uv project at /app. Attempting to export requirements via 'uv export'.
+2026-12-03T21:40:48.444056Z INFO training mlflow.utils.uv_utils: Exported 268 dependencies via uv
+2026-12-03T21:40:48.444980Z INFO training mlflow.utils.environment: Successfully exported 268 requirements from uv project. Skipping package capture based inference.
+2026-12-03T21:40:49.633556Z WARN training mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026-12-03T21:40:49.643961Z WARN training py.warnings: /app/.venv/lib/python3.14/site-packages/mlflow/utils/file_utils.py:304: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+  with codecs.open(filename, mode="w", encoding=ENCODING) as handle:
+
+2026-12-03T21:40:49.879417Z INFO training Registered model 'winterload-load-forecast' already exists. Creating a new version of this model...
+2026-12-03T21:40:49.926593Z INFO training mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: winterload-load-forecast, version 9
+2026-12-03T21:40:49.926660Z INFO training Created version '9' of model 'winterload-load-forecast'.
+2026-12-03T21:40:50.437948Z INFO training mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-12-03T21:40:50.678924Z INFO training mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026-12-03T21:40:50.678982Z INFO training mlflow.utils.environment: Detected uv project at /app. Attempting to export requirements via 'uv export'.
+2026-12-03T21:40:50.720289Z INFO training mlflow.utils.uv_utils: Exported 268 dependencies via uv
+2026-12-03T21:40:50.720351Z INFO training mlflow.utils.environment: Successfully exported 268 requirements from uv project. Skipping package capture based inference.
+2026-12-03T21:40:50.968666Z WARN training mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026-12-03T21:40:51.163434Z INFO training Registered model 'winterload-load-forecast' already exists. Creating a new version of this model...
+2026-12-03T21:40:51.201389Z INFO training mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: winterload-load-forecast, version 10
+2026-12-03T21:40:51.201453Z INFO training Created version '10' of model 'winterload-load-forecast'.
+2026-12-03T21:40:51.360337Z INFO training 🏃 View run champion_challenger at: http://mlflow-internal:5000/#/experiments/3/runs/faa8f68f877c460099b418fb9843b2e1
+2026-12-03T21:40:51.360380Z INFO training 🧪 View experiment at: http://mlflow-internal:5000/#/experiments/3
+2026-12-03T21:40:51.387745Z INFO training TrainingPipeline: champion_challenger: done. Took 0:00:26.558470
