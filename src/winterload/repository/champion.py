@@ -155,6 +155,19 @@ class ChampionRepository:
             "status": run.info.status, "promoted": run.data.params.get("promoted", ""),
         } for run in runs], columns=columns)
 
+    def runs_table(self, experiments: list[str], since: dt.datetime) -> pd.DataFrame:
+        """Every run of `experiments` that started at or after `since`, nested trials included, one row per run with
+        an `experiment` column and MLflow's `params.*`, `metrics.*` and `tags.*` columns. Feeds the charts."""
+        found = {exp.experiment_id: exp.name for name in experiments
+                 if (exp := self._client.get_experiment_by_name(name)) is not None}
+        if not found:
+            return pd.DataFrame()
+        runs = mlflow.search_runs(list(found), max_results=50000, order_by=["attributes.start_time ASC"],
+                                  filter_string=f"attributes.start_time >= {int(since.timestamp() * 1000)}")
+        # The source name holds the local checkout path of runs started from a laptop.
+        runs = runs.drop(columns=["artifact_uri", "tags.mlflow.source.name"], errors="ignore")
+        return runs.assign(experiment=runs["experiment_id"].map(found))
+
     def load_champion(self) -> ChampionRecord | None:
         """The current champion, or None if no run has promoted one yet."""
         try:

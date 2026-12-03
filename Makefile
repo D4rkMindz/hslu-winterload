@@ -49,15 +49,32 @@ test:
 lint:
 	@uv run ruff check .
 
-.PHONY: evidence evidence-local
+.PHONY: evidence evidence-local charts diagrams
 # Exports the run evidence to docs/runs. FROM= picks the folder with the atc browser downloads. The MLflow runs come
 # from ml.darker.dev, whatever MLFLOW_TRACKING_URI says, with MLFLOW_TRACKING_USERNAME/PASSWORD from .env.
 evidence:
 	@MLFLOW_TRACKING_URI=https://ml.darker.dev uv run winterload -p evidence --evidence-from $(or $(FROM),evidence/inbox)
+	@$(MAKE) charts
 
 # The same, fetching from the local Kestra (KESTRA_PORT, KESTRA_UI_USER, KESTRA_UI_PASSWORD).
 evidence-local:
 	@uv run winterload -p evidence
+
+# Renders the diagrams (docs/diagrams/*.mmd -> docs/media/diagrams/*.svg) and redraws the charts
+# (docs/runs/*.csv -> docs/media/runs/*.png) of docs/architecture.md. Needs Docker, no server.
+charts: diagrams
+	@uv run python -m winterload.pipeline.evidence_charts
+
+# mermaid-cli from its official image, so the project needs no Node. Pinned: a new Mermaid can change the layout.
+MERMAID := docker run --rm -u $(shell id -u):$(shell id -g) -v $(CURDIR)/docs:/data \
+	ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:11.4.2
+diagrams:
+	@mkdir -p docs/media/diagrams
+	@for source in docs/diagrams/*.mmd; do \
+		name=$$(basename $$source .mmd); \
+		$(MERMAID) --quiet -b white -i /data/diagrams/$$name.mmd -o /data/media/diagrams/$$name.svg || exit 1; \
+	done
+	@echo "Rendered $$(ls docs/diagrams/*.mmd | wc -l | tr -d ' ') diagram(s) to docs/media/diagrams"
 
 ########################################################################################################################
 # Feast feature store
