@@ -59,3 +59,9 @@ def test_log_text_sorts_by_timestamp():
              {"timestamp": "2026-11-25T10:00:01Z", "level": "WARN", "message": "first", "executionId": "e"}]
     assert log_text(lines).splitlines() == ["2026-11-25T10:00:01Z WARN  first",
                                             "2026-11-25T10:00:02Z INFO b second"]
+
+
+@pytest.mark.parametrize("iso,seconds", [("PT0.2464S", 0.2464), ("PT1H2M", 3720.0), ("P1DT2H", 93600.0)])
+def test_execution_rows_parse_iso_durations(iso, seconds):
+    row = execution_rows([_execution("daily_forecast", "2026-11-26T05:02:15.163131Z", duration=iso)]).iloc[0]
+    assert row["duration_s"] == pytest.approx(seconds)

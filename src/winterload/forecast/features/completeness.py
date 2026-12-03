@@ -17,7 +17,7 @@ FINAL_AFTER = dt.timedelta(days=2)
 def local_hours(day: dt.date) -> int:
     """23, 24 or 25: the hours of a Zurich local day."""
     start, end = local_day_bounds(day)
-    return int((end - start) / pd.Timedelta(hours=1))
+    return int((end - start).total_seconds() // 3600)
 
 
 def is_final(day: dt.date, today: dt.date) -> bool:

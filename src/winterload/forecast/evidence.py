@@ -1,6 +1,7 @@
 """Turns Kestra executions and logs into evidence tables. Pure: no I/O, no clock, `today` is a parameter."""
 
 import datetime as dt
+import re
 
 import pandas as pd
 
@@ -10,6 +11,18 @@ EXECUTION_COLUMNS = ["flow", "execution_id", "trigger", "scheduled_date", "catch
                      "state", "duration_s"]
 DAILY_FLOWS = ["daily_forecast", "daily_monitoring"]
 NO_CATCH_UP = "no catch-up by design (recoverMissedSchedules: NONE)"
+
+
+# Kestra's ISO 8601 durations, e.g. PT3M1.452586S. pandas parses them too, but warns under NumPy 2.5.
+_ISO_DURATION = re.compile(r"P(?:(?P<days>\d+)D)?"
+                           r"(?:T(?:(?P<hours>\d+)H)?(?:(?P<minutes>\d+)M)?(?:(?P<seconds>[\d.]+)S)?)?")
+
+
+def _duration_seconds(iso: str) -> float:
+    parts = _ISO_DURATION.fullmatch(iso)
+    if parts is None:
+        raise ValueError(f"not an ISO 8601 duration: {iso!r}")
+    return dt.timedelta(**{unit: float(value) for unit, value in parts.groupdict().items() if value}).total_seconds()
 
 
 def _zurich_date(timestamp: str) -> dt.date:
@@ -37,7 +50,7 @@ def execution_rows(executions: list[dict]) -> pd.DataFrame:
             "ended_at": end or "",
             "state": state["current"],
             # Kestra sends the duration as ISO 8601 or as seconds, depending on the version.
-            "duration_s": pd.Timedelta(duration).total_seconds() if isinstance(duration, str) else duration,
+            "duration_s": _duration_seconds(duration) if isinstance(duration, str) else duration,
         })
     return pd.DataFrame(rows, columns=EXECUTION_COLUMNS)
 
