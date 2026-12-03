@@ -12,7 +12,7 @@ import pandas as pd
 # fsspec snapshots its env-var config (FSSPEC_S3_*) at first import, so loading .env any later
 # leaves the SeaweedFS S3 credentials unset and historical retrieval fails with NoCredentialsError.
 from winterload.config import settings  # noqa: F401
-from winterload.forecast.features.completeness import LOAD_FLOOR_MW, implausible_load
+from winterload.forecast.features.completeness import LOAD_CEILING_MW, LOAD_FLOOR_MW, implausible_load
 from winterload.pipeline.features import BackfillPipeline, retry
 from winterload.source.entso_e import EnergyLoadRecord, EntsoE
 
@@ -57,8 +57,8 @@ class EnergyLoadBackfill(BackfillPipeline):
                 frame = self.transform_day(self.load_day(day, client))
                 implausible = implausible_load(frame)
                 if implausible.any():
-                    self.logger.error("%s: %s drops %s load hour(s) below %s MW: %s", self.name, day,
-                                      int(implausible.sum()), LOAD_FLOOR_MW,
+                    self.logger.error("%s: %s drops %s load hour(s) outside %s..%s MW: %s", self.name, day,
+                                      int(implausible.sum()), LOAD_FLOOR_MW, LOAD_CEILING_MW,
                                       ", ".join(str(t) for t in frame.loc[implausible, "event_timestamp"]))
                 frame = frame.loc[~implausible]
                 # Keep the partial day: inference needs the hours that exist.

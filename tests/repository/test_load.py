@@ -20,7 +20,7 @@ def test_hourly_averages_duplicates_and_fills_gaps_with_nan():
     start, end = dt.date(2025, 7, 1), dt.date(2025, 7, 2)
     rows = pd.DataFrame({
         "event_timestamp": pd.to_datetime(["2025-07-01 00:00", "2025-07-01 00:00", "2025-07-01 02:00"], utc=True),
-        "quantity": [100.0, 200.0, 300.0],
+        "quantity": [7000.0, 8000.0, 9000.0],
     })
     storage = FakeStorage({"energy_load": rows})
     series = LoadRepository(storage).hourly(start, end)
@@ -28,7 +28,18 @@ def test_hourly_averages_duplicates_and_fills_gaps_with_nan():
     assert len(series) == 24
     assert series.index[0] == pd.Timestamp("2025-07-01 00:00", tz="UTC")
     assert series.index[-1] == pd.Timestamp("2025-07-01 23:00", tz="UTC")
-    assert series.iloc[0] == 150.0
+    assert series.iloc[0] == 7500.0
     assert np.isnan(series.iloc[1])
-    assert series.iloc[2] == 300.0
+    assert series.iloc[2] == 9000.0
     assert series.isna().sum() == 22
+
+
+def test_hourly_drops_implausible_stored_rows():
+    # MS3 review C1: the source stuck at 24,781 MW on 17.11.2026, and rows stored before the ceiling stay in the store.
+    rows = pd.DataFrame({
+        "event_timestamp": pd.to_datetime(["2026-11-17 00:00", "2026-11-17 01:00"], utc=True),
+        "quantity": [24781.0, 8500.0],
+    })
+    series = LoadRepository(FakeStorage({"energy_load": rows})).hourly(dt.date(2026, 11, 17), dt.date(2026, 11, 18))
+    assert np.isnan(series.iloc[0])
+    assert series.iloc[1] == 8500.0
