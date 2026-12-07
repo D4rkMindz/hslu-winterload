@@ -65,7 +65,9 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
         closed test year. Champion/challenger still only promotes a better model, and it skips when a comparison already
         ran in the last 24 hours, so the weekly flow and the trigger can't promote twice on one day.
         The drift step reached atc only with the image of 03.12. The MAPE trigger decided 8 times between 19.11 and
-        03.12 and fired once (20.11).
+        03.12 and fired once (20.11). On 21.--24.11 and 26.11 it decided nothing: the 7-day window held 104--111 scored
+        hours, below its minimum of 120, and the execution still ended green; 25.11 has no run (no catch-up by design).
+        In MS4 a skipped check ends the execution in \texttt{WARNING}, so it shows in Kestra.
   \item \textbf{Found: why live MAPE was far above validation.} The 7-day MAPE on atc was 110.6\% for 13--20.11
         (baseline 103.9\%), and the champion/challenger holdouts scored 18--21\%, against 5.68\% on VALIDATION. The
         source broke on 16--17.11: the Swiss load sticks at 24\,781\,MW for 7 hours, then at 672\,MW for 15
@@ -73,7 +75,8 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
         labels and the lags. \path{forecast/features/completeness.py} now rejects loads outside 2\,000--15\,000\,MW, at
         ingestion and when reading. On atc (03.12) the forced backfill rewrote 19 days and rejected 17.11, and the
         next champion/challenger scored 13.0\% instead of 21.3\% on its holdout. The rest of the gap to 5.68\% is open:
-        late-November load runs well above November 2025, and the 8-week holdout already holds part of it.
+        late-November load runs well above November 2025, and the 8-week holdout already holds part of it. The check
+        only bounds the value: a reading stuck inside 2\,000--15\,000\,MW still passes.
   \item \textbf{CI.} Ruff and 220 tests run on every pull request and push, and the image for atc is only
         published after they passed. The tests include an end-to-end tuning run against a throwaway MLflow.
   \item \textbf{What it cost.} LightGBM starts one thread per core. On my 16-core machine, 2000 trees with 255 leaves
@@ -98,9 +101,10 @@ pytest and builds the image on every push and pull request; \texttt{publish-imag
 \point{A2}{Live feature stub, no visible runs}{Changed}{bcc2f7a, c521bfd}
 \texttt{daily\_forecast} runs the three backfills daily with moving dates (the last 7 days), which is the daily call.
 I deleted the \texttt{LiveFeaturePipeline} stub (\path{pipeline/features/__init__.py}). \path{docs/runs/} holds every
-execution with its log, failed ones included: \texttt{daily\_forecast} succeeded 31 of 34 times,
-\texttt{daily\_monitoring} 27 of 32 and \texttt{weekly\_training} 7 of 9; the one scheduled \texttt{tuning} run (01.12)
-failed on the stale image. \texttt{outputs.csv} shows 96 weather rows on every day since 06.11 and 24 load hours on
+execution with its log, failed ones included: \texttt{daily\_forecast} succeeded 31 of 35 times (one more ended in
+\texttt{WARNING}), \texttt{daily\_monitoring} 27 of 32 and \texttt{weekly\_training} 8 of 10. Four of these ten were
+the Monday schedule (09., 16., 23., 30.11); I started the other six by hand while fixing the setup and after the load
+backfill. The one scheduled \texttt{tuning} run (01.12) failed on the stale image. \texttt{outputs.csv} shows 96 weather rows on every day since 06.11 and 24 load hours on
 every day but 17.11, which has 5 and is marked incomplete.
 
 \point{A4}{A failed day ends green}{Changed}{39662ca, fc2fa30}
@@ -117,7 +121,9 @@ give the same 8 decisions, with one firing.
 Without a champion the challenger is promoted; that rule was already in \texttt{0152305}, and no run could use it before
 the holdout opened on 18.11. The Kestra run of 19.11 failed on an MLflow permission, so I started the first champion by
 hand with the CLI: run \texttt{c60040bc} on \url{https://ml.darker.dev}, with its commit and datasets logged. Since then
-Kestra promoted once (20.11, trigger) and kept the champion twice (23.11, 30.11).
+Kestra promoted twice (20.11 on the trigger; 03.12 by hand after the load backfill, 13.03\% against 13.31\%) and kept the
+champion twice (23.11, 30.11); a CLI run on 26.11 kept it too. Run \texttt{f4a790d5} of 19.11 shows
+\texttt{promoted = True}: that is the decision, the registration after it failed on the permission, so it set no alias.
 
 \point{B3}{Open loop}{Partly}{8338548, b3a1b8e, 390f25c}
 Inference stores each forecast of the champion, challenger and baseline with \texttt{issued\_at}, the model version and
@@ -130,8 +136,11 @@ from about 09.12 on.
 \point{A5}{Password in the repository}{Changed}{3bfa51e, 323484b}
 The password is gone from the Makefile and changed; the old one stays in the history but no longer opens Jupyter.
 
-\point{B2}{One winter of training data}{Not yet}{}
-The winter figures rest on 2024/25 alone (2,880 hours). The final evaluation will report them with that caveat.
+\point{B2}{One winter of training data}{Partly}{\path{docs/runs/mlflow_runs.csv}, run d249a496}
+The winter figures rest on 2024/25 alone (2,880 hours). The tuning folds show how far one winter period moves: the
+tuned model scores 10.96\% on the fold from about 19.11.2024, Christmas included, and 4.69\% on the next one from about
+14.01.2025; the seasonal-naive baseline moves alike (13.50\% and 6.71\%). A single winter MAPE is therefore uncertain by
+several points, and the final test reports the test-year winter next to this range, not on its own.
 
 \point{A3}{Docker image hard to check}{Changed}{e2b1455, \path{README.md}}
 \texttt{libgomp1} is in the image. README, \emph{Tests and CI}, shows how to run a stage with \texttt{docker compose run}.
