@@ -1,12 +1,15 @@
 # Winterload
 
+> [!Note]
+> The MLflow experiments are publicly available from 07.12.2026 on [mlflow.darker.dev](https://mlflow.darker.dev)
+
+
 see `docs/proposal.pdf`, and `docs/architecture.md` for how the system works: diagrams of the components, the data
 model, the data handling, every experiment step by step, and charts of the MLflow runs.
 
 ![System design](docs/media/system_design.svg)
 
-Production runs on [atc.darker.dev](https://atc.darker.dev) (Kestra) and logs to [ml.darker.dev](https://ml.darker.dev)
-(MLflow). The same flows and image also run locally with docker compose, see below.
+Production runs on [atc.darker.dev](https://atc.darker.dev) (Kestra) and logs to [ml.darker.dev](https://ml.darker.dev) (MLflow). Writing data is restricted and public data is available on [mlflow.darker.dev](https://mlflow.darker.dev). The same flows and image also run locally with docker compose, see below.
 
 # Infrastructure
 First, copy the two example files and adjust the values according to the comments inside:
