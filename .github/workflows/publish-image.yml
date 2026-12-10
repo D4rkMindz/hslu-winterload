@@ -1,6 +1,7 @@
 name: Publish image
 
 # Publishes the image the Kestra flows run in to ghcr.io/d4rkmindz/hslu-winterload (tags: latest and the commit SHA).
+# The UI's images go to ghcr.io/d4rkmindz/hslu-winterload-api and -web (same tags; targets `api` and `production`).
 # atc (the standalone Kestra on srv67) pulls it; local runs keep using the image built by docker compose.
 # It runs once CI (ci.yml) passed on main, so a commit that fails lint or tests never reaches atc. A manual run
 # publishes the chosen branch without that check.
@@ -52,5 +53,31 @@ jobs:
           tags: |
             ${{ steps.image.outputs.name }}:latest
             ${{ steps.image.outputs.name }}:${{ env.SHA }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=pipeline
+          cache-to: type=gha,scope=pipeline,mode=max
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: api
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            GIT_SHA=${{ env.SHA }}
+          tags: |
+            ${{ steps.image.outputs.name }}-api:latest
+            ${{ steps.image.outputs.name }}-api:${{ env.SHA }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: web
+          target: production
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}-web:latest
+            ${{ steps.image.outputs.name }}-web:${{ env.SHA }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max

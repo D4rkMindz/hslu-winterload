@@ -39,6 +39,41 @@ secrets:
 	@echo "SMTP settings written to .env. Run make up so Kestra picks them up."
 
 ########################################################################################################################
+# Web UI
+########################################################################################################################
+# Node 24: npm 10 (Node 22) has an install bug. The same image runs in CI (.github/workflows/ci.yml).
+NODE := docker run --rm -v "$(CURDIR)/web":/app -w /app node:24-alpine
+
+.PHONY: ui-key ui-dev ui-down ui-build ui-lint
+# Writes the key of the read-only service account winterload-ui (Terraform output) to secrets/winterload-ui.json and
+# stores that file as the 1Password Document winterload-ui-gcp (vault srv67), where the srv67 stack reads it.
+# The key goes through a file, never through argv.
+ui-key:
+	@mkdir -p secrets
+	@umask 077; terraform -chdir=infra output -raw ui_service_account_key | base64 -d > secrets/winterload-ui.json
+	@if op document get winterload-ui-gcp --vault srv67 >/dev/null 2>&1; then \
+		op document edit winterload-ui-gcp secrets/winterload-ui.json --vault srv67 >/dev/null; \
+	else \
+		op document create secrets/winterload-ui.json --vault srv67 --title winterload-ui-gcp --file-name winterload-ui.json >/dev/null; \
+	fi
+	@echo "Key written to secrets/winterload-ui.json and stored as winterload-ui-gcp in the 1Password vault srv67."
+
+# API and site on http://localhost:3000, with production BigQuery and the public MLflow.
+ui-dev:
+	@docker compose -f docker-compose.ui.yaml up --build
+
+ui-down:
+	@docker compose -f docker-compose.ui.yaml down
+
+ui-build:
+	@docker build --target api -t winterload-api .
+	@docker build --target production -t winterload-web web
+
+ui-lint:
+	@$(NODE) npm run lint
+	@$(NODE) npm run test
+
+########################################################################################################################
 # Tests
 ########################################################################################################################
 .PHONY: test lint
