@@ -1,0 +1,44 @@
+# Local dev of the public UI (README, "UI"): reads production BigQuery with the read-only key from `make ui-key`
+# and the public MLflow. Standalone: no Kestra, no SeaweedFS.
+services:
+  api:
+    build:
+      context: .
+      target: api
+    image: winterload-api
+    environment:
+      OFFLINE_STORAGE: bigquery
+      BIGQUERY_DATASET: winterload
+      GCP_PROJECT_ID: ${GCP_PROJECT_ID:-winterload}
+      BIGQUERY_LOCATION: ${BIGQUERY_LOCATION:-europe-west6}
+      MLFLOW_TRACKING_URI: https://mlflow.darker.dev
+      GOOGLE_APPLICATION_CREDENTIALS: /app/secrets/winterload-ui.json
+      # Required settings the API never uses
+      ENTSOE_API_KEY: unused
+      FEAST_PROJECT: winterload
+    volumes:
+      - ./secrets:/app/secrets:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  web:
+    build:
+      context: web
+      target: dev
+    volumes:
+      - ./web:/app
+      - web_node_modules:/app/node_modules
+    environment:
+      NUXT_API_BASE: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  web_node_modules:

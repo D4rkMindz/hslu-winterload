@@ -322,6 +322,43 @@ The tables and the view come from `storage.setup()` (`make setup`, or once after
 run and every CLI run) and `kestra_execution_id`. `make setup` adds both columns to existing tables. On S3 each run writes one Parquet
 file per table, and there is no view.
 
+## UI
+
+A public site with the story, the Overview of load and forecasts, a Forecast page with what-if scenarios on the
+champion, the Model health and the Runs: a Nuxt 4 app (`web/`) in front of a FastAPI app (`src/winterload/api/`), see
+[architecture.md](docs/architecture.md#the-public-ui). Both only read: BigQuery through the repositories with the
+service account `winterload-ui` (`bigquery.dataViewer`, `jobUser`), MLflow through the public `https://mlflow.darker.dev`.
+
+```shell
+make ui-key     # key of winterload-ui from Terraform to secrets/winterload-ui.json and as 1Password document winterload-ui-gcp (vault srv67)
+make ui-dev     # API and site on http://localhost:3000, production BigQuery
+make ui-lint    # eslint and vitest in node:24-alpine
+make ui-build   # the api and web images
+make ui-down
+```
+
+Variables of the web container: `NUXT_API_BASE` (the API, `http://api:8000` in `docker-compose.ui.yaml`) and
+`NUXT_PUBLIC_GTAG_ID` (GA4 measurement ID; unset, nothing is tracked; it loads only after consent).
+
+The API (same paths under Nuxt; times in Europe/Zurich, load in MW, MAPE as a fraction):
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/overview/series` | actual load and forecasts of a date range |
+| `GET /api/overview/kpis` | KPI cards of the range |
+| `GET /api/overview/weather` | weather of the range |
+| `GET /api/overview/heatmap` | error by weekday and hour |
+| `GET /api/forecast` | forecast of one day, with the what-if scenario |
+| `GET /api/model` | the champion |
+| `GET /api/drift` | monitoring and drift |
+| `GET /api/runs` | the MLflow runs |
+| `GET /api/story` | the numbers of the landing page |
+| `GET /healthz` | health check (FastAPI only) |
+
+Bad parameters give 422, a source that is down gives 503 `{"error": ..., "source": ...}`. The site never shows the test
+year: the Overview starts on 2026-09-23 (at most 92 days), forecast days on 2026-09-24, both derived from
+`forecast/evaluation/splits.py`.
+
 ## Tests and CI
 
 ```shell
@@ -329,7 +366,7 @@ make test   # uv run pytest
 make lint   # uv run ruff check .
 ```
 
-`.github/workflows/ci.yml` runs both on every pull request and push to `main`. `publish-image.yml` publishes the image for
+`.github/workflows/ci.yml` runs both on every pull request and push to `main`, plus lint, tests and build of `web/` and a build of all images. `publish-image.yml` publishes the image for
 atc only after CI passed on `main`.
 
 The image idles (`sleep infinity`) so that `docker compose up` starts no pipeline. To run one stage in it, pass the CLI as

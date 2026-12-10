@@ -1,0 +1,8 @@
+flowchart LR
+    b(["Browser"]) -->|"https, /api/ limited to 30 req/min per IP"| e["edge nginx (srv67)"]
+    b -. "after consent" .-> ga["GA4"]
+    e --> w["Nuxt web<br/>(BFF, same paths as the API)"]
+    w -->|"/api/..., no cache"| a["FastAPI api<br/>(TTL cache 10 min)"]
+    a -->|"repositories, read-only SA winterload-ui"| bq[("BigQuery")]
+    a -->|"public, no credentials"| mp["nginx mlflow-public"]
+    mp --> ml["MLflow<br/>(champion alias)"]
