@@ -11,8 +11,8 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.2.8",
-    "@fontsource-variable/jetbrains-mono": "^5.2.8",
+    "@fontsource/fira-mono": "^5.3.1",
+    "@fontsource/fira-sans": "^5.3.1",
     "@iconify-json/lucide": "^1.2.80",
     "@nuxt/eslint": "^1.12.1",
     "@nuxt/icon": "^2.1.1",

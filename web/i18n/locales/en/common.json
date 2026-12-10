@@ -1,6 +1,8 @@
 {
-  "nav": { "skip": "Skip to content", "label": "Main", "menu": "Menu", "language": "Language", "home": "Home", "overview": "Overview", "forecast": "Forecast", "model": "Model", "runs": "Runs" },
-  "theme": { "dark": "Dark mode" },
+  "nav": { "skip": "Skip to content", "label": "Main", "menu": "Menu", "language": "Language", "home": "Home", "overview": "Overview", "forecast": "Forecast", "model": "Model", "runs": "Runs", "projects": "Projects" },
+  "share": { "label": "Share", "copied": "Link copied" },
+  "dayStep": { "prev": "Previous day", "next": "Next day" },
+  "theme": { "toggle": "Colour theme", "system": "System", "light": "Light", "dark": "Dark" },
   "footer": { "repo": "Source code" },
   "consent": { "title": "Analytics consent", "text": "May we use Google Analytics to count visits? Nothing is loaded unless you accept.", "accept": "Accept", "decline": "Decline", "settings": "Cookie settings" },
   "state": { "loading": "Loading", "unavailable": "Temporarily unavailable. Please try again in a minute." },

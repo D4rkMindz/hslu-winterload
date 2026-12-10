@@ -11,15 +11,15 @@ const id = useId()
       type="button"
       role="switch"
       :aria-checked="model"
-      class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-fg transition-colors"
-      :class="model ? 'bg-primary' : 'bg-surface'"
+      class="relative inline-flex h-7 w-12 shrink-0 items-center border border-fg transition-colors duration-180"
+      :class="model ? 'bg-fg' : 'bg-transparent'"
       @click="model = !model"
     >
       <span
-        class="inline-block size-5 rounded-full bg-fg transition-transform"
-        :class="model ? 'translate-x-6 bg-primary-fg' : 'translate-x-1'"
+        class="inline-block size-5 transition-transform duration-320 ease-out-expo"
+        :class="model ? 'translate-x-6 bg-bg' : 'translate-x-1 bg-fg'"
       />
     </button>
-    <label :for="id" class="text-sm font-medium">{{ label }}</label>
+    <label :for="id" class="text-sm">{{ label }}</label>
   </div>
 </template>

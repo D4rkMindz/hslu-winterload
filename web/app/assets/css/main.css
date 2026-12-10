@@ -1,63 +1,89 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/fira-sans/400.css";
+@import "@fontsource/fira-sans/500.css";
+@import "@fontsource/fira-sans/600.css";
+@import "@fontsource/fira-mono/400.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Semantic colours. Contrast (WCAG AA): fg/bg >= 15:1, muted/bg >= 7:1, primary-fg on primary >= 5:1 in both modes. */
+/* darker.dev tokens (D4rkMindz/homepage DESIGN.md, "Prognose"). Contrast (WCAG AA): fg/bg >= 15:1, muted/bg >= 7:1, primary-fg on primary >= 4.5:1.
+   Pink marks only "now", the primary action and focus; data is blue with a pale band; slate carries the rest. */
 :root {
   --bg: #ffffff;
-  --surface: #f1f5f9;
-  --fg: #0f172a;
-  --muted: #475569;
-  --line: #cbd5e1;
-  --primary: #0b5cad;
+  --surface: #eef2f5;
+  --sunken: #dfe5ea;
+  --fg: #1a222a;
+  --muted: #55616c;
+  --line: #dfe5ea;
+  --line-strong: #27313b;
+  --primary: #cc2e86;
+  --primary-hover: #b0236f;
   --primary-fg: #ffffff;
-  --ok: #046c4e;
-  --warn: #8a4b00;
-  --err: #b42318;
-  --focus: #0b5cad;
-  /* chart palette (Okabe-Ito); actual load is neutral */
-  --chart-actual: #1f2937;
-  --chart-champion: #0072b2;
-  --chart-challenger: #b87400;
-  --chart-baseline: #007a59;
-  --chart-error: #d55e00;
-  --chart-5: #a8507f;
-  --chart-6: #2a86bb;
+  --accent-text: #b0236f;
+  --data: #3b7bbf;
+  --data-text: #2f64a0;
+  --band: #cfe0f0;
+  --ok: #1f7543;
+  /* darker than the site's #b87503 so warning text passes AA */
+  --warn: #8f5a02;
+  --err: #c92a2a;
+  --focus: #cc2e86;
+  /* chart roles: actual ink, champion blue, challenger teal, baseline slate; pink never encodes data */
+  --chart-actual: #1a222a;
+  --chart-champion: #3b7bbf;
+  --chart-challenger: #2e7d6f;
+  --chart-baseline: #7b8794;
+  --chart-error: #b87503;
+  --chart-5: #9aa6b1;
+  --chart-6: #cfe0f0;
 }
 
 .dark {
-  --bg: #0b1220;
-  --surface: #162033;
-  --fg: #f1f5f9;
-  --muted: #a8b4c6;
-  --line: #34425a;
-  --primary: #56b4e9;
-  --primary-fg: #04121f;
-  --ok: #5fd3a8;
-  --warn: #f0b95a;
-  --err: #ff8f84;
-  --focus: #56b4e9;
-  --chart-actual: #e5e7eb;
-  --chart-champion: #56b4e9;
-  --chart-challenger: #e69f00;
-  --chart-baseline: #2fd0a0;
-  --chart-error: #ff8a3d;
-  --chart-5: #cc79a7;
-  --chart-6: #7cc4ee;
+  --bg: #11171d;
+  --surface: #1a222a;
+  --sunken: #0b0f13;
+  --fg: #eef2f5;
+  --muted: #9aa6b1;
+  --line: #27313b;
+  --line-strong: #dfe5ea;
+  --primary: #cc2e86;
+  /* the site's lighter #db5da0 hover fails AA under white text */
+  --primary-hover: #b0236f;
+  --primary-fg: #ffffff;
+  --accent-text: #e88dbd;
+  --data: #78a6d3;
+  --data-text: #a9c7e4;
+  --band: #213f63;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --err: #f87171;
+  --focus: #cc2e86;
+  --chart-actual: #eef2f5;
+  --chart-champion: #78a6d3;
+  --chart-challenger: #5ec4b0;
+  --chart-baseline: #9aa6b1;
+  --chart-error: #fbbf24;
+  --chart-5: #6f7c88;
+  --chart-6: #213f63;
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Fira Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
+  --color-accent-text: var(--accent-text);
+  --color-data: var(--data);
+  --color-data-text: var(--data-text);
+  --color-band: var(--band);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-err: var(--err);
@@ -68,11 +94,77 @@
   --color-chart-error: var(--chart-error);
 }
 
-html { color-scheme: light; }
-html.dark { color-scheme: dark; }
-body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); }
+/* darker.dev type scale, spacing, depth and motion */
+@theme {
+  --text-display: clamp(3.5rem, 1.2rem + 9.5vw, 12rem);
+  --text-display--line-height: 0.88;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 600;
+  --text-h1: clamp(2rem, 1.4rem + 2.6vw, 3.75rem);
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h1--font-weight: 600;
+  --text-h2: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 600;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.01em;
+  --text-sm--line-height: 1.55;
+  --spacing-gutter: clamp(1rem, 0.4rem + 2.4vw, 2.5rem);
+  --shadow-float: 0 12px 40px -12px rgb(11 15 19 / 0.35);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* In the base layer so utilities (rounded-full, tracking-*, font-*) still win. */
+@layer base {
+  html { color-scheme: light; caret-color: var(--primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  html.dark { color-scheme: dark; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
+  *, ::before, ::after { border-radius: 0; }
+  input[type=radio] { border-radius: 50%; }
+  h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a, button { text-underline-offset: 0.2em; }
+  a:not([class]) { color: var(--accent-text); text-decoration: underline; }
+  .tabular, time, dd, td, output { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--band); color: var(--fg); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  /* tables: 2px issue rule on top, 1px rules between rows, muted heads */
+  table { border-top: 2px solid var(--line-strong); }
+  th, td { border-bottom: 1px solid var(--line); text-align: start; }
+  th { font-weight: 400; }
+  thead th { color: var(--muted); font-size: 0.875rem; }
+}
+
+@utility container-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1600px;
+  padding-inline: clamp(1rem, 0.4rem + 2.4vw, 2.5rem);
+}
+
+/* underline that draws in from the left, on the element itself or when its parent link is hovered */
+@utility link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  &:hover, &:focus-visible, :is(a, button):hover > &, :is(a, button):focus-visible > & { background-size: 100% 1px; }
+}
+
+/* linked story blocks: the plane deepens on hover */
+.story-link { transition: background-color 180ms cubic-bezier(0.4, 0, 0.2, 1); }
+.story-link:hover, .story-link:focus-visible { background-color: var(--surface); }
+
+/* theme switch: circular reveal (ThemeToggle drives it) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

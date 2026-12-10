@@ -4,8 +4,8 @@ useHead({ title: () => t('pages.model.title') })
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <h1 class="text-3xl font-bold">{{ t('pages.model.title') }}</h1>
+  <div class="flex flex-col gap-12">
+    <h1 class="text-h1">{{ t('pages.model.title') }}</h1>
     <ModelChampionCard />
     <ModelDriftCard />
     <ModelMonitoringHistory />

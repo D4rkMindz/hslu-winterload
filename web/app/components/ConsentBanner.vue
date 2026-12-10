@@ -8,13 +8,13 @@ const enabled = !!useRuntimeConfig().public.gtag?.id
   <aside
     v-if="enabled && !state"
     :aria-label="t('consent.title')"
-    class="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-bg p-4 shadow-lg"
+    class="fixed bottom-4 left-4 right-4 z-50 bg-surface p-5 shadow-float sm:left-auto sm:max-w-md"
   >
-    <div class="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-4">
       <p class="text-sm">{{ t('consent.text') }}</p>
-      <div class="flex gap-3">
-        <UiButton variant="secondary" @click="deny">{{ t('consent.decline') }}</UiButton>
-        <UiButton variant="secondary" @click="grant">{{ t('consent.accept') }}</UiButton>
+      <div class="grid grid-cols-2 gap-1">
+        <UiButton variant="secondary" class="w-full" @click="deny">{{ t('consent.decline') }}</UiButton>
+        <UiButton variant="secondary" class="w-full" @click="grant">{{ t('consent.accept') }}</UiButton>
       </div>
     </div>
   </aside>

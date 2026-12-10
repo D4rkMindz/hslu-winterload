@@ -34,3 +34,25 @@ export function clampScenario(s: Scenario): Scenario {
     holiday: HOLIDAYS.includes(s.holiday) ? s.holiday : 'stored',
   }
 }
+
+export const DEFAULT_SCENARIO: Scenario = { temp: 0, cloud: 100, rad: 100, holiday: 'stored' }
+export const isDefaultScenario = (s: Scenario) => (Object.keys(DEFAULT_SCENARIO) as (keyof Scenario)[]).every(k => s[k] === DEFAULT_SCENARIO[k])
+
+export interface ScenarioDelta { peakMw: number, energyMwh: number, peakTime: string }
+
+type HourLike = { time: string, skipped: boolean, champion: number | null }
+
+/** Scenario vs "no change": peak MW delta, daily MWh delta (hourly MW sums) and the scenario's peak hour.
+ * Only hours present, not skipped and with a champion value in both forecasts count. Null when none do. */
+export function scenarioDelta(base: { hours: HourLike[] } | null | undefined, scenario: { hours: HourLike[] } | null | undefined): ScenarioDelta | null {
+  if (!base || !scenario) return null
+  const b = new Map(base.hours.filter(h => !h.skipped && h.champion != null).map(h => [h.time, h.champion as number]))
+  const pairs = scenario.hours.filter(h => !h.skipped && h.champion != null && b.has(h.time)).map(h => ({ time: h.time, s: h.champion as number, b: b.get(h.time) as number }))
+  if (!pairs.length) return null
+  const peak = pairs.reduce((m, p) => (p.s > m.s ? p : m))
+  return {
+    peakMw: peak.s - Math.max(...pairs.map(p => p.b)),
+    energyMwh: pairs.reduce((a, p) => a + p.s - p.b, 0),
+    peakTime: peak.time,
+  }
+}

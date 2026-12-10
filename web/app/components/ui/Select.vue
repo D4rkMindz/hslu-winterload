@@ -6,8 +6,8 @@ const id = useId()
 
 <template>
   <div class="flex flex-col gap-1">
-    <label :for="id" class="text-sm font-medium">{{ label }}</label>
-    <select :id="id" v-model="model" class="min-h-11 rounded-md border border-line bg-bg px-3 text-fg">
+    <label :for="id" class="text-sm text-muted">{{ label }}</label>
+    <select :id="id" v-model="model" class="min-h-11 border-0 border-b border-fg/30 bg-transparent px-0 pr-6 text-fg transition-colors duration-180 focus:border-primary">
       <option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>
     </select>
   </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const { temp, cloud, rad, holiday } = useScenario()
+const { temp, cloud, rad, holiday, scenario } = useScenario()
 const local = reactive({ temp: temp.value, cloud: cloud.value, rad: rad.value, holiday: holiday.value })
 const controls = [
   { key: 'temp', min: -10, max: 10, step: 0.5, unit: ' °C' },
@@ -23,19 +23,41 @@ watch(local, (v) => {
 }, { deep: true })
 onBeforeUnmount(() => clearTimeout(timer))
 
-function reset() { Object.assign(local, { temp: 0, cloud: 100, rad: 100, holiday: 'stored' }) }
+const presets = [
+  { key: 'cold', v: { temp: -8 } },
+  { key: 'mild', v: { temp: 6 } },
+  { key: 'grey', v: { cloud: 180, rad: 40 } },
+  { key: 'bright', v: { cloud: 20, rad: 160 } },
+  { key: 'holiday', v: { holiday: 'full' } },
+  { key: 'reset', v: {} },
+].map(p => ({ ...p, v: { ...DEFAULT_SCENARIO, ...p.v } }))
+const active = computed(() => presets.find(p => (Object.keys(p.v) as (keyof Scenario)[]).every(k => scenario.value[k] === p.v[k]))?.key)
+function apply(v: Scenario) {
+  clearTimeout(timer)
+  temp.value = v.temp; cloud.value = v.cloud; rad.value = v.rad; holiday.value = v.holiday
+  Object.assign(local, v)
+}
+// URL changes from elsewhere (back button, share link) keep the sliders in step.
+watch(scenario, v => Object.assign(local, v))
 </script>
 
 <template>
-  <UiCard :title="t('pages.forecast.scenario.title')">
+  <UiCard id="scenario" :title="t('pages.forecast.scenario.title')">
     <p class="mb-3 text-sm text-muted">{{ t('pages.forecast.scenario.hint') }}</p>
+    <div class="mb-4 flex flex-wrap gap-2" role="group" :aria-label="t('pages.forecast.scenario.presets')">
+      <button
+        v-for="p in presets" :key="p.key" type="button" :aria-pressed="active === p.key"
+        class="min-h-11 bg-surface px-3 text-sm transition-colors duration-180 hover:bg-sunken aria-pressed:bg-band aria-pressed:text-fg"
+        @click="apply(p.v)"
+      >{{ t(`pages.forecast.scenario.preset.${p.key}`) }}</button>
+    </div>
     <div class="grid gap-4 md:grid-cols-3">
       <div v-for="c in controls" :key="c.key" class="flex items-end gap-2">
         <UiSlider v-model="local[c.key]" class="flex-1" :label="t(`pages.forecast.scenario.${c.key}`)" :min="c.min" :max="c.max" :step="c.step" :unit="c.unit" />
         <input
           v-model.number="local[c.key]" type="number" :min="c.min" :max="c.max" :step="c.step"
           :aria-label="t('pages.forecast.scenario.numeric', { name: t(`pages.forecast.scenario.${c.key}`) })"
-          class="min-h-11 w-20 rounded-md border border-line bg-bg px-2 font-mono"
+          class="min-h-11 w-20 border-0 border-b border-fg/30 bg-transparent px-0 tabular-nums transition-colors duration-180 focus:border-primary"
         >
       </div>
     </div>
@@ -45,7 +67,6 @@ function reset() { Object.assign(local, { temp: 0, cloud: 100, rad: 100, holiday
         <input v-model="local.holiday" type="radio" name="holiday" :value="h" class="size-5 accent-primary">
         {{ t(`pages.forecast.scenario.holidays.${h}`) }}
       </label>
-      <UiButton variant="secondary" @click="reset">{{ t('pages.forecast.scenario.reset') }}</UiButton>
     </fieldset>
   </UiCard>
 </template>

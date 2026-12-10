@@ -1,3 +1,3 @@
 <template>
-  <div class="animate-pulse rounded-md bg-line" aria-hidden="true" />
+  <div class="animate-pulse bg-surface" aria-hidden="true" />
 </template>

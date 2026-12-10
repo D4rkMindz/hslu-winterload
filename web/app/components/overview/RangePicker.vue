@@ -15,7 +15,7 @@ const errId = useId()
       <input
         :id="sId" type="date" :value="props.start" :min="FIRST_OVERVIEW_DAY" :max="tomorrow"
         :aria-invalid="!!props.error" :aria-describedby="props.error ? errId : undefined"
-        class="min-h-11 rounded-md border border-line bg-bg px-3"
+        class="min-h-11 border-0 border-b border-fg/30 bg-transparent px-0 transition-colors duration-180 focus:border-primary"
         @change="emit('range', ($event.target as HTMLInputElement).value, props.end)"
       >
     </div>
@@ -24,7 +24,7 @@ const errId = useId()
       <input
         :id="eId" type="date" :value="props.end" :min="FIRST_OVERVIEW_DAY" :max="tomorrow"
         :aria-invalid="!!props.error" :aria-describedby="props.error ? errId : undefined"
-        class="min-h-11 rounded-md border border-line bg-bg px-3"
+        class="min-h-11 border-0 border-b border-fg/30 bg-transparent px-0 transition-colors duration-180 focus:border-primary"
         @change="emit('range', props.start, ($event.target as HTMLInputElement).value)"
       >
     </div>
@@ -35,6 +35,7 @@ const errId = useId()
     </div>
     <UiCallout v-if="props.error" :id="errId" variant="error" class="w-full">
       {{ t(`pages.range.error.${props.error}`, { min: FIRST_OVERVIEW_DAY, max: tomorrow, n: MAX_RANGE_DAYS }) }}
+      <UiButton variant="secondary" size="md" class="ml-3" @click="emit('preset', 30)">{{ t('pages.range.days', { n: 30 }) }}</UiButton>
     </UiCallout>
   </div>
 </template>

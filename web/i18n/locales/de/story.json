@@ -58,6 +58,14 @@
       "threshold": "Schwelle",
       "at": "Geprüft am {time}",
       "link": "Modellseite öffnen"
+    },
+    "whatIf": {"label": "Temperaturversatz für morgen", "peak": "Spitze morgen", "open": "Zum vollständigen Spielplatz"},
+    "next": {
+      "title": "Wie es weitergeht",
+      "explore": { "title": "Die letzten 30 Tage erkunden", "text": "Last und Prognosen in der Übersicht ansehen." },
+      "play": { "title": "Mit morgen spielen", "text": "Das Wetter ändern und die Prognose verfolgen." },
+      "inspect": { "title": "Das Modell prüfen", "text": "Champion, Drift und Monitoring-Verlauf." },
+      "projects": { "title": "Weitere Projekte", "text": "Andere Projekte auf darker.dev." }
     }
   }
 }
