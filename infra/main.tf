@@ -72,6 +72,12 @@ resource "google_project_iam_member" "ui" {
   member  = google_service_account.ui.member
 }
 
+resource "google_project_iam_member" "ui_read_session" {
+  project = var.project_id
+  role    = "roles/bigquery.readSessionUser" # to_dataframe reads results through the Storage Read API
+  member  = google_service_account.ui.member
+}
+
 resource "google_bigquery_dataset_iam_member" "ui" {
   dataset_id = google_bigquery_dataset.offline_store.dataset_id
   role       = "roles/bigquery.dataViewer"
