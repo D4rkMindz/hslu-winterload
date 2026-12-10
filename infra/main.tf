@@ -56,3 +56,28 @@ resource "google_project_iam_member" "pipeline" {
   role    = each.value
   member  = google_service_account.pipeline.member
 }
+
+# The identity of the public UI's API (src/winterload/api): reads the offline store, writes nothing. Unlike the
+# pipeline's, its key is created here and read with `terraform output` by `make ui-key`.
+resource "google_service_account" "ui" {
+  account_id   = "winterload-ui"
+  display_name = "Winterload UI (read-only)"
+
+  depends_on = [google_project_service.services]
+}
+
+resource "google_project_iam_member" "ui" {
+  project = var.project_id
+  role    = "roles/bigquery.jobUser" # run the read queries
+  member  = google_service_account.ui.member
+}
+
+resource "google_bigquery_dataset_iam_member" "ui" {
+  dataset_id = google_bigquery_dataset.offline_store.dataset_id
+  role       = "roles/bigquery.dataViewer"
+  member     = google_service_account.ui.member
+}
+
+resource "google_service_account_key" "ui" {
+  service_account_id = google_service_account.ui.name
+}
