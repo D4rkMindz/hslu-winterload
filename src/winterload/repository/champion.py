@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import sys
 import warnings
+from dataclasses import dataclass
 from typing import Any
 
 import mlflow
@@ -57,6 +58,19 @@ class RunNotFound(StageError):
 
 class ModelNotRegistered(StageError):
     """The registry holds no model under that alias yet."""
+
+
+@dataclass(frozen=True)
+class ServingInfo:
+    """What the UI shows about the model behind the `champion` alias, read without loading the model."""
+    version: str
+    model_id: str
+    created_at: dt.datetime
+    tags: dict[str, str]
+    training_end: dt.date | None
+    training_end_source: str | None
+    holdout_mape: float | None
+    promoted_at: str | None
 
 
 class ChampionRepository:
@@ -192,20 +206,63 @@ class ChampionRepository:
         holdout_start = self._client.get_run(version.run_id).data.params.get("holdout_start")
         return dt.date.fromisoformat(holdout_start) if holdout_start else None
 
+    def serving_info(self) -> ServingInfo:
+        """The serving version's metadata. `holdout_mape` and `promoted_at` fall back to the `champion_eval`
+        version's tags, and `training_end` to the creation date, for versions registered before the tags."""
+        try:
+            version = self._client.get_model_version_by_alias(REGISTERED_MODEL_NAME, SERVING_ALIAS)
+            tags = dict(version.tags)
+            if "holdout_mape" not in tags or "promoted_at" not in tags:
+                try:
+                    evaluation = self._client.get_model_version_by_alias(REGISTERED_MODEL_NAME, EVALUATION_ALIAS)
+                except MlflowException as error:
+                    if error.error_code not in NOT_REGISTERED_YET:
+                        raise
+                else:
+                    tags = dict(evaluation.tags) | tags
+        except MlflowException as error:
+            if error.error_code in NOT_REGISTERED_YET:
+                raise ModelNotRegistered(
+                    f"{REGISTERED_MODEL_NAME} has no alias {SERVING_ALIAS!r} on {self._tracking_uri} yet."
+                ) from error
+            raise TrackingUnavailable(f"MLflow at {self._tracking_uri} could not describe {SERVING_ALIAS!r}: "
+                                      f"{error}") from error
+        except OSError as error:
+            raise TrackingUnavailable(f"MLflow at {self._tracking_uri} could not describe {SERVING_ALIAS!r}: "
+                                      f"{error}") from error
+        created_at = dt.datetime.fromtimestamp(version.creation_timestamp / 1000, dt.UTC)
+        if TRAINING_END_TAG in version.tags:
+            training_end, source = dt.date.fromisoformat(version.tags[TRAINING_END_TAG]), "tag"
+        else:
+            training_end, source = created_at.date(), "created_at"
+        holdout_mape = tags.get("holdout_mape")
+        return ServingInfo(
+            version=str(version.version), model_id=f"{REGISTERED_MODEL_NAME}/{version.version}",
+            created_at=created_at, tags=dict(version.tags), training_end=training_end, training_end_source=source,
+            holdout_mape=float(holdout_mape) if holdout_mape is not None else None,
+            promoted_at=tags.get("promoted_at"),
+        )
+
     def load_serving_model(self) -> PreliminaryModel:
         return self._load(SERVING_ALIAS)
 
     def promote(self, evaluation_model: PreliminaryModel, serving_model: PreliminaryModel,
-                holdout_mape: float, promoted_at: dt.datetime, training_end: dt.date) -> str:
+                holdout_mape: float, promoted_at: dt.datetime, training_end: dt.date,
+                serving_training_end: dt.date | None = None) -> str:
         version = self._register(evaluation_model, "evaluation_model")
         self._client.set_model_version_tag(REGISTERED_MODEL_NAME, version, "holdout_mape", str(holdout_mape))
         self._client.set_model_version_tag(REGISTERED_MODEL_NAME, version, "promoted_at", promoted_at.isoformat())
         self._client.set_model_version_tag(REGISTERED_MODEL_NAME, version, TRAINING_END_TAG, training_end.isoformat())
         self._client.set_registered_model_alias(REGISTERED_MODEL_NAME, EVALUATION_ALIAS, version)
-        return self.replace_serving_model(serving_model)
+        return self.replace_serving_model(serving_model, serving_training_end)
 
-    def replace_serving_model(self, serving_model: PreliminaryModel) -> str:
+    def replace_serving_model(self, serving_model: PreliminaryModel, training_end: dt.date | None = None) -> str:
+        """`training_end` is the exclusive end of the data the serving model was fit on; the UI labels forecasts
+        for days before it as in-sample."""
         version = self._register(serving_model, "serving_model")
+        if training_end is not None:
+            self._client.set_model_version_tag(REGISTERED_MODEL_NAME, version, TRAINING_END_TAG,
+                                               training_end.isoformat())
         self._client.set_registered_model_alias(REGISTERED_MODEL_NAME, SERVING_ALIAS, version)
         return version
 
