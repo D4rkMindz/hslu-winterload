@@ -2,8 +2,9 @@ id: daily_forecast
 namespace: winterload
 description: |
   Daily at 07:00 Zurich: brings the features up to date for the 08:00 forecast, then forecasts tomorrow with the
-  champion, the challenger and the baseline. Inference runs even when a backfill fails, and forecasts the hours
-  whose inputs exist. A failed task or skipped hours mail ALERT_MAIL_TO, if SMTP is configured (README, Alert mail).
+  champion, the challenger and the baseline. Each backfill runs even when an earlier one fails, and inference
+  runs even when a backfill fails and forecasts the hours whose inputs exist. A failed task or skipped hours
+  mail ALERT_MAIL_TO, if SMTP is configured (README, Alert mail).
 
   The backfills skip days they already hold. The energy load and the weather measurements get re-fetched
   with -f for the last `lookback_days`, because ENTSO-E revises the load and ERA5 lags by days. The weather
@@ -67,9 +68,12 @@ tasks:
       # Kestra's working directory isn't writable for the image's nonroot user, and the Open-Meteo client
       # keeps its cache in the current directory.
       - cd /app
-      - winterload -p features.forecast.backfill -s {{ render(vars.start) }} -e {{ render(vars.tomorrow) }}
-      - winterload -p features.energy.backfill -s {{ render(vars.start) }} -e {{ render(vars.yesterday) }} -f
-      - winterload -p features.weather.backfill -s {{ render(vars.start) }} -e {{ render(vars.yesterday) }} -f
+      # Kestra runs these under set -e: `|| status=1` lets every backfill run and still fails the task at the end
+      - status=0
+      - winterload -p features.forecast.backfill -s {{ render(vars.start) }} -e {{ render(vars.tomorrow) }} || status=1
+      - winterload -p features.energy.backfill -s {{ render(vars.start) }} -e {{ render(vars.yesterday) }} -f || status=1
+      - winterload -p features.weather.backfill -s {{ render(vars.start) }} -e {{ render(vars.yesterday) }} -f || status=1
+      - exit $status
 
   - id: inference
     type: io.kestra.plugin.scripts.shell.Commands
