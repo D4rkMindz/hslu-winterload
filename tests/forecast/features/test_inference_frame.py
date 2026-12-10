@@ -46,3 +46,18 @@ def test_an_hour_without_its_48h_lag_keeps_its_row_with_nan():
     missing = frame.loc[frame["load_lag_48h"].isna(), "event_timestamp"]
     assert list(missing) == list(pd.date_range("2026-11-27 17:00", "2026-11-27 22:00", freq="h", tz="UTC"))
     assert not frame["load_lag_168h"].isna().any()
+
+
+def test_a_lag_gap_of_up_to_3_hours_is_interpolated_and_a_longer_one_is_not():
+    target_day = dt.date(2026, 11, 27)
+    load = _load("2026-11-19", "2026-11-28")
+    # The 168h lag of 26 Nov 23:00 to 27 Nov 01:00 UTC (3 hours), and of 27 Nov 10:00 to 13:00 UTC (4 hours)
+    short = pd.date_range("2026-11-19 23:00", "2026-11-20 01:00", freq="h", tz="UTC")
+    long = pd.date_range("2026-11-20 10:00", "2026-11-20 13:00", freq="h", tz="UTC")
+    expected = load.copy()
+    load[short.union(long)] = np.nan
+    frame = assemble_inference_frame(load, _weather(target_day), target_day).set_index("event_timestamp")
+    lag = frame["load_lag_168h"]
+    assert list(lag[short + pd.Timedelta(hours=168)]) == list(expected[short])
+    assert lag[long + pd.Timedelta(hours=168)].isna().all()
+    assert lag.notna().sum() == len(frame) - len(long)

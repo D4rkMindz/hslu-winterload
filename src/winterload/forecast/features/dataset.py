@@ -15,6 +15,9 @@ TARGET_COLUMN = "quantity"
 
 CALENDAR_COLUMNS = ["hour", "day_of_week", "month", "is_weekend", "holiday_share_ch"]
 LAG_COLUMNS = [f"load_lag_{h}h" for h in LAG_HOURS]
+# A lag input fills a gap of up to this many hours linearly, e.g. readings dropped as implausible: ENTSO-E still
+# serves 20,836,580 MW for 2026-12-03 23:00 UTC, and a rerun never brings that hour back. The target is never filled.
+MAX_LAG_GAP_HOURS = 3
 # Matches winterload.source.openmeteo.HOURLY_VARIABLES, and a test pins that. The domain layer does
 # not import the source layer.
 WEATHER_COLUMNS = ["temperature_2m", "cloud_cover", "shortwave_radiation"]
@@ -68,7 +71,10 @@ def aggregate_weather(weather: pd.DataFrame, weights: dict[str, float] = DEFAULT
 
 def _load_lags(load: pd.Series) -> pd.DataFrame:
     """`load` must already be reindexed to one row per UTC hour (NaN where a reading is missing),
-    so a `.shift(h)` lands exactly h hours back regardless of gaps in the raw data."""
+    so a `.shift(h)` lands exactly h hours back regardless of gaps in the raw data. Gaps between two readings of
+    up to MAX_LAG_GAP_HOURS get interpolated; longer gaps and hours after the last reading stay NaN."""
+    gap = load.isna().groupby(load.notna().cumsum()).transform("sum")
+    load = load.fillna(load.interpolate(limit_area="inside").where(gap <= MAX_LAG_GAP_HOURS))
     return pd.DataFrame({column: load.shift(hours) for column, hours in zip(LAG_COLUMNS, LAG_HOURS)})
 
 
