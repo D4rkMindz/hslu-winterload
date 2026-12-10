@@ -1,0 +1,81 @@
+{
+  "pages": {
+    "roles": { "champion": "Champion", "challenger": "Challenger", "baseline": "Baseline" },
+    "range": {
+      "start": "Von", "end": "Bis", "presets": "Zeitraumvorgaben", "days": "{n} Tage",
+      "error": {
+        "invalid": "Bitte beide Datumsangaben eingeben.",
+        "order": "Das Startdatum darf nicht nach dem Enddatum liegen.",
+        "min": "Der früheste Tag ist {min}.",
+        "max": "Der späteste Tag ist {max}.",
+        "span": "Es können höchstens {n} Tage angezeigt werden."
+      }
+    },
+    "overview": {
+      "series": {
+        "title": "Last und Prognosen", "models": "Angezeigte Modelle", "actual": "Tatsächliche Last", "forecastOnly": "Nur Prognose",
+        "aria": "Liniendiagramm der tatsächlichen Last und der Prognosen in MW pro Stunde; der schattierte Bereich markiert Stunden ohne tatsächliche Last."
+      },
+      "kpi": {
+        "title": "Genauigkeit und Aktualität", "window": "7 Tage von {start} bis {end}, {hours} Stunden verglichen.", "mape": "{model}: MAPE, 7 Tage",
+        "freshness": "Aktualität", "newestLoad": "Neueste Laststunde", "championId": "Champion-Modell", "lastRun": "Letzter Prognoselauf", "skipped": "Übersprungene Stunden im letzten Lauf"
+      },
+      "weather": {
+        "title": "Wettermerkmale für {day}", "aria": "{name} pro Stunde am {day}",
+        "temperature_2m": "Temperatur", "cloud_cover": "Bewölkung", "shortwave_radiation": "Kurzwellenstrahlung"
+      },
+      "heatmap": {
+        "title": "Fehler nach Wochentag und Stunde", "role": "Modell", "hour": "Stunde", "aria": "Heatmap des mittleren absoluten prozentualen Fehlers nach Wochentag und Tagesstunde.",
+        "weekdays": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+      }
+    },
+    "forecast": {
+      "day": "Prognosetag",
+      "dayError": "Bitte einen Tag zwischen {min} und {max} wählen.",
+      "edge": "Prognosen beginnen am {first}. Der Zürcher Tag davor beginnt noch im Testjahr des Modells und wird deshalb nicht angezeigt.",
+      "scenario": {
+        "title": "Was-wäre-wenn-Szenario", "hint": "Die Änderungen gelten nur für die Champion-Prognose. Tatsächliche Last und Baseline bleiben wie gespeichert.",
+        "temp": "Temperaturabweichung", "cloud": "Bewölkung", "rad": "Kurzwellenstrahlung", "numeric": "{name}, Zahlenwert",
+        "holiday": "Feiertagsanteil",
+        "holidays": { "stored": "Wie gespeichert", "none": "Kein Feiertag", "full": "Ganzer Feiertag" },
+        "reset": "Zurücksetzen"
+      },
+      "chart": {
+        "title": "Prognose für {day}", "inSample": "In-Sample: Das Modell wurde auf diesem Tag trainiert",
+        "inSampleNote": "Dieser Tag liegt vor dem Trainingsende ({end}, aus {source}); die Prognose ist daher kein fairer Test.",
+        "aria": "Liniendiagramm der tatsächlichen Last, der Champion-Prognose und der Baseline in MW für {day}.",
+        "source": { "tag": "Modell-Tag", "created_at": "Erstellungsdatum des Modells" }
+      },
+      "inputs": { "title": "Modelleingaben pro Stunde", "time": "Stunde", "status": "Status", "skipped": "Übersprungen", "ok": "Vollständig", "missing": "Fehlt" },
+      "contrib": {
+        "title": "Beiträge der Merkmale", "hint": "Die gestapelten Balken ergeben die Prognose minus den Erwartungswert.", "expected": "Erwartungswert",
+        "aria": "Gestapeltes Balkendiagramm der Merkmalsbeiträge in MW pro Stunde für {day}.", "none": "Für diesen Tag sind keine Beiträge verfügbar."
+      },
+      "compare": { "title": "Mit anderem Tag vergleichen", "label": "Vergleich mit Tag", "clear": "Vergleich entfernen" }
+    },
+    "model": {
+      "champion": {
+        "title": "Champion-Modell", "version": "Registrierte Version", "modelId": "Modell-ID", "holdout": "Holdout-MAPE", "promoted": "Champion seit",
+        "trainingEnd": "Trainingsende", "created": "Version erstellt", "links": "Links", "registry": "Registriertes Modell"
+      },
+      "drift": {
+        "title": "Datendrift", "none": "Noch kein Drift-Lauf vorhanden.", "run": "Letzter Lauf {time}, Referenz: {kind}.", "share": "Drift-Anteil", "threshold": "Schwelle",
+        "columnsDrifted": "{n} Spalten mit Drift.", "retrain": "Neutraining ausgelöst", "noRetrain": "Kein Neutraining nötig",
+        "columnsTitle": "Drift-Wert pro Spalte", "column": "Spalte", "score": "Wert", "method": "Methode", "status": "Status", "drifted": "Drift", "stable": "Stabil",
+        "runLink": "MLflow-Lauf", "reportLink": "Evidently-Bericht"
+      },
+      "history": {
+        "title": "Monitoring-Verlauf", "driftShare": "Drift-Anteil", "threshold": "Schwelle", "none": "Noch kein Monitoring-Verlauf.",
+        "driftAria": "Liniendiagramm des Drift-Anteils gegen die Schwelle im Zeitverlauf.", "mapeAria": "Liniendiagramm der 7-Tage-MAPE von Champion und Baseline im Zeitverlauf."
+      }
+    },
+    "runs": {
+      "type": "Lauftyp", "none": "Keine Läufe in diesem Zeitraum.", "copy": "Kestra-Ausführungs-ID {id} kopieren", "copied": "In die Zwischenablage kopiert",
+      "types": { "all": "Alle", "scheduled": "Geplant", "manual": "Manuell" },
+      "table": {
+        "title": "Prognoseläufe", "started": "Gestartet", "completed": "Beendet", "target": "Zieltag", "type": "Typ",
+        "champion": "Champion-Zeilen", "challenger": "Challenger-Zeilen", "baseline": "Baseline-Zeilen", "skipped": "Übersprungene Stunden", "kestra": "Kestra-Ausführung"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "nav": { "skip": "Skip to content", "label": "Main", "menu": "Menu", "language": "Language", "home": "Home", "overview": "Overview", "forecast": "Forecast", "model": "Model", "runs": "Runs" },
+  "theme": { "dark": "Dark mode" },
+  "footer": { "repo": "Source code" },
+  "consent": { "title": "Analytics consent", "text": "May we use Google Analytics to count visits? Nothing is loaded unless you accept.", "accept": "Accept", "decline": "Decline", "settings": "Cookie settings" },
+  "state": { "loading": "Loading", "unavailable": "Temporarily unavailable. Please try again in a minute." },
+  "chart": { "downloadCsv": "Download CSV" },
+  "pages": { "index": { "title": "Winterload" }, "overview": { "title": "Overview" }, "forecast": { "title": "Forecast" }, "model": { "title": "Model" }, "runs": { "title": "Runs" } }
+}
