@@ -34,7 +34,12 @@ winterload = "winterload.pipeline:main"
 packages = ["src/winterload"]
 
 [dependency-groups]
+api = [
+    "fastapi>=0.143.1",
+    "uvicorn[standard]>=0.54.0",
+]
 dev = [
+    "httpx>=0.28.1",
     "pydevd-pycharm==262.10968.92",
     "pytest>=8.4.0",
     "pytest-cov>=7.1.0",

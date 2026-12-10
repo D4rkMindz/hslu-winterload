@@ -23,7 +23,7 @@ jobs:
           enable-cache: true
 
       - name: Install
-        run: uv sync --locked
+        run: uv sync --locked --group api
 
       - name: Lint
         run: uv run ruff check .
@@ -39,6 +39,15 @@ jobs:
           name: coverage
           path: coverage.xml
 
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      # Node 24: npm 10 (Node 22) has an install bug
+      - name: Lint, test, build
+        run: docker run --rm -v "$PWD/web":/app -w /app node:24-alpine sh -c "npm ci && npm run lint && npm run test && npm run build"
+
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -51,3 +60,15 @@ jobs:
           context: .
           push: false
           build-args: GIT_SHA=${{ github.sha }}
+      # The public UI's images, also not pushed.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: api
+          push: false
+          build-args: GIT_SHA=${{ github.sha }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: web
+          target: production
+          push: false

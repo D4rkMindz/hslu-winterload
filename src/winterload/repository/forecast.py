@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
 FORECAST_TABLE = "winterload_forecasts"
 RUN_TABLE = "winterload_forecast_runs"
+ROLES = ("champion", "challenger", "baseline")
 
 
 def _midnight(day: dt.date) -> dt.datetime:
@@ -56,6 +57,38 @@ class ForecastRepository:
         times = pd.to_datetime(newest["prediction_time"], utc=True)
         index = pd.DatetimeIndex(times, name="prediction_time")
         return pd.Series(newest["result"].to_numpy(), index=index).sort_index()
+
+    def rows(self, start: dt.date, end: dt.date) -> pd.DataFrame:
+        """Every forecast row of every run with `prediction_time` in `[start, end)`, with its run's `started_at`
+        and `run_type`. Feeds model ids and the newest run per role; `scheduled` picks the result per hour."""
+        columns = ["prediction_time", "model_role", "model_id", "result", "run_id", "started_at", "run_type"]
+        runs = self._storage.read_appended(RUN_TABLE, "started_at", _midnight(start - dt.timedelta(days=2)),
+                                           _midnight(end))
+        forecasts = self._storage.read_appended(FORECAST_TABLE, "prediction_time", _midnight(start), _midnight(end))
+        if runs.empty or forecasts.empty:
+            return pd.DataFrame(columns=columns)
+        runs = runs[["id", "started_at", "run_type"]].rename(columns={"id": "run_id"})
+        joined = forecasts.merge(runs, on="run_id")
+        joined["prediction_time"] = pd.to_datetime(joined["prediction_time"], utc=True)
+        return joined[columns].reset_index(drop=True)
+
+    def runs(self, start: dt.date, end: dt.date) -> pd.DataFrame:
+        """The runs that started in `[start, end)` with the number of distinct hours each role got."""
+        columns = ["id", "started_at", "completed_at", "target_day", "run_type", "kestra_execution_id",
+                   *(f"rows_{role}" for role in ROLES)]
+        runs = self._storage.read_appended(RUN_TABLE, "started_at", _midnight(start), _midnight(end))
+        if runs.empty:
+            return pd.DataFrame(columns=columns)
+        # A manual run may target an older day, so read around the runs' own target days.
+        targets = pd.to_datetime(runs["target_day"]).dt.date
+        forecasts = self._storage.read_appended(
+            FORECAST_TABLE, "prediction_time", _midnight(targets.min() - dt.timedelta(days=1)),
+            _midnight(targets.max() + dt.timedelta(days=2)))
+        for role in ROLES:
+            of_role = forecasts[forecasts["model_role"] == role] if not forecasts.empty else forecasts
+            counts = of_role.groupby("run_id")["prediction_time"].nunique() if not of_role.empty else {}
+            runs[f"rows_{role}"] = runs["id"].map(counts).fillna(0).astype(int)
+        return runs[columns].sort_values("started_at").reset_index(drop=True)
 
     @staticmethod
     def _rows(run: ForecastRun, forecast: ModelForecast) -> pd.DataFrame:

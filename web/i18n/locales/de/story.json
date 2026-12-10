@@ -1,0 +1,63 @@
+{
+  "_draft": true,
+  "story": {
+    "unavailable": "Live-Zahlen sind vorübergehend nicht verfügbar.",
+    "title": "Winterload",
+    "lead": "Eine tägliche Prognose der Stromlast der Schweiz, geprüft an dem, was tatsächlich eingetreten ist.",
+    "skip": "Zu den Live-Ergebnissen springen",
+    "question": {
+      "title": "Können wir die Stromlast von morgen vorhersagen?",
+      "p1": "Jeden Morgen um 07:00 prognostiziert das System die stündliche Stromlast der Schweiz für den nächsten Tag, sodass die Prognose um 08:00 bereitsteht.",
+      "p2": "Es verwendet nur, was zu diesem Zeitpunkt bekannt ist: die Wettervorhersage und die Last bis zwei Tage zuvor.",
+      "p3": "Der neueste Messwert unten zeigt, womit die Prognose verglichen wird.",
+      "newest": "Neueste gemessene Last ({time})",
+      "link": "Übersicht öffnen"
+    },
+    "data": {
+      "title": "Woher die Daten kommen",
+      "p1": "Die Last stammt von ENTSO-E. Die Wettervorhersagen stammen von Open-Meteo, für 4 Schweizer Städte.",
+      "p2": "Feiertage zählen als Anteil der Bevölkerung, die an diesem Tag frei hat. Das Modell nutzt drei Wettermerkmale, unten aufgelistet.",
+      "p3": "Die Last wird stündlich gemessen und nach der Veröffentlichung leicht korrigiert.",
+      "newest": "Neueste Laststunde",
+      "link": "Last und Prognosen ansehen"
+    },
+    "pipeline": {
+      "title": "Wie die Pipeline läuft",
+      "p1": "Kestra startet die täglichen und wöchentlichen Jobs. Feast speichert die Merkmale.",
+      "p2": "MLflow protokolliert jeden Trainingslauf und registriert die Modelle. Die Prognosen werden in BigQuery geschrieben.",
+      "p3": "Jeder tägliche Job schreibt einen Prognoselauf für den nächsten Tag.",
+      "steps": { "kestra": "Kestra", "feast": "Feast-Merkmale", "lightgbm": "LightGBM", "mlflow": "MLflow-Registry", "bigquery": "BigQuery-Prognosen" },
+      "runs": "Prognoseläufe in den letzten 30 Tagen",
+      "link": "Läufe öffnen"
+    },
+    "model": {
+      "title": "Champion und Challenger",
+      "p1": "Das Modell ist LightGBM. Jede Woche und immer dann, wenn das Monitoring es verlangt, wird ein Challenger auf neueren Daten trainiert.",
+      "p2": "Der Challenger ersetzt den Champion nur, wenn er auf einem 8-Wochen-Holdout besser abschneidet.",
+      "p3": "Die Zahlen unten beschreiben das aktuell eingesetzte Modell.",
+      "id": "Champion-Modell",
+      "holdout": "Holdout-MAPE",
+      "promoted": "Champion seit",
+      "link": "Modellseite öffnen"
+    },
+    "results": {
+      "title": "Live-Ergebnisse im Vergleich zur Baseline",
+      "p1": "Die Baseline ist eine saisonal-naive Prognose: Sie wiederholt die Last derselben Stunde eine Woche zuvor.",
+      "p2": "MAPE ist der mittlere relative Fehler, kleiner ist also besser. Die Balken zeigen die letzten 7 Tage.",
+      "p3": "Ist der 7-Tage-MAPE des Champions höher als jener der Baseline, startet das Monitoring einen neuen Champion-Challenger-Vergleich.",
+      "champion": "Champion, 7 Tage",
+      "baseline": "Baseline, 7 Tage",
+      "link": "Prognose öffnen"
+    },
+    "drift": {
+      "title": "Drift im Blick",
+      "p1": "Ein Monitoring-Job prüft, ob sich Eingaben und Last seit dem Training verändert haben.",
+      "p2": "Er wertet es als Drift, wenn sich mindestens die Hälfte der überwachten Spalten verändert hat, und startet dann ebenfalls einen Vergleich.",
+      "p3": "Die letzte Prüfung steht unten.",
+      "share": "Veränderte Spalten",
+      "threshold": "Schwelle",
+      "at": "Geprüft am {time}",
+      "link": "Modellseite öffnen"
+    }
+  }
+}
