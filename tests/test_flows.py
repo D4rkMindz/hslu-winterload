@@ -23,7 +23,8 @@ def _stand_in(match: re.Match) -> str:
 def _commands(flow: Path) -> list[str]:
     tasks = yaml.safe_load(flow.read_text()).get("tasks", [])
     lines = [c for task in tasks for c in task.get("commands", [])]
-    return [line.strip() for line in lines if line.strip().startswith("winterload ")]
+    # Only the part before the shell tail (`|| status=1`) goes to the CLI
+    return [line.split(" || ")[0].strip() for line in lines if line.strip().startswith("winterload ")]
 
 
 CASES = [pytest.param(flow, cmd, id=f"{flow.name}::{cmd}") for flow in FLOWS for cmd in _commands(flow)]
