@@ -1,0 +1,63 @@
+{
+  "_draft": true,
+  "story": {
+    "unavailable": "Live numbers are temporarily unavailable.",
+    "title": "Winterload",
+    "lead": "A daily forecast of Switzerland's electricity load, checked against what actually happened.",
+    "skip": "Skip to live results",
+    "question": {
+      "title": "Can we forecast tomorrow's electricity load?",
+      "p1": "Every morning at 07:00 the system forecasts the hourly electricity load of Switzerland for the next day, so the forecast is ready by 08:00.",
+      "p2": "It uses only what is known at that time: the weather forecast and the load up to two days before.",
+      "p3": "The newest measured value below shows what the forecast is compared against.",
+      "newest": "Newest measured load ({time})",
+      "link": "Open the overview"
+    },
+    "data": {
+      "title": "Where the data comes from",
+      "p1": "The load comes from ENTSO-E. The weather forecasts come from Open-Meteo, for 4 Swiss cities.",
+      "p2": "Public holidays count as the share of the population that has the day off. The model uses three weather inputs, listed below.",
+      "p3": "The load is measured hour by hour and is revised a little after publication.",
+      "newest": "Newest load hour",
+      "link": "See load and forecasts"
+    },
+    "pipeline": {
+      "title": "How the pipeline runs",
+      "p1": "Kestra starts the daily and weekly jobs. Feast stores the features.",
+      "p2": "MLflow tracks every training run and registers the models. Forecasts are written to BigQuery.",
+      "p3": "Each daily job writes one forecast run for the next day.",
+      "steps": { "kestra": "Kestra", "feast": "Feast features", "lightgbm": "LightGBM", "mlflow": "MLflow registry", "bigquery": "BigQuery forecasts" },
+      "runs": "Forecast runs in the last 30 days",
+      "link": "Open the runs"
+    },
+    "model": {
+      "title": "Champion and challenger",
+      "p1": "The model is LightGBM. Every week, and whenever monitoring asks for it, a challenger is trained on newer data.",
+      "p2": "The challenger replaces the champion only if it scores better on an 8-week holdout.",
+      "p3": "The numbers below describe the model serving now.",
+      "id": "Champion model",
+      "holdout": "Holdout MAPE",
+      "promoted": "Promoted at",
+      "link": "Open the model page"
+    },
+    "results": {
+      "title": "Live results against the baseline",
+      "p1": "The baseline is a seasonal-naive forecast: it repeats the load of the same hour one week earlier.",
+      "p2": "MAPE is the average relative error, so lower is better. The bars show the last 7 days.",
+      "p3": "When the champion's 7-day MAPE is above the baseline's, monitoring starts a new champion/challenger comparison.",
+      "champion": "Champion, 7 days",
+      "baseline": "Baseline, 7 days",
+      "link": "Open the forecast"
+    },
+    "drift": {
+      "title": "Watching for drift",
+      "p1": "A monitoring job checks whether the inputs and the load have changed since training.",
+      "p2": "It counts drift when at least half of the monitored columns changed, and then also starts a comparison.",
+      "p3": "The latest check is shown below.",
+      "share": "Drifted columns",
+      "threshold": "Threshold",
+      "at": "Checked at {time}",
+      "link": "Open the model page"
+    }
+  }
+}
