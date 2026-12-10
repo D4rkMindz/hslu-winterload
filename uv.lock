@@ -5320,7 +5320,12 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+api = [
+    { name = "fastapi" },
+    { name = "uvicorn", extra = ["standard"] },
+]
 dev = [
+    { name = "httpx" },
     { name = "pydevd-pycharm" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -5349,7 +5354,12 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+api = [
+    { name = "fastapi", specifier = ">=0.143.1" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
+]
 dev = [
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "pydevd-pycharm", specifier = "==262.10968.92" },
     { name = "pytest", specifier = ">=8.4.0" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
