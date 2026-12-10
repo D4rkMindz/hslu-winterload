@@ -1,6 +1,8 @@
 {
-  "nav": { "skip": "Zum Inhalt springen", "label": "Hauptnavigation", "menu": "Menü", "language": "Sprache", "home": "Start", "overview": "Übersicht", "forecast": "Prognose", "model": "Modell", "runs": "Läufe" },
-  "theme": { "dark": "Dunkelmodus" },
+  "nav": { "skip": "Zum Inhalt springen", "label": "Hauptnavigation", "menu": "Menü", "language": "Sprache", "home": "Start", "overview": "Übersicht", "forecast": "Prognose", "model": "Modell", "runs": "Läufe", "projects": "Projekte" },
+  "share": { "label": "Teilen", "copied": "Link kopiert" },
+  "dayStep": { "prev": "Vorheriger Tag", "next": "Nächster Tag" },
+  "theme": { "toggle": "Farbschema", "system": "System", "light": "Hell", "dark": "Dunkel" },
   "footer": { "repo": "Quellcode" },
   "consent": { "title": "Analyse-Zustimmung", "text": "Dürfen wir Google Analytics nutzen, um Besuche zu zählen? Ohne Ihre Zustimmung wird nichts geladen.", "accept": "Akzeptieren", "decline": "Ablehnen", "settings": "Cookie-Einstellungen" },
   "state": { "loading": "Wird geladen", "unavailable": "Vorübergehend nicht verfügbar. Bitte in einer Minute erneut versuchen." },

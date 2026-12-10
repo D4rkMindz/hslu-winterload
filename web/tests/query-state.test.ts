@@ -32,20 +32,23 @@ describe('parseQueryValue', () => {
 })
 
 describe('useQueryState', () => {
-  it('reads typed value and omits defaults when writing', () => {
+  it('reads typed value and omits defaults when writing', async () => {
     const s = useQueryState('temp', 0)
     expect(s.value).toBe(0)
     s.value = 2
+    await Promise.resolve()
     expect(route.query).toEqual({ temp: '2' })
     expect(s.value).toBe(2)
     s.value = 0
+    await Promise.resolve()
     expect(route.query).toEqual({})
   })
-  it('keeps other keys and falls back on garbage', () => {
+  it('keeps other keys and falls back on garbage', async () => {
     route.query = { other: 'x', temp: 'zzz' }
     const s = useQueryState('temp', 1)
     expect(s.value).toBe(1)
     s.value = 3
+    await Promise.resolve()
     expect(route.query).toEqual({ other: 'x', temp: '3' })
   })
 })

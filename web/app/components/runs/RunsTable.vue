@@ -32,22 +32,26 @@ const cols = ['started_at', 'completed_at', 'target_day', 'run_type', 'champion'
           <caption class="sr-only">{{ t('pages.runs.table.title') }}</caption>
           <thead>
             <tr>
-              <th v-for="c in ['started', 'completed', 'target', 'type', 'champion', 'challenger', 'baseline', 'skipped', 'kestra']" :key="c" scope="col" class="p-1">{{ t(`pages.runs.table.${c}`) }}</th>
+              <th v-for="c in ['started', 'completed', 'target', 'type', 'rows', 'skipped', 'kestra']" :key="c" scope="col" class="py-2 pr-4">{{ t(`pages.runs.table.${c}`) }}</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(r, i) in data.runs" :key="r.id" class="border-t border-line">
-              <td class="whitespace-nowrap p-1 font-mono">{{ rows[i]?.started_at }}</td>
-              <td class="whitespace-nowrap p-1 font-mono">{{ rows[i]?.completed_at }}</td>
-              <td class="p-1 font-mono">{{ r.target_day }}</td>
-              <td class="p-1"><UiBadge :variant="r.run_type === 'manual' ? 'warning' : 'neutral'">{{ t(`pages.runs.types.${r.run_type}`) }}</UiBadge></td>
-              <td class="p-1 font-mono">{{ r.rows_written.champion }}</td>
-              <td class="p-1 font-mono">{{ r.rows_written.challenger }}</td>
-              <td class="p-1 font-mono">{{ r.rows_written.baseline }}</td>
-              <td class="p-1 font-mono">{{ r.skipped_hours }}</td>
-              <td class="p-1">
+            <tr v-for="(r, i) in data.runs" :key="r.id">
+              <td class="whitespace-nowrap py-2 pr-4">{{ rows[i]?.started_at }}</td>
+              <td class="whitespace-nowrap py-2 pr-4">{{ rows[i]?.completed_at }}</td>
+              <td class="whitespace-nowrap py-2 pr-4">
+                <NuxtLink v-if="!forecastDayError(r.target_day, zurichDay())" :to="forecastLink(r.target_day)" class="inline-flex min-h-11 items-center underline">{{ r.target_day }}</NuxtLink>
+                <template v-else>{{ r.target_day }}</template>
+              </td>
+              <td class="py-2 pr-4"><UiBadge :variant="r.run_type === 'manual' ? 'warning' : 'neutral'">{{ t(`pages.runs.types.${r.run_type}`) }}</UiBadge></td>
+              <td class="whitespace-nowrap py-2 pr-4" :title="t('pages.runs.rowsTitle')">{{ r.rows_written.champion }} / {{ r.rows_written.challenger }} / {{ r.rows_written.baseline }}</td>
+              <td class="py-2 pr-4">
+                <UiBadge v-if="r.skipped_hours > 0" variant="warning">{{ t('pages.runs.skippedBadge', { n: r.skipped_hours }) }}</UiBadge>
+                <template v-else>0</template>
+              </td>
+              <td class="py-2 pr-4">
                 <span v-if="r.kestra_execution_id" class="inline-flex items-center gap-1">
-                  <span class="break-all font-mono">{{ r.kestra_execution_id }}</span>
+                  <span class="break-all font-mono text-[0.8125rem]">{{ r.kestra_execution_id }}</span>
                   <UiButton variant="ghost" size="sm" :aria-label="t('pages.runs.copy', { id: r.kestra_execution_id })" @click="copy(r.kestra_execution_id)">
                     <Icon :name="copied === r.kestra_execution_id ? 'lucide:check' : 'lucide:copy'" size="16" aria-hidden="true" />
                   </UiButton>

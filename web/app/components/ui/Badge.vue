@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { cva } from 'class-variance-authority'
 
-const badge = cva('inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium', {
+const badge = cva('inline-flex items-center gap-1.5 text-sm before:size-2 before:shrink-0', {
   variants: {
     variant: {
-      neutral: 'border-line text-muted',
-      success: 'border-ok text-ok',
-      warning: 'border-warn text-warn',
-      danger: 'border-err text-err',
+      neutral: 'text-muted before:bg-muted',
+      success: 'text-fg before:bg-ok',
+      warning: 'text-fg before:bg-warn',
+      danger: 'text-fg before:bg-err',
     },
   },
   defaultVariants: { variant: 'neutral' },

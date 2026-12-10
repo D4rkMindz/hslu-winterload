@@ -58,6 +58,14 @@
       "threshold": "Threshold",
       "at": "Checked at {time}",
       "link": "Open the model page"
+    },
+    "whatIf": {"label": "Temperature offset for tomorrow", "peak": "Tomorrow's peak", "open": "Open the full playground"},
+    "next": {
+      "title": "Where next",
+      "explore": { "title": "Explore the last 30 days", "text": "See load and forecasts in the overview." },
+      "play": { "title": "Play with tomorrow", "text": "Change the weather and watch the forecast move." },
+      "inspect": { "title": "Inspect the model", "text": "Champion, drift and monitoring history." },
+      "projects": { "title": "More projects", "text": "Other projects on darker.dev." }
     }
   }
 }

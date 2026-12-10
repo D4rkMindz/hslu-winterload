@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { cva } from 'class-variance-authority'
 
-const callout = cva('rounded-md border-l-4 bg-surface p-3 text-sm', {
-  variants: { variant: { info: 'border-primary', warning: 'border-warn', error: 'border-err' } },
+const callout = cva('relative bg-surface py-4 pl-9 pr-4 text-sm before:absolute before:left-4 before:top-[1.4rem] before:size-2', {
+  variants: { variant: { info: 'before:bg-data', warning: 'before:bg-warn', error: 'before:bg-err' } },
   defaultVariants: { variant: 'info' },
 })
 const props = defineProps<{ variant?: 'info' | 'warning' | 'error' }>()

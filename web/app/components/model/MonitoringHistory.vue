@@ -1,6 +1,23 @@
 <script setup lang="ts">
+import dayjs from 'dayjs'
+
 const { t, locale } = useI18n()
-const { data, pending, error } = useFetch<Drift>('/api/drift', { query: { days: 90 } })
+const router = useRouter()
+const daysRaw = useQueryState('days', 90)
+const days = computed(() => ([30, 90, 365].includes(daysRaw.value) ? daysRaw.value : 90))
+const rangeOptions = [30, 90, 365].map(v => ({ value: v, label: t('pages.model.history.range', { n: v }) }))
+const { data, pending, error } = useFetch<Drift>('/api/drift', { query: { days } })
+const runDay = (iso: string) => dayjs(iso).tz('Europe/Zurich').format('YYYY-MM-DD')
+// Forecast link only inside the valid forecast range.
+const dayLink = (iso: string) => {
+  const d = runDay(iso)
+  return forecastDayError(d, zurichDay()) ? null : forecastLink(d)
+}
+function onPoint(e: { dataIndex: number }) {
+  const h = hist.value[e.dataIndex]
+  const l = h && dayLink(h.started_at)
+  if (l) router.push(l)
+}
 const hist = computed(() => [...(data.value?.history ?? [])].sort((a, b) => a.started_at.localeCompare(b.started_at)))
 const rows = computed(() => hist.value.map(h => ({
   time: formatZurichTime(h.started_at, locale.value), drift_share: h.drift_share, threshold_share: h.threshold_share,
@@ -22,11 +39,21 @@ const mapeOption = computed(() => ({
 
 <template>
   <UiCard :title="t('pages.model.history.title')">
+    <UiSelect v-model="daysRaw" :label="t('pages.model.history.rangeLabel')" :options="rangeOptions" class="mb-3 max-w-xs" />
     <UiDataState :pending="pending" :error="error">
       <div v-if="rows.length" class="grid gap-6 lg:grid-cols-2">
-        <ChartBaseChart :option="driftOption" :rows="rows" :columns="['time', 'drift_share', 'threshold_share']" :aria-label="t('pages.model.history.driftAria')" filename="winterload-drift.csv" />
-        <ChartBaseChart :option="mapeOption" :rows="rows" :columns="['time', 'model_mape_7d', 'baseline_mape_7d']" :aria-label="t('pages.model.history.mapeAria')" filename="winterload-monitoring-mape.csv" />
+        <ChartBaseChart :option="driftOption" :rows="rows" :columns="['time', 'drift_share', 'threshold_share']" :aria-label="t('pages.model.history.driftAria')" filename="winterload-drift.csv" @point-click="onPoint" />
+        <ChartBaseChart :option="mapeOption" :rows="rows" :columns="['time', 'model_mape_7d', 'baseline_mape_7d']" :aria-label="t('pages.model.history.mapeAria')" filename="winterload-monitoring-mape.csv" @point-click="onPoint" />
       </div>
+      <details v-if="rows.length" class="mt-3 text-sm">
+        <summary class="min-h-11 cursor-pointer py-2">{{ t('pages.model.history.runs') }}</summary>
+        <ul class="flex flex-wrap gap-2">
+          <li v-for="h in [...hist].reverse()" :key="h.run_id">
+            <NuxtLink v-if="dayLink(h.started_at)" :to="dayLink(h.started_at)!" class="inline-flex min-h-11 items-center bg-surface px-3 tabular-nums transition-colors duration-180 hover:bg-sunken">{{ runDay(h.started_at) }}</NuxtLink>
+            <span v-else class="inline-flex min-h-11 items-center px-3 tabular-nums text-muted">{{ runDay(h.started_at) }}</span>
+          </li>
+        </ul>
+      </details>
       <UiCallout v-else>{{ t('pages.model.history.none') }}</UiCallout>
     </UiDataState>
   </UiCard>

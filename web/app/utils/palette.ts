@@ -1,3 +1,8 @@
+import { ref } from 'vue'
+
+/** Bumped when the theme class on <html> toggles; seriesColor reads it so charts recompute. */
+export const themeTick = ref(0)
+
 export type SeriesRole = 'actual' | 'champion' | 'challenger' | 'baseline'
 
 // Colour is never the only cue: each series has its own dash and marker.
@@ -12,8 +17,9 @@ export const extraColors = ['--chart-error', '--chart-5', '--chart-6']
 
 /** Resolved colour (client only; falls back to the light value during SSR). */
 export function seriesColor(role: SeriesRole | string): string {
-  const fallback: Record<string, string> = { actual: '#1f2937', champion: '#0072b2', challenger: '#b87400', baseline: '#007a59' }
+  void themeTick.value
+  const fallback: Record<string, string> = { actual: '#1a222a', champion: '#3b7bbf', challenger: '#2e7d6f', baseline: '#7b8794' }
   const cssVar = palette[role as SeriesRole]?.cssVar ?? role
-  if (import.meta.server || typeof document === 'undefined') return fallback[role] ?? '#0072b2'
-  return getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim() || fallback[role] || '#0072b2'
+  if (import.meta.server || typeof document === 'undefined') return fallback[role] ?? '#3b7bbf'
+  return getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim() || fallback[role] || '#3b7bbf'
 }

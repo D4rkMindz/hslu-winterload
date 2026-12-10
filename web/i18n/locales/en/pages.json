@@ -1,8 +1,15 @@
 {
   "pages": {
-    "roles": { "champion": "Champion", "challenger": "Challenger", "baseline": "Baseline" },
+    "roles": {
+      "champion": "Champion",
+      "challenger": "Challenger",
+      "baseline": "Baseline"
+    },
     "range": {
-      "start": "From", "end": "To", "presets": "Range presets", "days": "{n} days",
+      "start": "From",
+      "end": "To",
+      "presets": "Range presets",
+      "days": "{n} days",
       "error": {
         "invalid": "Enter both dates.",
         "order": "The start date must not be after the end date.",
@@ -13,20 +20,49 @@
     },
     "overview": {
       "series": {
-        "title": "Load and forecasts", "models": "Models shown", "actual": "Actual load", "forecastOnly": "Forecast only",
+        "clickHint": "Click to open this day",
+        "biggestMiss": "Biggest miss in this range: {day}, {mape}",
+        "openForecast": "Open forecast",
+        "days": "Open the forecast for a day in this range",
+        "empty": "No data in this range. Try a wider range.",
+        "title": "Load and forecasts",
+        "models": "Models shown",
+        "actual": "Actual load",
+        "forecastOnly": "Forecast only",
         "aria": "Line chart of actual load and forecasts in MW per hour; the shaded area marks hours without actual load."
       },
       "kpi": {
-        "title": "Accuracy and freshness", "window": "7 days from {start} to {end}, {hours} hours compared.", "mape": "{model}: MAPE, 7 days",
-        "freshness": "Freshness", "newestLoad": "Newest load hour", "championId": "Champion model", "lastRun": "Last forecast run", "skipped": "Skipped hours in last run"
+        "title": "Accuracy and freshness",
+        "window": "7 days from {start} to {end}, {hours} hours compared.",
+        "mape": "{model}: MAPE, 7 days",
+        "freshness": "Freshness",
+        "newestLoad": "Newest load hour",
+        "championId": "Champion model",
+        "lastRun": "Last forecast run",
+        "skipped": "Skipped hours in last run"
       },
       "weather": {
-        "title": "Weather inputs for {day}", "aria": "{name} per hour on {day}",
-        "temperature_2m": "Temperature", "cloud_cover": "Cloud cover", "shortwave_radiation": "Shortwave radiation"
+        "play": "Play with tomorrow's weather",
+        "title": "Weather inputs for {day}",
+        "aria": "{name} per hour on {day}",
+        "temperature_2m": "Temperature",
+        "cloud_cover": "Cloud cover",
+        "shortwave_radiation": "Shortwave radiation"
       },
       "heatmap": {
-        "title": "Error by weekday and hour", "role": "Model", "hour": "Hour", "aria": "Heatmap of the mean absolute percentage error by weekday and hour of day.",
-        "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        "title": "Error by weekday and hour",
+        "role": "Model",
+        "hour": "Hour",
+        "aria": "Heatmap of the mean absolute percentage error by weekday and hour of day.",
+        "weekdays": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ]
       }
     },
     "forecast": {
@@ -34,48 +70,133 @@
       "dayError": "Choose a day between {min} and {max}.",
       "edge": "Forecasts start on {first}. The Zurich day before begins inside the model test year, so it is not shown.",
       "scenario": {
-        "title": "What-if scenario", "hint": "Changes apply to the champion forecast only. Actual load and baseline stay as stored.",
-        "temp": "Temperature offset", "cloud": "Cloud cover", "rad": "Shortwave radiation", "numeric": "{name}, numeric value",
+        "title": "What-if scenario",
+        "hint": "Changes apply to the champion forecast only. Actual load and baseline stay as stored.",
+        "temp": "Temperature offset",
+        "cloud": "Cloud cover",
+        "rad": "Shortwave radiation",
+        "numeric": "{name}, numeric value",
         "holiday": "Holiday share",
-        "holidays": { "stored": "As stored", "none": "No holiday", "full": "Full holiday" },
-        "reset": "Reset"
+        "holidays": {
+          "stored": "As stored",
+          "none": "No holiday",
+          "full": "Full holiday"
+        },
+        "reset": "Reset",
+        "presets": "Scenario presets",
+        "preset": { "cold": "Cold snap (−8 °C)", "mild": "Mild spell (+6 °C)", "grey": "Grey day (cloud 180 %, radiation 40 %)", "bright": "Bright day (cloud 20 %, radiation 160 %)", "holiday": "Public holiday", "reset": "Reset" }
       },
+      "delta": { "peak": "Peak vs. no change", "energy": "Daily energy vs. no change", "hour": "Peak hour" },
+      "share": "Share this scenario",
       "chart": {
-        "title": "Forecast for {day}", "inSample": "In-sample: the model trained on this day",
+        "noChange": "No change", "context": "Champion {id}, trained until {end}", "modelLink": "Model details",
+        "title": "Forecast for {day}",
+        "inSample": "In-sample: the model trained on this day",
+        "inSampleBadge": "In-sample",
         "inSampleNote": "This day lies before the training end ({end}, from {source}), so the forecast is not a fair test.",
         "aria": "Line chart of actual load, champion forecast and baseline in MW for {day}.",
-        "source": { "tag": "model tag", "created_at": "model creation date" }
+        "source": {
+          "tag": "model tag",
+          "created_at": "model creation date"
+        }
       },
-      "inputs": { "title": "Model inputs per hour", "time": "Hour", "status": "Status", "skipped": "Skipped", "ok": "Complete", "missing": "Missing" },
+      "inputs": {
+        "title": "Model inputs per hour",
+        "time": "Hour",
+        "status": "Status",
+        "skipped": "Skipped",
+        "ok": "Complete",
+        "missing": "Missing"
+      },
       "contrib": {
-        "title": "Feature contributions", "hint": "Stacked bars add up to the forecast minus the expected value.", "expected": "Expected value",
-        "aria": "Stacked bar chart of feature contributions in MW per hour for {day}.", "none": "No contributions available for this day."
+        "title": "Feature contributions",
+        "hint": "Stacked bars add up to the forecast minus the expected value.",
+        "expected": "Expected value",
+        "aria": "Stacked bar chart of feature contributions in MW per hour for {day}.",
+        "none": "No contributions available for this day.", "click": "Click a bar to highlight its hour in the table below."
       },
-      "compare": { "title": "Compare with another day", "label": "Compare with day", "clear": "Remove comparison" }
+      "compare": {
+        "title": "Compare with another day",
+        "label": "Compare with day",
+        "clear": "Remove comparison"
+      }
     },
     "model": {
       "champion": {
-        "title": "Champion model", "version": "Registered version", "modelId": "Model ID", "holdout": "Holdout MAPE", "promoted": "Promoted at",
-        "trainingEnd": "Training end", "created": "Version created", "links": "Links", "registry": "Registered model"
+        "title": "Champion model",
+        "version": "Registered version",
+        "modelId": "Model ID",
+        "holdout": "Holdout MAPE",
+        "promoted": "Promoted at",
+        "trainingEnd": "Training end",
+        "created": "Version created",
+        "links": "Links",
+        "registry": "Registered model",
+        "tomorrow": "See its forecast for tomorrow",
+        "compare": "Compare with baseline"
       },
       "drift": {
-        "title": "Data drift", "none": "No drift run found yet.", "run": "Latest run {time}, reference: {kind}.", "share": "Drift share", "threshold": "threshold",
-        "columnsDrifted": "{n} columns drifted.", "retrain": "Retraining triggered", "noRetrain": "No retraining needed",
-        "columnsTitle": "Drift score per column", "column": "Column", "score": "Score", "method": "Method", "status": "Status", "drifted": "Drifted", "stable": "Stable",
-        "runLink": "MLflow run", "reportLink": "Evidently report"
+        "title": "Data drift",
+        "none": "No drift run found yet.",
+        "run": "Latest run {time}, reference: {kind}.",
+        "share": "Drift share",
+        "threshold": "threshold",
+        "columnsDrifted": "{n} columns drifted.",
+        "retrain": "Retraining triggered",
+        "noRetrain": "No retraining needed",
+        "columnsTitle": "Drift score per column",
+        "column": "Column",
+        "score": "Score",
+        "method": "Method",
+        "status": "Status",
+        "drifted": "Drifted",
+        "stable": "Stable",
+        "runLink": "MLflow run",
+        "reportLink": "Evidently report"
       },
       "history": {
-        "title": "Monitoring history", "driftShare": "Drift share", "threshold": "Threshold", "none": "No monitoring history yet.",
-        "driftAria": "Line chart of drift share against its threshold over time.", "mapeAria": "Line chart of the 7-day MAPE of the champion and the baseline over time."
+        "title": "Monitoring history",
+        "driftShare": "Drift share",
+        "threshold": "Threshold",
+        "none": "No monitoring history yet.",
+        "driftAria": "Line chart of drift share against its threshold over time.",
+        "mapeAria": "Line chart of the 7-day MAPE of the champion and the baseline over time.",
+        "range": "Last {n} days",
+        "rangeLabel": "Range",
+        "runs": "Open the forecast of a run day"
       }
     },
     "runs": {
-      "type": "Run type", "none": "No runs in this range.", "copy": "Copy Kestra execution ID {id}", "copied": "Copied to clipboard",
-      "types": { "all": "All", "scheduled": "Scheduled", "manual": "Manual" },
+      "type": "Run type",
+      "none": "No runs in this range.",
+      "copy": "Copy Kestra execution ID {id}",
+      "copied": "Copied to clipboard",
+      "types": {
+        "all": "All",
+        "scheduled": "Scheduled",
+        "manual": "Manual"
+      },
       "table": {
-        "title": "Forecast runs", "started": "Started", "completed": "Completed", "target": "Target day", "type": "Type",
-        "champion": "Champion rows", "challenger": "Challenger rows", "baseline": "Baseline rows", "skipped": "Skipped hours", "kestra": "Kestra execution"
-      }
+        "title": "Forecast runs",
+        "started": "Started",
+        "completed": "Completed",
+        "target": "Target day",
+        "type": "Type",
+        "champion": "Champion rows",
+        "challenger": "Challenger rows",
+        "baseline": "Baseline rows",
+        "skipped": "Skipped hours",
+        "kestra": "Kestra execution",
+        "rows": "Rows (champion / challenger / baseline)"
+      },
+      "rowsTitle": "Rows written: champion / challenger / baseline",
+      "skippedBadge": "{n} skipped"
+    },
+    "projects": {
+      "title": "Projects", "all": "All projects and archive",
+      "winterload": { "name": "Winterload", "meta": "MLOps · HSLU · solo project", "text": "This site. Forecasts Switzerland's electricity load for every hour of tomorrow, each morning at 08:00.", "status": "In progress, HS26" },
+      "pfas": { "name": "PFAS trace", "meta": "Data engineering + ML · HSLU · team of 2", "text": "Do nearby industries explain the forever chemicals in French water and soil?", "status": "In progress, HS26" },
+      "fallenKingdom": { "name": "Fallen Kingdom", "meta": "Intro to C · HSLU · team of 3", "text": "A text adventure in C with d20 combat and a world loaded from JSON, playable on the page.", "status": "Finished, HS24" }
     }
   }
 }

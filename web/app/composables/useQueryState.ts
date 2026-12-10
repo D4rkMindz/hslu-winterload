@@ -12,6 +12,9 @@ export function parseQueryValue<T extends Scalar>(raw: unknown, fallback: T): T 
   return s as T
 }
 
+// Writes in the same tick merge into one replace; separate replaces would each start from the stale route.query and lose all but the last.
+let pending: Record<string, unknown> | null = null
+
 /** Typed state kept in `route.query`; writes use `router.replace`; the default value is omitted from the URL. */
 export function useQueryState<T extends Scalar>(key: string, fallback: T): WritableComputedRef<T> {
   const route = useRoute()
@@ -19,9 +22,12 @@ export function useQueryState<T extends Scalar>(key: string, fallback: T): Writa
   return computed<T>({
     get: () => parseQueryValue(route.query[key], fallback),
     set: (v) => {
-      const query = Object.fromEntries(Object.entries(route.query).filter(([k]) => k !== key))
-      if (v !== fallback) query[key] = String(v)
-      router.replace({ query })
+      if (!pending) {
+        pending = { ...route.query }
+        queueMicrotask(() => { const q = pending; pending = null; router.replace({ query: q as Record<string, string> }) })
+      }
+      pending = Object.fromEntries(Object.entries(pending).filter(([k]) => k !== key))
+      if (v !== fallback) pending[key] = String(v)
     },
   })
 }

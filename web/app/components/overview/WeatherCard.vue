@@ -15,7 +15,7 @@ const option = (key: typeof cols[number]['key'], unit: string) => ({
   toolbox: { show: false },
   dataZoom: [],
   grid: { left: 56, right: 12, top: 28, bottom: 24 },
-  series: [{ name: t(`pages.overview.weather.${key}`), type: 'line', showSymbol: false, color: seriesColor('--chart-5'), data: rows.value.map(r => r[key]) }],
+  series: [{ name: t(`pages.overview.weather.${key}`), type: 'line', showSymbol: false, color: seriesColor('--data'), data: rows.value.map(r => r[key]) }],
 })
 </script>
 
@@ -32,5 +32,8 @@ const option = (key: typeof cols[number]['key'], unit: string) => ({
         </div>
       </div>
     </UiDataState>
+    <NuxtLink :to="{ ...forecastLink(day), hash: '#scenario' }" class="mt-3 inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-2">
+      {{ t('pages.overview.weather.play') }}
+    </NuxtLink>
   </UiCard>
 </template>

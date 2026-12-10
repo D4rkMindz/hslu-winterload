@@ -1,8 +1,15 @@
 {
   "pages": {
-    "roles": { "champion": "Champion", "challenger": "Challenger", "baseline": "Baseline" },
+    "roles": {
+      "champion": "Champion",
+      "challenger": "Challenger",
+      "baseline": "Baseline"
+    },
     "range": {
-      "start": "Von", "end": "Bis", "presets": "Zeitraumvorgaben", "days": "{n} Tage",
+      "start": "Von",
+      "end": "Bis",
+      "presets": "Zeitraumvorgaben",
+      "days": "{n} Tage",
       "error": {
         "invalid": "Bitte beide Datumsangaben eingeben.",
         "order": "Das Startdatum darf nicht nach dem Enddatum liegen.",
@@ -13,20 +20,49 @@
     },
     "overview": {
       "series": {
-        "title": "Last und Prognosen", "models": "Angezeigte Modelle", "actual": "Tatsächliche Last", "forecastOnly": "Nur Prognose",
+        "clickHint": "Klicken, um diesen Tag zu öffnen",
+        "biggestMiss": "Grösste Abweichung in diesem Zeitraum: {day}, {mape}",
+        "openForecast": "Prognose öffnen",
+        "days": "Prognose eines Tages in diesem Zeitraum öffnen",
+        "empty": "Keine Daten in diesem Zeitraum. Bitte einen längeren Zeitraum wählen.",
+        "title": "Last und Prognosen",
+        "models": "Angezeigte Modelle",
+        "actual": "Tatsächliche Last",
+        "forecastOnly": "Nur Prognose",
         "aria": "Liniendiagramm der tatsächlichen Last und der Prognosen in MW pro Stunde; der schattierte Bereich markiert Stunden ohne tatsächliche Last."
       },
       "kpi": {
-        "title": "Genauigkeit und Aktualität", "window": "7 Tage von {start} bis {end}, {hours} Stunden verglichen.", "mape": "{model}: MAPE, 7 Tage",
-        "freshness": "Aktualität", "newestLoad": "Neueste Laststunde", "championId": "Champion-Modell", "lastRun": "Letzter Prognoselauf", "skipped": "Übersprungene Stunden im letzten Lauf"
+        "title": "Genauigkeit und Aktualität",
+        "window": "7 Tage von {start} bis {end}, {hours} Stunden verglichen.",
+        "mape": "{model}: MAPE, 7 Tage",
+        "freshness": "Aktualität",
+        "newestLoad": "Neueste Laststunde",
+        "championId": "Champion-Modell",
+        "lastRun": "Letzter Prognoselauf",
+        "skipped": "Übersprungene Stunden im letzten Lauf"
       },
       "weather": {
-        "title": "Wettermerkmale für {day}", "aria": "{name} pro Stunde am {day}",
-        "temperature_2m": "Temperatur", "cloud_cover": "Bewölkung", "shortwave_radiation": "Kurzwellenstrahlung"
+        "play": "Mit dem Wetter von morgen spielen",
+        "title": "Wettermerkmale für {day}",
+        "aria": "{name} pro Stunde am {day}",
+        "temperature_2m": "Temperatur",
+        "cloud_cover": "Bewölkung",
+        "shortwave_radiation": "Kurzwellenstrahlung"
       },
       "heatmap": {
-        "title": "Fehler nach Wochentag und Stunde", "role": "Modell", "hour": "Stunde", "aria": "Heatmap des mittleren absoluten prozentualen Fehlers nach Wochentag und Tagesstunde.",
-        "weekdays": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+        "title": "Fehler nach Wochentag und Stunde",
+        "role": "Modell",
+        "hour": "Stunde",
+        "aria": "Heatmap des mittleren absoluten prozentualen Fehlers nach Wochentag und Tagesstunde.",
+        "weekdays": [
+          "Mo",
+          "Di",
+          "Mi",
+          "Do",
+          "Fr",
+          "Sa",
+          "So"
+        ]
       }
     },
     "forecast": {
@@ -34,48 +70,133 @@
       "dayError": "Bitte einen Tag zwischen {min} und {max} wählen.",
       "edge": "Prognosen beginnen am {first}. Der Zürcher Tag davor beginnt noch im Testjahr des Modells und wird deshalb nicht angezeigt.",
       "scenario": {
-        "title": "Was-wäre-wenn-Szenario", "hint": "Die Änderungen gelten nur für die Champion-Prognose. Tatsächliche Last und Baseline bleiben wie gespeichert.",
-        "temp": "Temperaturabweichung", "cloud": "Bewölkung", "rad": "Kurzwellenstrahlung", "numeric": "{name}, Zahlenwert",
+        "title": "Was-wäre-wenn-Szenario",
+        "hint": "Die Änderungen gelten nur für die Champion-Prognose. Tatsächliche Last und Baseline bleiben wie gespeichert.",
+        "temp": "Temperaturabweichung",
+        "cloud": "Bewölkung",
+        "rad": "Kurzwellenstrahlung",
+        "numeric": "{name}, Zahlenwert",
         "holiday": "Feiertagsanteil",
-        "holidays": { "stored": "Wie gespeichert", "none": "Kein Feiertag", "full": "Ganzer Feiertag" },
-        "reset": "Zurücksetzen"
+        "holidays": {
+          "stored": "Wie gespeichert",
+          "none": "Kein Feiertag",
+          "full": "Ganzer Feiertag"
+        },
+        "reset": "Zurücksetzen",
+        "presets": "Szenario-Vorlagen",
+        "preset": { "cold": "Kälteeinbruch (−8 °C)", "mild": "Milde Phase (+6 °C)", "grey": "Grauer Tag (Bewölkung 180 %, Strahlung 40 %)", "bright": "Heller Tag (Bewölkung 20 %, Strahlung 160 %)", "holiday": "Feiertag", "reset": "Zurücksetzen" }
       },
+      "delta": { "peak": "Spitze ggü. unverändert", "energy": "Tagesenergie ggü. unverändert", "hour": "Spitzenstunde" },
+      "share": "Dieses Szenario teilen",
       "chart": {
-        "title": "Prognose für {day}", "inSample": "In-Sample: Das Modell wurde auf diesem Tag trainiert",
+        "noChange": "Keine Änderung", "context": "Champion {id}, trainiert bis {end}", "modelLink": "Modelldetails",
+        "title": "Prognose für {day}",
+        "inSample": "In-Sample: Das Modell wurde auf diesem Tag trainiert",
+        "inSampleBadge": "In-Sample",
         "inSampleNote": "Dieser Tag liegt vor dem Trainingsende ({end}, aus {source}); die Prognose ist daher kein fairer Test.",
         "aria": "Liniendiagramm der tatsächlichen Last, der Champion-Prognose und der Baseline in MW für {day}.",
-        "source": { "tag": "Modell-Tag", "created_at": "Erstellungsdatum des Modells" }
+        "source": {
+          "tag": "Modell-Tag",
+          "created_at": "Erstellungsdatum des Modells"
+        }
       },
-      "inputs": { "title": "Modelleingaben pro Stunde", "time": "Stunde", "status": "Status", "skipped": "Übersprungen", "ok": "Vollständig", "missing": "Fehlt" },
+      "inputs": {
+        "title": "Modelleingaben pro Stunde",
+        "time": "Stunde",
+        "status": "Status",
+        "skipped": "Übersprungen",
+        "ok": "Vollständig",
+        "missing": "Fehlt"
+      },
       "contrib": {
-        "title": "Beiträge der Merkmale", "hint": "Die gestapelten Balken ergeben die Prognose minus den Erwartungswert.", "expected": "Erwartungswert",
-        "aria": "Gestapeltes Balkendiagramm der Merkmalsbeiträge in MW pro Stunde für {day}.", "none": "Für diesen Tag sind keine Beiträge verfügbar."
+        "title": "Beiträge der Merkmale",
+        "hint": "Die gestapelten Balken ergeben die Prognose minus den Erwartungswert.",
+        "expected": "Erwartungswert",
+        "aria": "Gestapeltes Balkendiagramm der Merkmalsbeiträge in MW pro Stunde für {day}.",
+        "none": "Für diesen Tag sind keine Beiträge verfügbar.", "click": "Auf einen Balken klicken, um die Stunde in der Tabelle darunter hervorzuheben."
       },
-      "compare": { "title": "Mit anderem Tag vergleichen", "label": "Vergleich mit Tag", "clear": "Vergleich entfernen" }
+      "compare": {
+        "title": "Mit anderem Tag vergleichen",
+        "label": "Vergleich mit Tag",
+        "clear": "Vergleich entfernen"
+      }
     },
     "model": {
       "champion": {
-        "title": "Champion-Modell", "version": "Registrierte Version", "modelId": "Modell-ID", "holdout": "Holdout-MAPE", "promoted": "Champion seit",
-        "trainingEnd": "Trainingsende", "created": "Version erstellt", "links": "Links", "registry": "Registriertes Modell"
+        "title": "Champion-Modell",
+        "version": "Registrierte Version",
+        "modelId": "Modell-ID",
+        "holdout": "Holdout-MAPE",
+        "promoted": "Champion seit",
+        "trainingEnd": "Trainingsende",
+        "created": "Version erstellt",
+        "links": "Links",
+        "registry": "Registriertes Modell",
+        "tomorrow": "Prognose für morgen ansehen",
+        "compare": "Mit Baseline vergleichen"
       },
       "drift": {
-        "title": "Datendrift", "none": "Noch kein Drift-Lauf vorhanden.", "run": "Letzter Lauf {time}, Referenz: {kind}.", "share": "Drift-Anteil", "threshold": "Schwelle",
-        "columnsDrifted": "{n} Spalten mit Drift.", "retrain": "Neutraining ausgelöst", "noRetrain": "Kein Neutraining nötig",
-        "columnsTitle": "Drift-Wert pro Spalte", "column": "Spalte", "score": "Wert", "method": "Methode", "status": "Status", "drifted": "Drift", "stable": "Stabil",
-        "runLink": "MLflow-Lauf", "reportLink": "Evidently-Bericht"
+        "title": "Datendrift",
+        "none": "Noch kein Drift-Lauf vorhanden.",
+        "run": "Letzter Lauf {time}, Referenz: {kind}.",
+        "share": "Drift-Anteil",
+        "threshold": "Schwelle",
+        "columnsDrifted": "{n} Spalten mit Drift.",
+        "retrain": "Neutraining ausgelöst",
+        "noRetrain": "Kein Neutraining nötig",
+        "columnsTitle": "Drift-Wert pro Spalte",
+        "column": "Spalte",
+        "score": "Wert",
+        "method": "Methode",
+        "status": "Status",
+        "drifted": "Drift",
+        "stable": "Stabil",
+        "runLink": "MLflow-Lauf",
+        "reportLink": "Evidently-Bericht"
       },
       "history": {
-        "title": "Monitoring-Verlauf", "driftShare": "Drift-Anteil", "threshold": "Schwelle", "none": "Noch kein Monitoring-Verlauf.",
-        "driftAria": "Liniendiagramm des Drift-Anteils gegen die Schwelle im Zeitverlauf.", "mapeAria": "Liniendiagramm der 7-Tage-MAPE von Champion und Baseline im Zeitverlauf."
+        "title": "Monitoring-Verlauf",
+        "driftShare": "Drift-Anteil",
+        "threshold": "Schwelle",
+        "none": "Noch kein Monitoring-Verlauf.",
+        "driftAria": "Liniendiagramm des Drift-Anteils gegen die Schwelle im Zeitverlauf.",
+        "mapeAria": "Liniendiagramm der 7-Tage-MAPE von Champion und Baseline im Zeitverlauf.",
+        "range": "Letzte {n} Tage",
+        "rangeLabel": "Zeitraum",
+        "runs": "Prognose eines Lauftags öffnen"
       }
     },
     "runs": {
-      "type": "Lauftyp", "none": "Keine Läufe in diesem Zeitraum.", "copy": "Kestra-Ausführungs-ID {id} kopieren", "copied": "In die Zwischenablage kopiert",
-      "types": { "all": "Alle", "scheduled": "Geplant", "manual": "Manuell" },
+      "type": "Lauftyp",
+      "none": "Keine Läufe in diesem Zeitraum.",
+      "copy": "Kestra-Ausführungs-ID {id} kopieren",
+      "copied": "In die Zwischenablage kopiert",
+      "types": {
+        "all": "Alle",
+        "scheduled": "Geplant",
+        "manual": "Manuell"
+      },
       "table": {
-        "title": "Prognoseläufe", "started": "Gestartet", "completed": "Beendet", "target": "Zieltag", "type": "Typ",
-        "champion": "Champion-Zeilen", "challenger": "Challenger-Zeilen", "baseline": "Baseline-Zeilen", "skipped": "Übersprungene Stunden", "kestra": "Kestra-Ausführung"
-      }
+        "title": "Prognoseläufe",
+        "started": "Gestartet",
+        "completed": "Beendet",
+        "target": "Zieltag",
+        "type": "Typ",
+        "champion": "Champion-Zeilen",
+        "challenger": "Challenger-Zeilen",
+        "baseline": "Baseline-Zeilen",
+        "skipped": "Übersprungene Stunden",
+        "kestra": "Kestra-Ausführung",
+        "rows": "Zeilen (Champion / Challenger / Baseline)"
+      },
+      "rowsTitle": "Geschriebene Zeilen: Champion / Challenger / Baseline",
+      "skippedBadge": "{n} übersprungen"
+    },
+    "projects": {
+      "title": "Projekte", "all": "Alle Projekte und Archiv",
+      "winterload": { "name": "Winterload", "meta": "MLOps · HSLU · Einzelprojekt", "text": "Diese Seite. Prognostiziert die Stromlast der Schweiz für jede Stunde des Folgetags, jeden Morgen um 08:00.", "status": "In Arbeit, HS26" },
+      "pfas": { "name": "PFAS trace", "meta": "Data Engineering + ML · HSLU · Team aus 2", "text": "Erklären Industrien in der Nähe die Ewigkeitschemikalien in französischem Wasser und Boden?", "status": "In Arbeit, HS26" },
+      "fallenKingdom": { "name": "Fallen Kingdom", "meta": "Einführung in C · HSLU · Team aus 3", "text": "Ein Textadventure in C mit d20-Kämpfen und einer aus JSON geladenen Welt, direkt auf der Seite spielbar.", "status": "Abgeschlossen, HS24" }
     }
   }
 }
