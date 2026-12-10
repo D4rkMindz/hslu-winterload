@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic colours. Contrast (WCAG AA): fg/bg >= 15:1, muted/bg >= 7:1, primary-fg on primary >= 5:1 in both modes. */
+:root {
+  --bg: #ffffff;
+  --surface: #f1f5f9;
+  --fg: #0f172a;
+  --muted: #475569;
+  --line: #cbd5e1;
+  --primary: #0b5cad;
+  --primary-fg: #ffffff;
+  --ok: #046c4e;
+  --warn: #8a4b00;
+  --err: #b42318;
+  --focus: #0b5cad;
+  /* chart palette (Okabe-Ito); actual load is neutral */
+  --chart-actual: #1f2937;
+  --chart-champion: #0072b2;
+  --chart-challenger: #b87400;
+  --chart-baseline: #007a59;
+  --chart-error: #d55e00;
+  --chart-5: #a8507f;
+  --chart-6: #2a86bb;
+}
+
+.dark {
+  --bg: #0b1220;
+  --surface: #162033;
+  --fg: #f1f5f9;
+  --muted: #a8b4c6;
+  --line: #34425a;
+  --primary: #56b4e9;
+  --primary-fg: #04121f;
+  --ok: #5fd3a8;
+  --warn: #f0b95a;
+  --err: #ff8f84;
+  --focus: #56b4e9;
+  --chart-actual: #e5e7eb;
+  --chart-champion: #56b4e9;
+  --chart-challenger: #e69f00;
+  --chart-baseline: #2fd0a0;
+  --chart-error: #ff8a3d;
+  --chart-5: #cc79a7;
+  --chart-6: #7cc4ee;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --color-chart-actual: var(--chart-actual);
+  --color-chart-champion: var(--chart-champion);
+  --color-chart-challenger: var(--chart-challenger);
+  --color-chart-baseline: var(--chart-baseline);
+  --color-chart-error: var(--chart-error);
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

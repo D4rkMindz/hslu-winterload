@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim
+FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim AS base
 LABEL authors="Björn Pfoster"
 
 # see https://github.com/astral-sh/uv-docker-example/blob/main/Dockerfile
@@ -46,6 +46,24 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # Place executables in the environment at the front of the path
 ENV PATH="/app/.venv/bin:$PATH"
+
+# The public UI's API (docs/plans/ui.md): the pipeline image plus the `api` dependency group.
+FROM base AS api
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --group api
+ARG GIT_SHA=local
+ENV GIT_SHA=${GIT_SHA}
+# A visitor waits on these calls: a hung MLflow gives a 503 within ~25 s, not after minutes of 120 s timeouts.
+ENV MLFLOW_HTTP_REQUEST_TIMEOUT=10 MLFLOW_HTTP_REQUEST_MAX_RETRIES=1
+RUN chown -R nonroot:nonroot /app
+USER nonroot
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+CMD ["uvicorn", "winterload.api:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# Last stage, so `docker build .` and `docker compose build winterload` still produce the pipeline image.
+FROM base AS pipeline
 
 # The commit this image was built from. The image has no .git, so every MLflow run gets it from here
 # (winterload.config: GIT_SHA). publish-image.yml passes it; local builds stay "local".

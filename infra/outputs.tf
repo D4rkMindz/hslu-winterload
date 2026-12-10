@@ -12,3 +12,9 @@ output "dev_dataset" {
   description = "Fully qualified dev dataset id for local runs, filled by `make dev-data`."
   value       = "${google_bigquery_dataset.dev.project}.${google_bigquery_dataset.dev.dataset_id}"
 }
+
+output "ui_service_account_key" {
+  description = "Base64 JSON key of winterload-ui, read by `make ui-key`."
+  value       = google_service_account_key.ui.private_key
+  sensitive   = true
+}

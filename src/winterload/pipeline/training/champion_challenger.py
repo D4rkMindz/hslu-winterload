@@ -100,10 +100,11 @@ class ChampionChallengerPipeline(TrainingPipeline):
             )
             if decision.promote:
                 serving_version = registry.promote(challenger, serving_model, challenger_mape,
-                                                   dt.datetime.now(dt.UTC), training_end=holdout_start)
+                                                   dt.datetime.now(dt.UTC), training_end=holdout_start,
+                                                   serving_training_end=holdout_end)
                 registry.point_challenger_at(serving_version)
             else:
-                registry.replace_serving_model(serving_model)
+                registry.replace_serving_model(serving_model, training_end=holdout_end)
                 registry.register_challenger(challenger.unfitted_copy().fit(serving_train))
 
     def _training_frame(self, end: dt.date) -> pd.DataFrame:

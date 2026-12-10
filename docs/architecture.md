@@ -63,6 +63,16 @@ Locally, `docker compose` runs the same pieces: Kestra, MLflow, SeaweedFS and th
 `BIGQUERY_DATASET=winterload_dev` and the local MLflow, local runs never write into production (README,
 "Local runs stay out of production").
 
+### The public UI
+
+![Public UI](media/diagrams/ui.svg)
+
+winterload.darker.dev shows the story, the forecasts and the champion's health to anyone, without a login. The browser
+only talks to the Nuxt server, which forwards `/api/...` to a FastAPI app. That app reads BigQuery through the same
+repositories as the pipelines, with a service account that can only read, and MLflow through the public
+`mlflow.darker.dev` without credentials. Its answers are cached for ten minutes; the edge nginx limits `/api/` to 30
+requests a minute per IP. Google Analytics loads only after the visitor consents.
+
 ## 4. One day in production
 
 ![One day in production](media/diagrams/daily_sequence.svg)
