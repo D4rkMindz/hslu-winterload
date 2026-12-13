@@ -8,7 +8,7 @@ const models = useQueryState('models', 'champion,challenger,baseline')
 const active = computed(() => models.value.split(',').filter(Boolean))
 const roles = ['champion', 'challenger', 'baseline'] as const
 const query = computed(() => ({ start: props.start, end: props.end }))
-const { data, pending, error } = useFetch<OverviewSeries>('/api/overview/series', { query })
+const { data, status, error } = useFetch<OverviewSeries>('/api/overview/series', { query, server: false, lazy: true })
 
 function toggle(role: string, on: boolean) {
   const set = new Set(active.value)
@@ -82,11 +82,11 @@ const option = computed(() => {
         {{ t('pages.overview.series.openForecast') }}
       </NuxtLink>
     </UiCallout>
-    <UiCallout v-if="data && !data.points.length && !pending" class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <UiCallout v-if="data && !data.points.length && status === 'success'" class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
       <span>{{ t('pages.overview.series.empty') }}</span>
       <UiButton variant="secondary" size="md" @click="emit('preset', 30)">{{ t('pages.range.days', { n: 30 }) }}</UiButton>
     </UiCallout>
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <ChartBaseChart :option="option" :rows="rows" :columns="columns" :aria-label="t('pages.overview.series.aria')" filename="winterload-series.csv" @point-click="onPoint" />
       <details v-if="days.length" class="mt-3 text-sm">
         <summary class="min-h-11 cursor-pointer py-2">{{ t('pages.overview.series.days') }}</summary>

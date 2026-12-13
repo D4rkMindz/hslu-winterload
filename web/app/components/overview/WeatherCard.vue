@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
 const day = zurichDay(1)
-const { data, pending, error } = useFetch<OverviewWeather>('/api/overview/weather', { query: { day } })
+const { data, status, error } = useFetch<OverviewWeather>('/api/overview/weather', { query: { day }, server: false, lazy: true })
 const cols = [
   { key: 'temperature_2m', unit: '°C' },
   { key: 'cloud_cover', unit: '%' },
@@ -21,7 +21,7 @@ const option = (key: typeof cols[number]['key'], unit: string) => ({
 
 <template>
   <UiCard :title="t('pages.overview.weather.title', { day })">
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <div class="grid gap-4 md:grid-cols-3">
         <div v-for="c in cols" :key="c.key">
           <h3 class="font-semibold">{{ t(`pages.overview.weather.${c.key}`) }} ({{ c.unit }})</h3>

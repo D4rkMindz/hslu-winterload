@@ -1,12 +1,12 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
-const { data, pending, error } = useFetch<OverviewKpis>('/api/overview/kpis')
+const { data, status, error } = useFetch<OverviewKpis>('/api/overview/kpis', { server: false, lazy: true })
 const roles = ['champion', 'challenger', 'baseline'] as const
 </script>
 
 <template>
   <UiCard :title="t('pages.overview.kpi.title')">
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <template v-if="data">
         <p class="mb-4 text-sm text-muted">{{ t('pages.overview.kpi.window', { start: data.window.start, end: data.window.end, hours: data.mape_7d.hours }) }}</p>
         <dl class="flex flex-wrap gap-x-10 gap-y-4">

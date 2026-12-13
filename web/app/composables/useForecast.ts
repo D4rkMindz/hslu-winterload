@@ -9,7 +9,7 @@ export function useForecast(day: Ref<string>, scenario: Ref<Scenario>) {
     radiation_scale: scenario.value.rad,
     holiday: scenario.value.holiday,
   }))
-  return useFetch<Forecast>('/api/forecast', { query, key: computed(() => `forecast:${JSON.stringify(query.value)}`) })
+  return useFetch<Forecast>('/api/forecast', { query, server: false, lazy: true, key: computed(() => `forecast:${JSON.stringify(query.value)}`) })
 }
 
 export function useScenario() {

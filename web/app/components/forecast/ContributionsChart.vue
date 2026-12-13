@@ -2,7 +2,7 @@
 const props = defineProps<{ day: string }>()
 const { t, locale } = useI18n()
 const { scenario } = useScenario()
-const { data, pending, error } = useForecast(toRef(props, 'day'), scenario)
+const { data, status, error } = useForecast(toRef(props, 'day'), scenario)
 const highlight = useState<string | null>('forecast-hour', () => null)
 // Okabe-Ito, cycled; the table fallback and tooltip carry the names, so colour is not the only cue.
 const colors = ['#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9', '#F0E442', '#999999']
@@ -25,7 +25,7 @@ const option = computed(() => ({
 <template>
   <UiCard :title="t('pages.forecast.contrib.title')">
     <p class="mb-2 text-sm text-muted">{{ t('pages.forecast.contrib.hint') }} {{ t('pages.forecast.contrib.click') }}</p>
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <ChartBaseChart v-if="hours.length" :option="option" :rows="rows" :columns="['time', ...features]" :aria-label="t('pages.forecast.contrib.aria', { day: props.day })" :filename="`winterload-contributions-${props.day}.csv`" @point-click="highlight = hours[$event.dataIndex]?.time ?? null" />
       <UiCallout v-else>{{ t('pages.forecast.contrib.none') }}</UiCallout>
     </UiDataState>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
-const { data: story } = useStory()
+const { data: story, status } = useStory()
+const loading = computed(() => status.value === 'idle' || status.value === 'pending')
 const s = computed(() => story.value)
 const pct = (v: number | null | undefined) => formatPercent(v, locale.value)
 const time = (v: string | null | undefined) => formatZurichTime(v, locale.value)
@@ -23,20 +24,20 @@ const ok = computed(() => ({
     <p class="text-lead mt-4 max-w-prose text-muted">{{ t('story.lead') }}</p>
     <a href="#results" class="mt-3 inline-flex min-h-11 items-center text-accent-text underline">{{ t('story.skip') }}</a>
 
-    <StorySection v-for="sec in sections" :id="sec.id" :key="sec.id" :title="t(`story.${sec.id}.title`)" :to="sec.to" :link-text="t(`story.${sec.id}.link`)" :ok="ok[sec.id]">
+    <StorySection v-for="sec in sections" :id="sec.id" :key="sec.id" :title="t(`story.${sec.id}.title`)" :to="sec.to" :link-text="t(`story.${sec.id}.link`)" :ok="loading || ok[sec.id]">
       <template #text>
         <p v-for="n in 3" :key="n">{{ t(`story.${sec.id}.p${n}`) }}</p>
       </template>
 
       <template v-if="sec.id === 'question'">
-        <StoryStat :label="t('story.question.newest', { time: time(s?.load?.newest_hour) })" :value="formatMw(s?.load?.newest_mw, locale)" :to="overviewLink(zurichDay(-6), zurichDay(0))" />
+        <StoryStat :loading="loading" :label="t('story.question.newest', { time: time(s?.load?.newest_hour) })" :value="formatMw(s?.load?.newest_mw, locale)" :to="overviewLink(zurichDay(-6), zurichDay(0))" />
       </template>
 
       <template v-else-if="sec.id === 'data'">
         <ul class="mb-3 flex flex-wrap gap-x-4 gap-y-1">
           <li v-for="w in ['temperature_2m', 'cloud_cover', 'shortwave_radiation']" :key="w" class="font-mono text-[0.8125rem]">{{ w }}</li>
         </ul>
-        <StoryStat :label="t('story.data.newest')" :value="time(s?.load?.newest_hour)" />
+        <StoryStat :loading="loading" :label="t('story.data.newest')" :value="time(s?.load?.newest_hour)" />
       </template>
 
       <template v-else-if="sec.id === 'pipeline'">
@@ -46,20 +47,21 @@ const ok = computed(() => ({
             <Icon v-if="i < steps.length - 1" name="lucide:arrow-right" aria-hidden="true" />
           </li>
         </ol>
-        <StoryStat :label="t('story.pipeline.runs')" :value="num(s?.forecast_runs_30d)" :to="runsLink(zurichDay(-29), zurichDay(0))" />
+        <StoryStat :loading="loading" :label="t('story.pipeline.runs')" :value="num(s?.forecast_runs_30d)" :to="runsLink(zurichDay(-29), zurichDay(0))" />
       </template>
 
       <template v-else-if="sec.id === 'model'">
         <div class="flex flex-wrap gap-3">
-          <StoryStat :label="t('story.model.id')" :value="s?.model?.model_id ?? '-'" />
-          <StoryStat :label="t('story.model.holdout')" :value="pct(s?.model?.holdout_mape)" :to="modelLink()" />
-          <StoryStat :label="t('story.model.promoted')" :value="time(s?.model?.promoted_at)" />
+          <StoryStat :loading="loading" :label="t('story.model.id')" :value="s?.model?.model_id ?? '-'" />
+          <StoryStat :loading="loading" :label="t('story.model.holdout')" :value="pct(s?.model?.holdout_mape)" :to="modelLink()" />
+          <StoryStat :loading="loading" :label="t('story.model.promoted')" :value="time(s?.model?.promoted_at)" />
         </div>
         <StoryWhatIf />
       </template>
 
       <template v-else-if="sec.id === 'results'">
         <StoryBars
+:loading="loading"
           :max="mapeMax"
           :to="overviewLink(zurichDay(-6), zurichDay(0), ['champion', 'baseline'])"
           :items="[
@@ -71,6 +73,7 @@ const ok = computed(() => ({
 
       <template v-else>
         <StoryBars
+:loading="loading"
           :to="modelLink()"
           :max="Math.max(s?.drift?.drift_share ?? 0, s?.drift?.threshold_share ?? 0)"
           :items="[

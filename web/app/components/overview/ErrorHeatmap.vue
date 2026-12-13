@@ -4,7 +4,7 @@ const { t, locale } = useI18n()
 const roleState = useQueryState('role', 'champion')
 const role = computed({ get: () => roleState.value as Role, set: (v: Role) => { roleState.value = v } })
 const query = computed(() => ({ start: props.start, end: props.end, role: role.value }))
-const { data, pending, error } = useFetch<OverviewHeatmap>('/api/overview/heatmap', { query })
+const { data, status, error } = useFetch<OverviewHeatmap>('/api/overview/heatmap', { query, server: false, lazy: true })
 const days = computed(() => [0, 1, 2, 3, 4, 5, 6].map(d => t(`pages.overview.heatmap.weekdays.${d}`)))
 const options = computed(() => (['champion', 'challenger', 'baseline'] as const).map(r => ({ value: r, label: t(`pages.roles.${r}`) })))
 const rows = computed(() => (data.value?.cells ?? []).map(c => ({ weekday: days.value[c.weekday], hour: c.hour, mape: c.mape == null ? '' : +(c.mape * 100).toFixed(2), n: c.n })))
@@ -35,7 +35,7 @@ const option = computed(() => {
 <template>
   <UiCard :title="t('pages.overview.heatmap.title')">
     <UiSelect v-model="role" :label="t('pages.overview.heatmap.role')" :options="options" class="mb-3 max-w-xs" />
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <ChartBaseChart :option="option" :rows="rows" :columns="['weekday', 'hour', 'mape', 'n']" :aria-label="t('pages.overview.heatmap.aria')" filename="winterload-heatmap.csv" height="22rem" />
     </UiDataState>
   </UiCard>
