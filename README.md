@@ -11,6 +11,43 @@ model, the data handling, every experiment step by step, and charts of the MLflo
 
 Production runs on [atc.darker.dev](https://atc.darker.dev) (Kestra) and logs to [ml.darker.dev](https://ml.darker.dev) (MLflow). Writing data is restricted and public data is available on [mlflow.darker.dev](https://mlflow.darker.dev). The same flows and image also run locally with docker compose, see below.
 
+# How it works
+
+The project follows the feature, training and inference (FTI) pattern: three pipelines that only meet in the stores.
+The feature pipeline fills the feature store, the training pipeline puts models into the MLflow registry, and the
+inference pipeline reads both and appends its forecasts. Each runs on its own Kestra schedule, so a failed run of one
+doesn't stop the others. Monitoring compares the forecasts with the actual load and starts a retrain when the model
+falls behind the baseline or the inputs drift. `docs/architecture.md` explains every step in detail.
+
+![FTI pipelines](docs/media/diagrams/fti_overview.svg)
+
+## Feature pipeline
+
+The `features` task of `daily_forecast` runs at 07:00 and fetches the last 7 days from ENTSO-E and Open-Meteo again.
+Every backfill checks a day and replaces it as a whole, so running one twice is safe. The weather forecast backfill
+keeps the days it already holds. The load and the weather measurements are forced (`-f`), so hours that arrive late or
+get revised replace the stored ones.
+
+![Feature pipeline](docs/media/diagrams/fti_feature.svg)
+
+## Training pipeline
+
+`weekly_training` compares a challenger with the champion every Monday at 06:00, and monitoring starts the same
+comparison when the 7-day MAPE is worse than the seasonal-naive baseline or at least half the inputs drift. The
+challenger has to beat the champion on the same last 8 weeks to be promoted. Tuning and the final test run by hand:
+tuned settings reach the live model only through a committed `tuned.py`.
+
+![Training pipeline](docs/media/diagrams/fti_training.svg)
+
+## Inference pipeline
+
+The `inference` task of `daily_forecast` runs right after the features and forecasts the 24 hours of tomorrow with the
+champion, the challenger and the baseline, before the 08:00 issue time. A model that fails or an hour with missing
+inputs doesn't stop the rest: the other rows are stored, the run exits with an error, the flow mails an alert (if SMTP
+is set), and a rerun adds what is missing.
+
+![Inference pipeline](docs/media/diagrams/fti_inference.svg)
+
 # Infrastructure
 First, copy the two example files and adjust the values according to the comments inside:
 
