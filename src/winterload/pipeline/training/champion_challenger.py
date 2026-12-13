@@ -5,7 +5,7 @@ A losing challenger gets refit on the same data and registered as `challenger`, 
 
 The challenger fits with the committed TUNED_SETTINGS (winterload.forecast.model.tuned), or with LightGBM's
 defaults while none are committed. The weekly flow and the monitoring trigger can both start this stage on
-the same day, so it skips when another comparison finished in the last 24 hours.
+the same day, so it skips when another comparison finished in the last 20 hours.
 """
 
 import datetime as dt
@@ -29,8 +29,10 @@ from winterload.repository.champion import TRAINING_EXPERIMENT
 from winterload.repository.factory import champion_repository
 from winterload.repository.training_frame import load_dataframe
 
-# One comparison per day is enough: a second one would score the same holdout.
-MIN_RUN_INTERVAL = dt.timedelta(hours=24)
+# One comparison per day is enough: a second one would score the same holdout. Under 24 hours, because the
+# next 08:00 monitoring run starts a few seconds before 24 hours have passed since the last comparison
+# finished, and a 24-hour window then skipped every second drift retrain.
+MIN_RUN_INTERVAL = dt.timedelta(hours=20)
 
 
 class ChampionChallengerPipeline(TrainingPipeline):
