@@ -1,0 +1,24 @@
+flowchart TB
+    k(["daily_forecast, task inference<br/>07:00, after the features<br/>target day D = tomorrow,<br/>issued before 08:00 on D-1"]):::trig
+    fs[("Feature store")]:::store
+    reg[("MLflow registry")]:::store
+
+    k --> frame
+    fs -->|"load D-8 to D-1,<br/>weather D-1 to D+1"| frame["inference frame<br/>same features as training"]:::pipe
+    frame --> roles
+    reg -->|"@champion, @challenger"| roles["for each model: champion, challenger,<br/>seasonal-naive baseline (load one week earlier)"]:::pipe
+    roles --> hours{"all inputs<br/>for the hour?"}
+    hours -->|"yes"| pred["predict the hour"]:::pipe
+    hours -->|"no"| miss["skip the hour,<br/>note it as a problem"]:::mon
+    roles -->|"model fails"| miss
+    pred --> save["append winterload_forecasts,<br/>then winterload_forecast_runs<br/>(run row last: no half runs)"]:::pipe
+    save --> view[("winterload_forecasts_latest<br/>newest run per model and hour")]:::store
+    save --> mon["Monitoring<br/>forecasts vs. actual load"]:::mon
+    view --> ui["Public UI"]:::ui
+    miss --> fail(["exit 1 after writing:<br/>alert mail,<br/>a rerun adds what is missing"]):::mon
+
+    classDef pipe fill:#dae8fc,stroke:#6c8ebf,color:#000
+    classDef store fill:#d5e8d4,stroke:#82b366,color:#000
+    classDef mon fill:#ffe6cc,stroke:#d79b00,color:#000
+    classDef ui fill:#fff2cc,stroke:#d6b656,color:#000
+    classDef trig fill:#ffffff,stroke:#999999,stroke-dasharray:4 3,color:#000

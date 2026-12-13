@@ -1,0 +1,33 @@
+flowchart TD
+    wk(["weekly_training<br/>Mon 06:00"]):::trig
+    rt(["retrain trigger from daily_monitoring<br/>7-day MAPE > baseline,<br/>or drift share >= 0.5"]):::mon
+    fs[("Feature store<br/>training frame")]:::store
+
+    wk --> hold
+    rt --> hold
+    hold["holdout = the last 8 weeks<br/>skips if it reaches into the test year,<br/>a comparison ran in the last 24 h,<br/>or it has fewer than 168 hours"]:::pipe
+    hold --> fit["fit the challenger on the data before the holdout<br/>settings: tuned.py, else LightGBM defaults"]:::pipe
+    fs --> fit
+    fit --> score["score the challenger and @champion_eval<br/>on the same 8 weeks (MAPE)"]:::pipe
+    score --> dec{"challenger MAPE<br/>< champion MAPE?"}
+    dec -->|"yes: promote"| pro["challenger becomes @champion_eval<br/>refit on all data: @champion, @challenger"]:::pipe
+    dec -->|"no: keep"| keep["refit the champion on all data: @champion<br/>refit the challenger on all data: @challenger"]:::pipe
+    pro --> reg[("MLflow registry<br/>winterload-load-forecast")]:::store
+    keep --> reg
+    score -.->|"params, metrics, datasets"| exp[("MLflow experiment<br/>winterload/training")]:::store
+
+    subgraph manual["by hand"]
+        tun(["tuning flow"]):::trig --> opt["Optuna TPE, 100 trials<br/>6 chronological 8-week folds<br/>validation gate"]:::pipe
+        opt -->|"tuned_settings.py"| paste["pasted into tuned.py,<br/>committed"]:::ext
+        ftf(["final_test flow, once"]):::trig --> ft["fit on train + validation<br/>score the held-out year once<br/>target MAPE 5.12%"]:::pipe
+        paste --> ft
+    end
+    paste -.->|"live settings"| fit
+    ft -.-> exp
+
+    style manual fill:#fafafa,stroke:#999999,stroke-dasharray:4 3
+    classDef pipe fill:#dae8fc,stroke:#6c8ebf,color:#000
+    classDef store fill:#d5e8d4,stroke:#82b366,color:#000
+    classDef mon fill:#ffe6cc,stroke:#d79b00,color:#000
+    classDef ext fill:#f5f5f5,stroke:#666666,color:#000
+    classDef trig fill:#ffffff,stroke:#999999,stroke-dasharray:4 3,color:#000

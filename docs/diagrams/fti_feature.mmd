@@ -1,0 +1,37 @@
+flowchart TB
+    kestra["Kestra daily_forecast<br/>07:00, task features<br/>the last 7 days<br/>all three backfills run,<br/>even when one fails"]:::trig
+    rule["every backfill, per day:<br/>fetch (2 retries, 30 s apart),<br/>check rows and plausible load,<br/>replace the whole day"]:::trig
+    en(["ENTSO-E<br/>actual total load CH"]):::ext
+    om(["Open-Meteo<br/>Single Runs archive"]):::ext
+    om2(["Open-Meteo<br/>ECMWF IFS + ERA5"]):::ext
+
+    el["<b>features.energy.backfill</b><br/>up to yesterday, -f<br/>re-fetches late and revised hours"]:::pipe
+    wf["<b>features.forecast.backfill</b><br/>up to tomorrow<br/>keeps the days it holds"]:::pipe
+    wm["<b>features.weather.backfill</b><br/>up to yesterday, -f<br/>ERA5 arrives days late"]:::pipe
+
+    subgraph fs["Feature store"]
+        t2[("energy_load<br/>hour")]:::store
+        t1[("weather_forecast<br/>hour x city")]:::store
+        t3[("weather_measurements<br/>hour x city x model")]:::store
+    end
+
+    kestra --> el & wf & wm
+    rule -.- wf
+    en --> el
+    om -->|"18 UTC run of D-2,<br/>4 cities"| wf
+    om2 --> wm
+    el --> t2
+    wf --> t1
+    wm --> t3
+
+    t2 --> repo["LoadRepository, WeatherRepository"]:::pipe
+    t1 --> repo
+    t3 --> nb["notebooks only<br/>ERA5 scores the weather runs"]:::ext
+    repo --> frame["one row per UTC hour: load lags 48, 72, 168 h (gaps up to 3 h interpolated),<br/>mean weather of 4 cities, calendar, holidays"]:::pipe
+    frame --> use(["training and inference"]):::trig
+
+    style fs fill:#fafafa,stroke:#82b366
+    classDef pipe fill:#dae8fc,stroke:#6c8ebf,color:#000
+    classDef store fill:#d5e8d4,stroke:#82b366,color:#000
+    classDef ext fill:#f5f5f5,stroke:#666666,color:#000
+    classDef trig fill:#ffffff,stroke:#999999,stroke-dasharray:4 3,color:#000

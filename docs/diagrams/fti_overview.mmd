@@ -1,0 +1,30 @@
+flowchart TB
+    entsoe(["ENTSO-E<br/>hourly CH load"]):::ext
+    meteo(["Open-Meteo<br/>ECMWF IFS runs"]):::ext
+
+    fp["<b>1 Feature pipeline</b><br/>daily 07:00<br/>re-fetch the last 7 days"]:::pipe
+    fs[("<b>Feature store</b><br/>BigQuery behind Feast<br/>load + weather per hour")]:::store
+    tp["<b>2 Training pipeline</b><br/>weekly, or on a retrain trigger<br/>champion vs. challenger"]:::pipe
+    reg[("<b>Model registry</b><br/>MLflow<br/>@champion, @challenger")]:::store
+    ip["<b>3 Inference pipeline</b><br/>daily 07:00, after the features<br/>24 hourly forecasts for tomorrow"]:::pipe
+    fc[("<b>Forecasts</b><br/>winterload_forecasts<br/>append only")]:::store
+    mon["<b>Monitoring</b><br/>daily 08:00<br/>7-day MAPE vs. baseline, drift"]:::mon
+    ui["<b>Public UI</b><br/>winterload.darker.dev"]:::ui
+
+    entsoe --> fp
+    meteo --> fp
+    fp -->|"write features"| fs
+    fs -->|"training frame"| tp
+    fs -->|"inference frame"| ip
+    tp -->|"register, set aliases"| reg
+    reg -->|"load models"| ip
+    ip -->|"append"| fc
+    fc --> mon
+    fc --> ui
+    mon -.->|"retrain trigger"| tp
+
+    classDef pipe fill:#dae8fc,stroke:#6c8ebf,color:#000
+    classDef store fill:#d5e8d4,stroke:#82b366,color:#000
+    classDef mon fill:#ffe6cc,stroke:#d79b00,color:#000
+    classDef ext fill:#f5f5f5,stroke:#666666,color:#000
+    classDef ui fill:#fff2cc,stroke:#d6b656,color:#000
