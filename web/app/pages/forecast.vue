@@ -12,7 +12,7 @@ useHead({ title: () => t('pages.forecast.title') })
       <UiShareButton :label="t('pages.forecast.share')" />
     </div>
     <UiCallout>{{ t('pages.forecast.edge', { first: FIRST_FORECAST_DAY }) }}</UiCallout>
-    <ForecastScenarioControls />
+    <ForecastScenarioControls :day="day" />
     <ForecastDeltaStrip :day="day" />
     <ForecastChart :day="day" />
     <ForecastCompareDay />

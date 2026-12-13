@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const props = defineProps<{ day: string }>()
 const { temp, cloud, rad, holiday, scenario } = useScenario()
+const { data: forecast } = useForecast(toRef(props, 'day'), scenario)
 const local = reactive({ temp: temp.value, cloud: cloud.value, rad: rad.value, holiday: holiday.value })
 const controls = [
   { key: 'temp', min: -10, max: 10, step: 0.5, unit: ' °C' },
@@ -68,5 +70,6 @@ watch(scenario, v => Object.assign(local, v))
         {{ t(`pages.forecast.scenario.holidays.${h}`) }}
       </label>
     </fieldset>
+    <ModelLinks class="mt-4" :model-id="forecast?.model_id" />
   </UiCard>
 </template>

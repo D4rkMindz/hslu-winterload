@@ -25,6 +25,7 @@ const busy = computed(() => what.pending.value || temp.value !== applied.value)
     <p class="mt-3 transition-opacity duration-150" :class="{ 'opacity-60': busy }" aria-live="polite" :aria-busy="busy">
       {{ t('story.whatIf.peak') }}: <span class="font-semibold tabular-nums text-data-text">{{ formatMw(pk, locale) }}{{ dText }}</span>
     </p>
+    <ModelLinks class="mt-2" :model-id="base.data.value?.model_id" />
     <NuxtLink :to="forecastLink(day, { temp: applied })" class="group mt-2 inline-flex min-h-11 items-center gap-2 font-medium"><span class="link-draw">{{ t('story.whatIf.open') }}</span><span aria-hidden="true" class="transition-transform duration-320 ease-out-expo group-hover:translate-x-1">→</span></NuxtLink>
   </div>
 </template>
