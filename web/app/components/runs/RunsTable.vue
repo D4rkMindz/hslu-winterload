@@ -5,7 +5,7 @@ const { downloadCsv } = useChartExport()
 const type = useQueryState('type', 'all')
 const options = computed(() => ['all', 'scheduled', 'manual'].map(v => ({ value: v, label: t(`pages.runs.types.${v}`) })))
 const query = computed(() => ({ start: props.start, end: props.end, run_type: type.value }))
-const { data, pending, error } = useFetch<Runs>('/api/runs', { query })
+const { data, status, error } = useFetch<Runs>('/api/runs', { query, server: false, lazy: true })
 const copied = ref('')
 async function copy(id: string) {
   try {
@@ -25,7 +25,7 @@ const cols = ['started_at', 'completed_at', 'target_day', 'run_type', 'champion'
 <template>
   <UiCard :title="t('pages.runs.table.title')">
     <UiSelect v-model="type" :label="t('pages.runs.type')" :options="options" class="mb-3 max-w-xs" />
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <UiCallout v-if="!data?.runs.length">{{ t('pages.runs.none') }}</UiCallout>
       <div v-else class="overflow-x-auto">
         <table class="w-full text-left text-sm">

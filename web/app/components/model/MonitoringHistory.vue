@@ -6,7 +6,7 @@ const router = useRouter()
 const daysRaw = useQueryState('days', 90)
 const days = computed(() => ([30, 90, 365].includes(daysRaw.value) ? daysRaw.value : 90))
 const rangeOptions = [30, 90, 365].map(v => ({ value: v, label: t('pages.model.history.range', { n: v }) }))
-const { data, pending, error } = useFetch<Drift>('/api/drift', { query: { days } })
+const { data, status, error } = useFetch<Drift>('/api/drift', { query: { days }, server: false, lazy: true })
 const runDay = (iso: string) => dayjs(iso).tz('Europe/Zurich').format('YYYY-MM-DD')
 // Forecast link only inside the valid forecast range.
 const dayLink = (iso: string) => {
@@ -40,7 +40,7 @@ const mapeOption = computed(() => ({
 <template>
   <UiCard :title="t('pages.model.history.title')">
     <UiSelect v-model="daysRaw" :label="t('pages.model.history.rangeLabel')" :options="rangeOptions" class="mb-3 max-w-xs" />
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <div v-if="rows.length" class="grid gap-6 lg:grid-cols-2">
         <ChartBaseChart :option="driftOption" :rows="rows" :columns="['time', 'drift_share', 'threshold_share']" :aria-label="t('pages.model.history.driftAria')" filename="winterload-drift.csv" @point-click="onPoint" />
         <ChartBaseChart :option="mapeOption" :rows="rows" :columns="['time', 'model_mape_7d', 'baseline_mape_7d']" :aria-label="t('pages.model.history.mapeAria')" filename="winterload-monitoring-mape.csv" @point-click="onPoint" />

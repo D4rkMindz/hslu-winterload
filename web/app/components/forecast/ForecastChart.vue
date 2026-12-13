@@ -2,7 +2,7 @@
 const props = defineProps<{ day: string }>()
 const { t, locale } = useI18n()
 const { scenario } = useScenario()
-const { data, pending, error } = useForecast(toRef(props, 'day'), scenario)
+const { data, status, error } = useForecast(toRef(props, 'day'), scenario)
 const changed = computed(() => !isDefaultScenario(scenario.value))
 // Same key as the plain forecast when unchanged, so the fetch dedupes.
 const { data: base } = useForecast(toRef(props, 'day'), computed(() => (changed.value ? DEFAULT_SCENARIO : scenario.value)))
@@ -28,7 +28,7 @@ const option = computed(() => ({
 
 <template>
   <UiCard :title="t('pages.forecast.chart.title', { day: props.day })">
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <template v-if="data">
         <div v-if="data.in_sample" class="mb-3">
           <UiBadge variant="warning"><Icon name="lucide:info" size="14" class="mr-1" aria-hidden="true" />{{ t('pages.forecast.chart.inSampleBadge') }}</UiBadge>
