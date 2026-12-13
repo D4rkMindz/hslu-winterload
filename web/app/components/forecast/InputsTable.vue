@@ -3,7 +3,7 @@ const props = defineProps<{ day: string }>()
 const { t, locale } = useI18n()
 const { downloadCsv } = useChartExport()
 const { scenario } = useScenario()
-const { data, pending, error } = useForecast(toRef(props, 'day'), scenario)
+const { data, status, error } = useForecast(toRef(props, 'day'), scenario)
 const highlight = useState<string | null>('forecast-hour', () => null)
 watch(highlight, async (time) => {
   if (!time) return
@@ -19,7 +19,7 @@ const rows = computed(() => (data.value?.hours ?? []).map(h => ({
 
 <template>
   <UiCard :title="t('pages.forecast.inputs.title')">
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <div v-if="data" class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <caption class="sr-only">{{ t('pages.forecast.inputs.title') }}</caption>

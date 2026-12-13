@@ -4,7 +4,7 @@ import dayjs from 'dayjs'
 const { t, locale } = useI18n()
 const route = useRoute()
 const daysQ = Number(route.query.days)
-const { data, pending, error } = useFetch<Drift>('/api/drift', { query: { days: [30, 90, 365].includes(daysQ) ? daysQ : 90 } })
+const { data, status, error } = useFetch<Drift>('/api/drift', { query: { days: [30, 90, 365].includes(daysQ) ? daysQ : 90 }, server: false, lazy: true })
 // Weather columns link to the 7 days before the drift run.
 const weatherLink = (name: string) => {
   if (!latest.value || !/temperature|cloud|radiation/.test(name)) return null
@@ -20,7 +20,7 @@ const pct = (v: number) => formatPercent(v, locale.value)
 
 <template>
   <UiCard :title="t('pages.model.drift.title')">
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <UiCallout v-if="!latest">{{ t('pages.model.drift.none') }}</UiCallout>
       <template v-else>
         <p class="mb-2 text-sm text-muted">{{ t('pages.model.drift.run', { time: formatZurichTime(latest.started_at, locale), kind: latest.reference_kind }) }}</p>

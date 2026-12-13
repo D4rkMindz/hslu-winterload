@@ -1,11 +1,11 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
-const { data, pending, error } = useFetch<ModelInfo>('/api/model')
+const { data, status, error } = useFetch<ModelInfo>('/api/model', { server: false, lazy: true })
 </script>
 
 <template>
   <UiCard :title="t('pages.model.champion.title')">
-    <UiDataState :pending="pending" :error="error">
+    <UiDataState :status="status" :error="error">
       <dl v-if="data" class="grid grid-cols-[max-content_1fr] gap-x-6 border-t border-line text-sm [&>*]:border-b [&>*]:border-line [&>*]:py-2">
         <dt class="text-muted">{{ t('pages.model.champion.version') }}</dt>
         <dd class="font-mono text-[0.8125rem]">{{ data.registered_model }} v{{ data.version }} ({{ data.alias }})</dd>
