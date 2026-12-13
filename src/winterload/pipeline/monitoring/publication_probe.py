@@ -9,12 +9,13 @@ what it logged. Run it on its own with `python -m winterload.pipeline.monitoring
 import dataclasses
 import datetime as dt
 import logging
+from xml.etree.ElementTree import ParseError
 
 import pandas as pd
 import requests
 
 from winterload.forecast.evaluation.backtest import compare_load_versions, observe_publication, observe_weather_run
-from winterload.pipeline.monitoring import MonitoringPipeline
+from winterload.pipeline.monitoring import MonitoringPipeline, skip_check
 from winterload.repository.factory import result_repository
 from winterload.repository.load import LoadRepository
 from winterload.repository.results import (
@@ -33,7 +34,8 @@ LOOKBACK = pd.Timedelta(3, unit="days")
 # One week before the test year, checked against a fresh download for late revisions in older data.
 REVISION_CHECK_START = dt.date(2025, 7, 1)
 REVISION_CHECK_END = dt.date(2025, 7, 8)
-SOURCE_ERRORS = (requests.RequestException, KeyError, ValueError)
+# ParseError: ENTSO-E sometimes answers with a page that isn't XML (daily_monitoring failed on it on 08.12.2026)
+SOURCE_ERRORS = (requests.RequestException, KeyError, ValueError, ParseError)
 
 
 def _entsoe_load(start: dt.datetime, end: dt.datetime) -> pd.Series:
@@ -84,7 +86,7 @@ class PublicationProbe(MonitoringPipeline):
             try:
                 loads[name] = fetch()
             except SOURCE_ERRORS as error:
-                self.logger.warning("PUBLICATION PROBE: %s unavailable: %s", name, error)
+                skip_check(self.logger, "PUBLICATION PROBE: %s unavailable: %s", name, error)
         return loads
 
     def _log_revisions(self, loads: dict[str, pd.Series], now: pd.Timestamp) -> None:
@@ -108,7 +110,7 @@ class PublicationProbe(MonitoringPipeline):
             fresh = _entsoe_load(dt.datetime.combine(REVISION_CHECK_START, dt.time.min),
                                  dt.datetime.combine(REVISION_CHECK_END, dt.time.min))
         except SOURCE_ERRORS as error:
-            self.logger.warning("PUBLICATION PROBE: entsoe unavailable for the stored week: %s", error)
+            skip_check(self.logger, "PUBLICATION PROBE: entsoe unavailable for the stored week: %s", error)
             return
         window = f"stored {REVISION_CHECK_START} to {REVISION_CHECK_END - dt.timedelta(days=1)}"
         self._append(REVISION_LOG, pd.DataFrame([{"source": "entsoe", "window": window,

@@ -59,3 +59,20 @@ tasks:
       # Kestra's working directory isn't writable for the image's nonroot user
       - cd /app
       - winterload -p training.final_test --tuning-run-id "{{ inputs.tuning_run_id ?? '' }}"
+
+afterExecution:
+  # Optional: without ENV_SMTP_HOST (SMTP_HOST in .env) no mail goes out, and the flow runs the same.
+  - id: alert_mail
+    type: io.kestra.plugin.email.MailSend
+    runIf: "{{ execution.state != 'SUCCESS' and (envs.smtp_host ?? '') != '' }}"
+    host: "{{ envs.smtp_host }}"
+    port: "{{ envs.smtp_port ?? 465 }}"
+    transportStrategy: SMTPS
+    username: "{{ envs.smtp_username }}"
+    password: "{{ envs.smtp_password }}"
+    from: "{{ envs.alert_mail_from }}"
+    to: "{{ envs.alert_mail_to }}"
+    subject: "winterload final_test {{ execution.state }}"
+    plainTextContent: |
+      Execution {{ execution.id }} of {{ flow.namespace }}.{{ flow.id }} ended {{ execution.state }}.
+      The ERROR line of the final_test task says which check failed. The test year stays closed until a run succeeds.
