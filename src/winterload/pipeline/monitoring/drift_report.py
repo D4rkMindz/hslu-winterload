@@ -20,6 +20,7 @@ from winterload.forecast.lifecycle.retrain_trigger import (
     DriftTriggerPolicy,
     drift_reference,
 )
+from winterload.pipeline.monitoring import skip_check
 from winterload.repository.champion import MONITORING_EXPERIMENT, ChampionRepository
 from winterload.repository.factory import result_repository
 from winterload.repository.results import DRIFT_LOG
@@ -42,8 +43,8 @@ def report_drift(storage: Storage, registry: ChampionRepository, champion: Champ
     frames = [load_dataframe(storage, ref_start, ref_end) for ref_start, ref_end in reference.windows]
     reference_frame = pd.concat(frames, ignore_index=True)
     if len(reference_frame) < MIN_MONITORING_HOURS:
-        logger.warning("DRIFT: skipped, reference %s %s has %s row(s), below the minimum of %s.", reference.kind,
-                       reference.windows, len(reference_frame), MIN_MONITORING_HOURS)
+        skip_check(logger, "DRIFT: skipped, reference %s %s has %s row(s), below the minimum of %s.",
+                   reference.kind, reference.windows, len(reference_frame), MIN_MONITORING_HOURS)
         return None
 
     result = measure_drift(reference_frame, current)

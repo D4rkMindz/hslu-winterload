@@ -12,7 +12,7 @@ import pandas as pd
 from winterload.forecast.inference import BASELINE, CHAMPION
 from winterload.forecast.lifecycle.retrain_trigger import MIN_MONITORING_HOURS, RetrainTriggerPolicy, monitoring_window
 from winterload.forecast.metrics import mape
-from winterload.pipeline.monitoring import MonitoringPipeline
+from winterload.pipeline.monitoring import MonitoringPipeline, skip_check
 from winterload.pipeline.monitoring.drift_report import report_drift
 from winterload.pipeline.training.champion_challenger import ChampionChallengerPipeline
 from winterload.pipeline.training.final_test_guard import MARKER_KEY as FINAL_TEST_MARKER_KEY
@@ -43,9 +43,8 @@ class RetrainMonitorPipeline(MonitoringPipeline):
                             "champion": forecasts.scheduled(start, end, CHAMPION),
                             "baseline": forecasts.scheduled(start, end, BASELINE)}, axis=1).dropna()
         if len(scored) < MIN_MONITORING_HOURS:
-            self.logger.warning("RETRAIN MONITOR: skipped, %s..%s has %s hour(s) of scheduled forecasts with "
-                                "realised load, below the minimum of %s.",
-                                start, end, len(scored), MIN_MONITORING_HOURS)
+            skip_check(self.logger, "RETRAIN MONITOR: skipped, %s..%s has %s hour(s) of scheduled forecasts with "
+                       "realised load, below the minimum of %s.", start, end, len(scored), MIN_MONITORING_HOURS)
             return
 
         champion = registry.load_champion()

@@ -235,10 +235,13 @@ ml.darker.dev.
 
 ### Alert mail
 
-`daily_forecast` mails `ALERT_MAIL_TO` when a task fails or inference skipped hours, so you know to run it again
-once the data is published. The mail is optional: with `SMTP_HOST` empty in `.env` the flow sends none and runs the
-same. Set `SMTP_HOST`, `SMTP_PORT` (SMTPS, default 465), `SMTP_USERNAME`, `SMTP_PASSWORD`, `ALERT_MAIL_FROM` and
-`ALERT_MAIL_TO` in `.env`, then `make up`.
+`daily_forecast` mails `ALERT_MAIL_TO` when a task fails or inference skipped hours, so you know to run it again once
+the data is published. `weekly_training`, `daily_monitoring`, and the manual `tuning` and `final_test` mail when they
+fail. `daily_monitoring` also ends in `WARNING` instead of green, and mails, when a check could not run: too few
+scored hours for the 7-day MAPE, too short a drift reference, or a source the publication probe could not reach. The
+mail is optional: with `SMTP_HOST` empty in `.env` the flows send none and run the same. Set `SMTP_HOST`, `SMTP_PORT`
+(SMTPS, default 465), `SMTP_USERNAME`, `SMTP_PASSWORD`, `ALERT_MAIL_FROM` and `ALERT_MAIL_TO` in `.env`, then `make
+up`.
 
 `make secrets` fills the four `SMTP_*` values from the 1Password item `srv67/smtp`. 1Password is only where the
 maintainer keeps them, nothing else depends on it: without 1Password, write the values into `.env` yourself.

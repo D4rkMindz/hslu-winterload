@@ -5,7 +5,9 @@ description: |
   seasonal-naive baseline on the last 7 days, measures the Evidently drift of the same days
   (run drift_report, with its HTML report), and runs champion/challenger when either trigger fires.
   All of it logs to MLflow (experiment winterload/monitoring).
-  `publication_probe` logs how late the load and weather sources publish.
+  `publication_probe` logs how late the load and weather sources publish. A check that could not run (too few
+  scored hours, too short a drift reference, a source the probe could not reach) ends the execution in WARNING
+  instead of green. WARNING and FAILED mail ALERT_MAIL_TO, if SMTP is configured (README, Alert mail).
 
 concurrency:
   limit: 1
@@ -49,6 +51,31 @@ tasks:
       # Kestra's working directory isn't writable for the image's nonroot user
       - cd /app
       - winterload -p monitoring
+
+  # A check that could not run sets the `skipped` output (winterload.pipeline.monitoring.skip_check). Failing with
+  # allowFailure ends the execution in WARNING instead of green, so a skipped check shows in Kestra and mails.
+  - id: skipped_check
+    type: io.kestra.plugin.core.execution.Fail
+    condition: "{{ (outputs.monitoring.vars.skipped ?? '') != '' }}"
+    errorMessage: "{{ outputs.monitoring.vars.skipped ?? '' }}"
+    allowFailure: true
+
+afterExecution:
+  # Optional: without ENV_SMTP_HOST (SMTP_HOST in .env) no mail goes out, and the flow runs the same.
+  - id: alert_mail
+    type: io.kestra.plugin.email.MailSend
+    runIf: "{{ execution.state != 'SUCCESS' and (envs.smtp_host ?? '') != '' }}"
+    host: "{{ envs.smtp_host }}"
+    port: "{{ envs.smtp_port ?? 465 }}"
+    transportStrategy: SMTPS
+    username: "{{ envs.smtp_username }}"
+    password: "{{ envs.smtp_password }}"
+    from: "{{ envs.alert_mail_from }}"
+    to: "{{ envs.alert_mail_to }}"
+    subject: "winterload daily_monitoring {{ execution.state }}"
+    plainTextContent: |
+      Execution {{ execution.id }} of {{ flow.namespace }}.{{ flow.id }} ended {{ execution.state }}.
+      {{ outputs.monitoring.vars.skipped ?? 'The WARN and ERROR lines of the monitoring task say what failed.' }}
 
 triggers:
   - id: daily
