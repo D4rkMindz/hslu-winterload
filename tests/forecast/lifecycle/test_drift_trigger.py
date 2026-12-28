@@ -5,6 +5,7 @@ from winterload.forecast.lifecycle.retrain_trigger import (
     DRIFT_SHARE_THRESHOLD,
     SAME_WEEKS_LAST_YEAR,
     SAME_WEEKS_TRAINING_YEARS,
+    SEASON,
     DriftTriggerPolicy,
     drift_reference,
 )
@@ -25,7 +26,9 @@ def test_before_the_final_test_the_reference_is_the_same_weeks_of_the_champions_
     # November 2025 lies in the test year, which stays out like out of the champion's training data.
     assert [start.year for start, _ in reference.windows] == [2024, 2023, 2022]
     for start, end in reference.windows:
-        assert (start.weekday(), end - start, start.month) == (START.weekday(), END - START, START.month)
+        same_week = start + SEASON
+        assert (same_week.weekday(), same_week.month) == (START.weekday(), START.month)
+        assert end - start == END - START + 2 * SEASON
         assert TRAIN_START <= start and end <= TEST_START
 
 
@@ -49,5 +52,4 @@ def test_after_the_final_test_the_reference_is_the_same_weeks_a_year_earlier():
 
     assert reference.kind == SAME_WEEKS_LAST_YEAR
     [(start, end)] = reference.windows
-    assert (start.weekday(), end - start) == (START.weekday(), END - START)
-    assert start.year == START.year - 1
+    assert (start + SEASON, end - SEASON) == (START - dt.timedelta(weeks=52), END - dt.timedelta(weeks=52))
