@@ -135,6 +135,15 @@ heating-degree term adds nothing a tree can't do, and the feature study measured
 
 **Weak spot:** proposal v2 (03.12) still names them. Fix the text or be ready to say it is out of date.
 
+### 3.5 On the website, a cold snap of −8 °C raises the load less than −4 °C. Why?
+
+For 29.12.2026 (3.8 to 8.2 °C) the page shows +1,966 MWh for −8 °C, and −4 °C gives +5,924 MWh. The shift by −8 °C takes the
+day to about −4 °C, and only 145 of the 12,841 training hours before the test year are colder than −2 °C. A tree model
+can't extrapolate: below its last split on temperature the forecast stays flat or follows a few unusual hours. The
+scenario shows what the model learned, not what physics says.
+
+**Weak spot:** a real cold spell is the case where the forecast matters most, and there the model has the least data.
+
 ## 4. Champion/challenger and retraining
 
 ### 4.1 On 03.12 the challenger won 13.03% against 13.31%. Is that a real difference?

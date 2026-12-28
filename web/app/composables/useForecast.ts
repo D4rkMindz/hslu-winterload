@@ -1,7 +1,7 @@
 export interface Scenario { temp: number, cloud: number, rad: number, holiday: string }
 
 /** One shared fetch per (day, scenario): components using the same key share the payload. */
-export function useForecast(day: Ref<string>, scenario: Ref<Scenario>) {
+export function useForecast(day: Ref<string>, scenario: Ref<Scenario>, name = 'forecast') {
   const query = computed(() => ({
     day: day.value,
     temp_offset: scenario.value.temp,
@@ -9,7 +9,13 @@ export function useForecast(day: Ref<string>, scenario: Ref<Scenario>) {
     radiation_scale: scenario.value.rad,
     holiday: scenario.value.holiday,
   }))
-  return useFetch<Forecast>('/api/forecast', { query, server: false, lazy: true, key: computed(() => `forecast:${JSON.stringify(query.value)}`) })
+  return useFetch<Forecast>('/api/forecast', { query, server: false, lazy: true, key: computed(() => `${name}:${JSON.stringify(query.value)}`) })
+}
+
+/** The forecast without changes, the reference for every scenario. It needs its own key: Nuxt runs the first caller's fetch
+ * for all callers of a key, so under the plain key a changed scenario would overwrite this reference. */
+export function useBaseForecast(day: Ref<string>) {
+  return useForecast(day, ref(DEFAULT_SCENARIO), 'forecast-base')
 }
 
 export function useScenario() {
