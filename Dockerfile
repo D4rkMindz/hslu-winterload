@@ -55,6 +55,8 @@ ARG GIT_SHA=local
 ENV GIT_SHA=${GIT_SHA}
 # A visitor waits on these calls: a hung MLflow gives a 503 within ~25 s, not after minutes of 120 s timeouts.
 ENV MLFLOW_HTTP_REQUEST_TIMEOUT=10 MLFLOW_HTTP_REQUEST_MAX_RETRIES=1
+# Fill the API's caches at start and every 30 minutes (winterload.api.warmup).
+ENV WARMUP=1
 RUN chown -R nonroot:nonroot /app
 USER nonroot
 EXPOSE 8000
