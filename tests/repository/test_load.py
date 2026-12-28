@@ -49,9 +49,23 @@ def test_hourly_drops_implausible_stored_rows():
 
 def test_hourly_masks_a_broken_day_against_the_year_before():
     hours = pd.date_range("2025-11-01", "2026-11-20", freq="h", tz="UTC", inclusive="left")
-    quantity = pd.Series(7000.0, index=hours)
+    # A daily shape: a constant load would count as a stuck meter.
+    quantity = pd.Series(7000.0 + 20.0 * hours.hour, index=hours)
     quantity.loc["2026-11-18"] *= 0.6
     rows = pd.DataFrame({"event_timestamp": hours, "quantity": quantity.to_numpy()})
     series = LoadRepository(FakeStorage({"energy_load": rows})).hourly(dt.date(2026, 11, 17), dt.date(2026, 11, 20))
     assert series.loc["2026-11-18"].isna().all()
     assert series.loc["2026-11-17"].notna().all() and series.loc["2026-11-19"].notna().all()
+
+
+def test_stored_day_returns_the_raw_rows_of_that_day():
+    rows = pd.DataFrame({
+        "event_timestamp": pd.to_datetime(["2026-11-17 00:00", "2026-11-17 01:00"], utc=True),
+        "quantity": [24781.0, 672.0],
+    })
+    storage = FakeStorage({"energy_load": rows})
+
+    stored = LoadRepository(storage).stored_day(dt.date(2026, 11, 17))
+
+    assert storage.calls == [("energy_load", dt.date(2026, 11, 17), dt.date(2026, 11, 18))]
+    pd.testing.assert_frame_equal(stored, rows)
