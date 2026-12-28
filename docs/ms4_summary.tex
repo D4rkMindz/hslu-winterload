@@ -35,14 +35,20 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
 \begin{itemize}
   \item \textbf{A public site without a login,} \url{https://winterload.darker.dev}: forecast with what-if, forecast
         against actual load, model and drift, runs (\texttt{b4424b1}, \texttt{38e173b}).
-  \item \textbf{The load data caused the high live error, not the model.} ENTSO-E corrects the load 3 to 4 weeks later,
-        and the pipeline re-fetched only 7 days. Same-hour-last-week error of the stored load against ENTSO-E's corrected
-        data: 15.7\% against 5.9\% for 01.--15.11., 25.3\% against 6.8\% for 16.--30.11. Weekly training now re-fetches
-        60 days (\path{docs/load_sources.md}, \texttt{bf1983b}).
-  \item \textbf{Missing lags.} The champion had no forecast for 15., 17., 19. and 21.12., because the load of 12. and
-        14.12. was missing. With the fallback to an earlier week all four days get 24 hours (\texttt{b202f1f}).
+  \item \textbf{Most of the high live error came from the load data.} ENTSO-E later replaced its values for 01.01. to
+        04.12.2026, and the pipeline re-fetched only 7 days. Same-hour-last-week error of the stored load against
+        ENTSO-E's values of 28.12.: 15.7\% against 5.9\% for 01.--15.11., 25.3\% against 6.8\% for 16.--30.11. Weekly
+        training now re-fetches 60 days (\path{docs/load_sources.md}, \texttt{bf1983b}).
+  \item \textbf{Labels of the test year.} The final test uses the load as stored in October 2026. ENTSO-E's values of
+        28.12. differ from it by 7.9\% on average, more than the target, and aren't clearly better. Only the labels were
+        compared, no model was scored (\path{docs/load_sources.md}).
+  \item \textbf{Missing lags.} The champion had no forecast for 15., 17., 19. and 21.12., because a re-fetch had emptied
+        12. and 14.12. A re-fetch now never empties a day, and a missing lag comes from an earlier week, which gives all
+        four days 24 hours (\texttt{600dccf}, \texttt{b202f1f}).
   \item \textbf{Alerts.} Every flow mails, and a skipped check ends in \texttt{WARNING} (\texttt{251ad54}).
   \item \textbf{Load gaps} of up to 3 hours are interpolated for the lags (\texttt{f21ca09}).
+  \item \textbf{Metrics.} MAPE and MAE come from scikit-learn instead of two own functions, with the same values
+        (\texttt{52103f6}).
   \item \textbf{Final test,} run once on \fill{date}: MAPE \fill{x} against the target 5.12\%, baseline \fill{x}.
   \item \textbf{Live since:} \fill{n} scheduled forecast runs, 7-day MAPE champion \fill{x}, baseline \fill{x}.
   \item \textbf{Commit hashes.} Commit messages were edited on 28.12.2026, so hashes in the MS2 and MS3 summaries
@@ -53,8 +59,8 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
 
 Paths start in \path{src/winterload/} unless they begin with \path{docs}, \path{tests}, \path{docker}, \path{web} or \path{.github}.
 
-\textbf{B3 \textperiodcentered{} Changed.} The baseline is logged on the same holdout. Energy-Charts and ENTSO-E both
-corrected November and still differ by 9 to 11\% in clean weeks, so ENTSO-E stays the label. Holdout after the
+\textbf{B3 \textperiodcentered{} Changed.} The baseline is logged on the same holdout. Energy-Charts and ENTSO-E both show
+plausible November values now, but differ by 9 to 11\% in October and November, so ENTSO-E stays the label. Holdout after the
 re-fetch: champion \fill{x}, challenger \fill{x}, baseline \fill{x}. Both points were settled before the final test.
 (\texttt{bf1983b}, \path{pipeline/training/champion_challenger.py}, \path{docs/load_sources.md})
 
@@ -72,8 +78,8 @@ columns are out. The window of 19.11. again: share \fill{x} instead of 83\%. (\t
 \path{forecast/evaluation/drift.py})
 
 \textbf{A2 \textperiodcentered{} Changed.} The commit comes from git, and a model without one is refused. Correction: the
-MS3 summary said run \texttt{c60040bc} was logged with its commit. It carries \texttt{local}, like 124 of the 258
-exported runs. (\texttt{f7d3ae6}, \path{repository/factory.py})
+MS3 summary said run \texttt{c60040bc} was logged with its commit. It carries \texttt{local}, like 124 of the 278
+exported runs; 20 more carry nothing. (\texttt{f7d3ae6}, \path{repository/factory.py})
 
 \textbf{E1 \textperiodcentered{} Changed.} A skipped check ends in \texttt{WARNING}, and every flow mails.
 (\texttt{251ad54}, \path{docker/kestra/files/flows/})

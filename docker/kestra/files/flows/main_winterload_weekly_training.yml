@@ -2,7 +2,8 @@ id: weekly_training
 namespace: winterload
 description: |
   Mondays at 06:00 Zurich, before daily_forecast, so Monday's forecast already uses the new champion.
-  First re-fetches the load of 60 to 8 days ago, because ENTSO-E corrects it weeks later. Then runs
+  First re-fetches the load of 60 to 8 days ago, because ENTSO-E can replace it long after
+  publishing it. Then runs
   champion/challenger on the most recent 8 weeks, with the committed TUNED_SETTINGS (or LightGBM's
   defaults while none are committed), and logs to MLflow (experiment winterload/training). The challenger
   must be 3% better than the champion. If the newest load or the refit fails the data gate, nothing is
@@ -19,12 +20,14 @@ variables:
   end: "{{ (trigger.date ?? execution.startDate) | dateAdd(-8, 'DAYS') | date('yyyy-MM-dd', timeZone='Europe/Zurich') }}"
 
 tasks:
-  # ENTSO-E corrects the load about 3 to 4 weeks later (October 2026 by 10%, November by 17%).
-  # daily_forecast re-fetches 7 days, so this picks up the corrections before the model trains on them.
+  # ENTSO-E can replace the load long after publishing it (docs/load_sources.md). Older days need a manual re-fetch.
+  # daily_forecast re-fetches 7 days, so this picks up newer values before the model trains on them.
   - id: refetch_load
     type: io.kestra.plugin.scripts.shell.Commands
     # Training still runs on the stored load if ENTSO-E is down
     allowFailure: true
+    # 53 days take about 20 minutes. The limit leaves time to train before daily_forecast at 07:00.
+    timeout: PT45M
     containerImage: "{{ envs.winterload_image ?? 'winterload' }}"
     # The envs come from the ENV_* variables in docker/kestra/docker-compose.yaml
     taskRunner:

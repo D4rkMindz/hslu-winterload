@@ -66,3 +66,17 @@ def test_a_forced_refetch_logs_a_revised_day(monkeypatch, caplog, stored_quantit
     assert len(storage.written) == 1
     lines = [r for r in caplog.records if "was revised by the source" in r.getMessage()]
     assert [r.levelno for r in lines] == ([logging.INFO] if revised else [])
+
+
+@pytest.mark.parametrize("stored_hours,fetched_hours,written", [(24, 1, 0), (2, 24, 1), (24, 24, 1)])
+def test_a_forced_refetch_never_empties_a_stored_day(monkeypatch, caplog, stored_hours, fetched_hours, written):
+    """12.12.2026 was complete at first; a later re-fetch left one valid hour and cost two days of forecasts."""
+    day = _days_back(10)
+    stored = pd.DataFrame({"event_timestamp": pd.date_range(day, periods=stored_hours, freq="h", tz="UTC"),
+                           "quantity": 7000.0})
+    with caplog.at_level(logging.INFO):
+        storage = _run(monkeypatch, day, fetched_hours, stored=stored)
+
+    assert len(storage.written) == written
+    assert ("kept the stored" in caplog.text) == (not written)
+    assert f"wrote {written} new day(s)" in caplog.text

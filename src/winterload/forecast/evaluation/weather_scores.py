@@ -3,9 +3,9 @@
 from dataclasses import dataclass
 
 import pandas as pd
+from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
 
 from winterload.forecast.features.dataset import WEATHER_COLUMNS
-from winterload.forecast.metrics import mae, mape
 
 KELVIN_OFFSET = 273.15
 
@@ -29,13 +29,13 @@ def score_forecast(forecast: pd.DataFrame, truth: pd.DataFrame) -> WeatherScore:
     joined = joined.dropna(subset=[*WEATHER_COLUMNS, *[f"{column}_truth" for column in WEATHER_COLUMNS]])
 
     def column_mae(column: str) -> float:
-        return mae(joined[f"{column}_truth"].to_numpy(), joined[column].to_numpy())
+        return mean_absolute_error(joined[f"{column}_truth"], joined[column])
 
     return WeatherScore(
         hours=len(joined),
         temperature_2m_mae=column_mae("temperature_2m"),
         cloud_cover_mae=column_mae("cloud_cover"),
         shortwave_radiation_mae=column_mae("shortwave_radiation"),
-        temperature_2m_mape_kelvin=mape(joined["temperature_2m_truth"].to_numpy() + KELVIN_OFFSET,
-                                        joined["temperature_2m"].to_numpy() + KELVIN_OFFSET),
+        temperature_2m_mape_kelvin=mean_absolute_percentage_error(joined["temperature_2m_truth"] + KELVIN_OFFSET,
+                                                                  joined["temperature_2m"] + KELVIN_OFFSET),
     )

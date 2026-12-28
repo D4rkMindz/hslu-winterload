@@ -13,10 +13,10 @@ from typing import Any, Protocol
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import mean_absolute_percentage_error
 
 from winterload.forecast.evaluation.feature_study import chronological_folds
 from winterload.forecast.features.dataset import TARGET_COLUMN
-from winterload.forecast.metrics import mape
 from winterload.forecast.model.baseline import seasonal_naive_forecast
 from winterload.forecast.model.preliminary import PRELIMINARY_SETTINGS, LightGBMSettings, PreliminaryModel
 
@@ -93,7 +93,7 @@ def score_folds(settings: LightGBMSettings, folds: list[tuple[pd.DataFrame, pd.D
 
 def baseline_fold_mapes(folds: list[tuple[pd.DataFrame, pd.DataFrame]]) -> list[float]:
     """The seasonal-naive MAPE on each fold's validation rows, the bar every trial is reported against."""
-    return [mape(validation[TARGET_COLUMN].to_numpy(), seasonal_naive_forecast(validation))
+    return [mean_absolute_percentage_error(validation[TARGET_COLUMN], seasonal_naive_forecast(validation))
             for _, validation in folds]
 
 

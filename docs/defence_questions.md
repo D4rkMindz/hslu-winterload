@@ -34,6 +34,13 @@ Every run also logs MAE in MW.
 **Weak spot:** MAPE weighs a 300 MW miss at night more than the same miss at the evening peak, which is the opposite of
 what matters for the grid.
 
+### 1.3b Why did you write MAPE and MAE yourself instead of using a library?
+
+There was no good reason: they were two one-line NumPy functions. Since `52103f6` both come from `sklearn.metrics`
+(`mean_absolute_percentage_error`, `mean_absolute_error`), and averages use NumPy and pandas. The formula is the same,
+and over 89 live days the values were identical, so no earlier number changes. scikit-learn also raises an error on
+missing values, where the old functions returned NaN.
+
 ## 2. Leakage and the test year
 
 ### 2.1 How do you know the test year is really untouched? *(slide 9)*
@@ -178,13 +185,21 @@ Solved since MS3: a monitoring run that skips its check ends in `WARNING` and ma
 
 The source is. On 16–17.11 the load stuck at 24,781 MW, then at 672 MW; the 2,000–15,000 MW bound fixed that. From
 03.11 whole days run 30% low or up to 80% high inside the bounds. On 14.12.2026 Energy-Charts showed the same values.
-By 28.12.2026 both sources had corrected October and November, see [load_sources.md](load_sources.md). The new check
-drops 14 of 82 live days, 3 of 631 training days and none in the test year.
+By 28.12.2026 both sources showed plausible values for October and November, see [load_sources.md](load_sources.md).
+The new check drops 14 of 82 live days, 3 of 631 training days and none in the test year as stored.
 Stuck runs and spikes now reject a day too. On the stored load since 2022 they reject three more days (30.09.2023,
 06.07.2024, 17.11.2026), none in the test year.
 
 **Weak spot:** for six weeks the champion/challenger decisions, the retrain triggers and the drift ran on broken
 labels. Say which decisions that touched (the 03.12 promotion).
+
+### 5.1b ENTSO-E changed 2026 afterwards. Which values is your test year measured on? *(final test)*
+
+On the values stored on 26. and 29.10.2026, before the test was run. ENTSO-E's values from January to September 2026 are
+different today, by 7.9% on average over the test year. The store keeps the version the target was set for, and a re-fetch
+must not touch the test year. The newer version isn't clearly better: it has 17 MW on 01.07.2026.
+
+**Weak spot:** the two label versions are further apart than the 5.12% target, so the final MAPE carries that uncertainty.
 
 ### 5.2 How would you notice the next source failure?
 
@@ -197,8 +212,8 @@ logs days that changed by more than 1%.
 ### 5.3 The proposal names Energy-Charts as the label source. Why ENTSO-E?
 
 ENTSO-E publishes 1.6 to 2.5 hours after the hour, Energy-Charts 4.0 to 5.9 hours (publication probe, 8 observations
-each). Both have since corrected November, and they still differ by 9 to 11% in clean weeks, so ENTSO-E stays the label
-(see [load_sources.md](load_sources.md)).
+each). Both now show plausible values for November, but they differ by 9 to 11% in October and November 2026, so
+ENTSO-E stays the label (see [load_sources.md](load_sources.md)).
 
 **Weak spot:** proposal v2 still says Energy-Charts with ENTSO-E as fallback.
 

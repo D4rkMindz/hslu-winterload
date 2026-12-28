@@ -16,6 +16,7 @@ the same day, so it skips when another comparison finished in the last 20 hours.
 import datetime as dt
 
 import pandas as pd
+from sklearn.metrics import mean_absolute_percentage_error
 
 from winterload.forecast.evaluation.splits import (
     CHAMPION_CHALLENGER_HOLDOUT,
@@ -28,7 +29,6 @@ from winterload.forecast.evaluation.splits import (
 from winterload.forecast.features.dataset import TARGET_COLUMN
 from winterload.forecast.lifecycle.data_gate import GATE_WINDOW, load_problems, refit_problems
 from winterload.forecast.lifecycle.promotion import PromotionPolicy
-from winterload.forecast.metrics import mape
 from winterload.forecast.model.baseline import seasonal_naive_forecast
 from winterload.forecast.model.preliminary import PreliminaryModel
 from winterload.forecast.model.tuned import live_settings
@@ -83,7 +83,8 @@ class ChampionChallengerPipeline(TrainingPipeline):
         challenger = PreliminaryModel(settings).fit(challenger_train)
         challenger_mape = challenger.evaluate(holdout_frame)
         # MS3 review B3: without the baseline on the same hours, a high MAPE can't be told from bad load data.
-        baseline_mape = mape(holdout_frame[TARGET_COLUMN].to_numpy(), seasonal_naive_forecast(holdout_frame))
+        baseline_mape = mean_absolute_percentage_error(holdout_frame[TARGET_COLUMN],
+                                                       seasonal_naive_forecast(holdout_frame))
 
         champion = registry.load_champion()
         champion_mape = champion.evaluation_model.evaluate(holdout_frame) if champion else None

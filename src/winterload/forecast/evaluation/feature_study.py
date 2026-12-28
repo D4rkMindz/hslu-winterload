@@ -9,10 +9,10 @@ from itertools import combinations
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
 from sklearn.model_selection import TimeSeriesSplit
 
 from winterload.forecast.features.dataset import CALENDAR_COLUMNS, LAG_COLUMNS, TARGET_COLUMN, WEATHER_COLUMNS
-from winterload.forecast.metrics import mae, mape
 from winterload.forecast.model.preliminary import PRELIMINARY_SETTINGS, LightGBMSettings, PreliminaryModel
 
 FEATURE_GROUPS = {"load": LAG_COLUMNS, "calendar": CALENDAR_COLUMNS, "weather": WEATHER_COLUMNS}
@@ -61,7 +61,7 @@ class FoldSummary:
 def summarize_folds(name: str, scored: pd.DataFrame) -> FoldSummary:
     """Each fold counts the same, also if it holds fewer rows."""
     folds = [rows for _, rows in scored.groupby("fold")]
-    fold_mapes = tuple(mape(rows[TARGET_COLUMN].to_numpy(), rows["forecast"].to_numpy()) for rows in folds)
-    fold_maes = [mae(rows[TARGET_COLUMN].to_numpy(), rows["forecast"].to_numpy()) for rows in folds]
+    fold_mapes = tuple(mean_absolute_percentage_error(rows[TARGET_COLUMN], rows["forecast"]) for rows in folds)
+    fold_maes = [mean_absolute_error(rows[TARGET_COLUMN], rows["forecast"]) for rows in folds]
     return FoldSummary(name=name, mean_mape=float(np.mean(fold_mapes)), mean_mae=float(np.mean(fold_maes)),
                        fold_mapes=fold_mapes)

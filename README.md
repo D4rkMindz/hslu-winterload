@@ -100,8 +100,9 @@ falls behind the baseline or the inputs drift. The diagram at the top shows how 
 The `features` task of `daily_forecast` runs at 07:00 and fetches the last 7 days from ENTSO-E and Open-Meteo again.
 Every backfill checks a day and replaces it as a whole, so running one twice is safe. The weather forecast backfill
 keeps the days it already holds. The load and the weather measurements are forced (`-f`), so hours that arrive late or
-get revised replace the stored ones. ENTSO-E also corrects the load about 3 to 4 weeks later, so `weekly_training`
-first re-fetches the load of 60 to 8 days ago (task `refetch_load`).
+get revised replace the stored ones. A re-fetch that would leave a day with fewer valid hours keeps the stored day.
+ENTSO-E can replace the load long after publishing it ([docs/load_sources.md](docs/load_sources.md)), so
+`weekly_training` first re-fetches the load of 60 to 8 days ago (task `refetch_load`).
 
 ![Feature pipeline](docs/media/diagrams/fti_feature.svg)
 

@@ -9,10 +9,10 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import mean_absolute_percentage_error
 
 from winterload.forecast.evaluation.splits import TEST_END
 from winterload.forecast.features.dataset import ZURICH_TZ, local_day_bounds
-from winterload.forecast.metrics import mape
 from winterload.forecast.model.preliminary import PreliminaryModel
 
 FIRST_OVERVIEW_DAY = TEST_END
@@ -82,8 +82,8 @@ def mape_by_model(actual: pd.Series, forecasts: dict[str, pd.Series]) -> dict[st
     result: dict[str, tuple[float | None, int]] = {}
     for name, forecast in forecasts.items():
         both = pd.concat([actual, forecast], axis=1, join="inner").dropna()
-        result[name] = (mape(both.iloc[:, 0].to_numpy(), both.iloc[:, 1].to_numpy()) if len(both) else None,
-                        len(both))
+        mape = mean_absolute_percentage_error(both.iloc[:, 0], both.iloc[:, 1]) if len(both) else None
+        result[name] = (mape, len(both))
     return result
 
 
@@ -91,12 +91,12 @@ def error_heatmap(actual: pd.Series, forecast: pd.Series) -> pd.DataFrame:
     """MAPE per Zurich weekday (Mon=0) and hour: 168 rows, `mape` NaN where `n` is 0."""
     both = pd.concat([actual.rename("actual"), forecast.rename("forecast")], axis=1, join="inner").dropna()
     local = both.index.tz_convert(ZURICH_TZ)
-    error = ((both["actual"] - both["forecast"]) / both["actual"]).abs()
-    grouped = error.groupby([local.weekday, local.hour]).agg(["mean", "count"])
+    cells = {cell: (mean_absolute_percentage_error(rows["actual"], rows["forecast"]), len(rows))
+             for cell, rows in both.groupby([local.weekday, local.hour])}
     grid = pd.MultiIndex.from_product([range(7), range(24)], names=["weekday", "hour"])
-    grouped = grouped.reindex(grid)
+    scores = [cells.get(cell, (math.nan, 0)) for cell in grid]
     return pd.DataFrame({"weekday": grid.get_level_values(0), "hour": grid.get_level_values(1),
-                         "mape": grouped["mean"].to_numpy(), "n": grouped["count"].fillna(0).astype(int).to_numpy()})
+                         "mape": [mape for mape, _ in scores], "n": [hours for _, hours in scores]})
 
 
 def skipped_hours(target_day: dt.date, present: pd.DatetimeIndex) -> list[pd.Timestamp]:

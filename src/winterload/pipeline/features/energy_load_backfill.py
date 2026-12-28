@@ -20,6 +20,10 @@ from winterload.source.entso_e import EnergyLoadRecord, EntsoE
 FEATURE_COLUMNS = ["event_timestamp", "bidding_zone_id", "quantity", "unit"]
 
 
+def _valid_hours(load: pd.DataFrame) -> int:
+    return load.loc[~implausible_load(load), "event_timestamp"].dt.floor("h").nunique() if len(load) else 0
+
+
 class EnergyLoadBackfill(BackfillPipeline):
     name = "energy_load_stats"
     table = "energy_load"
@@ -53,6 +57,7 @@ class EnergyLoadBackfill(BackfillPipeline):
                 day += dt.timedelta(days=1)
                 continue
             checks: list[bool] = []
+            kept: list[dt.date] = []
 
             def backfill_day() -> None:
                 frame = self.transform_day(self.load_day(day, client))
@@ -64,6 +69,14 @@ class EnergyLoadBackfill(BackfillPipeline):
                 frame = frame.loc[~implausible]
                 if force and exists:
                     stored = LoadRepository(self.storage).stored_day(day)
+                    held = _valid_hours(stored)
+                    # The source can get worse: a re-fetch emptied 12. and 14.12.2026, and four days had no forecast.
+                    if held > _valid_hours(frame):
+                        self.logger.warning("%s: kept the stored %s with %s valid hour(s), the source now has %s",
+                                            self.name, day, held, _valid_hours(frame))
+                        checks.append(self.check_day(held, day, today))
+                        kept.append(day)
+                        return
                     change = revision(stored, frame)
                     if change is not None and change > 0.01:
                         self.logger.info("%s: %s was revised by the source, mean change %.1f%%", self.name, day,
@@ -74,7 +87,8 @@ class EnergyLoadBackfill(BackfillPipeline):
                               and not implausible.any())
 
             if retry(backfill_day, f"Backfilling {day}") and checks[-1]:
-                written += 1
+                written += not kept
+                skipped += bool(kept)
             else:
                 failed += 1
             day += dt.timedelta(days=1)
