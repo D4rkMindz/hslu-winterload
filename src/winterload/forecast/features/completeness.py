@@ -94,7 +94,7 @@ def implausible_days(load: pd.Series) -> pd.Series:
         # shortcut: the UTC date stands for the Zurich date, 1-2 hours off at midnight; fine for a day-level check.
         holiday = is_holiday_ch(day.date())
         values = load.loc[hours]
-        earlier = pd.concat([accepted.reindex(hours - week * pd.Timedelta(weeks=1)).set_axis(hours)
+        earlier = pd.concat([accepted.reindex(hours - dt.timedelta(weeks=week)).set_axis(hours)
                              for week in REFERENCE_WEEKS], axis=1)
         reference = earlier.median(axis=1).where(earlier.count(axis=1) >= 2)
         both = values.notna() & reference.notna()
