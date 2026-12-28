@@ -2,9 +2,10 @@
 winterload.repository.forecast. A rerun only adds rows: the newest run wins in the latest view, and every row
 keeps the model version that made it.
 
-A model that fails to load, or an hour whose inputs are missing (at 07:00 the 48h load lag of tomorrow's evening
-hours is often not published yet), doesn't stop the others. The stage then ends with InferenceIncomplete: Kestra
-marks the execution failed and mails, and a later rerun fills the gaps.
+A missing load lag (at 07:00 the 48h load lag of tomorrow's evening hours is often not published yet) takes the
+load of one to four weeks earlier, and the stage logs a WARNING. An hour is only skipped when those readings or the
+weather are missing too. A skipped hour or a model that fails to load doesn't stop the others: the stage then ends with
+InferenceIncomplete, Kestra marks the execution failed and mails, and a later rerun fills the gaps.
 """
 
 import datetime as dt
@@ -48,6 +49,10 @@ class InferencePipeline(Pipeline):
         started_at = dt.datetime.now(dt.UTC)
         run_id = str(uuid.uuid4())
         frame = load_inference_frame(self.storage, target_day)
+        fallback = frame.get("lag_fallback")
+        if fallback is not None and fallback.any():
+            self.logger.warning("INFERENCE: %s hour(s) of %s use a load lag from one or more weeks earlier, because "
+                                "the newer reading is missing", int(fallback.sum()), target_day)
         forecasts: list[ModelForecast] = []
         problems: list[str] = []
         registry = None
