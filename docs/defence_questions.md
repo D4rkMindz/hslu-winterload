@@ -34,6 +34,13 @@ Every run also logs MAE in MW.
 **Weak spot:** MAPE weighs a 300 MW miss at night more than the same miss at the evening peak, which is the opposite of
 what matters for the grid.
 
+### 1.3b Why did you write MAPE and MAE yourself instead of using a library?
+
+There was no good reason: they were two one-line NumPy functions. Since `52103f6` both come from `sklearn.metrics`
+(`mean_absolute_percentage_error`, `mean_absolute_error`), and averages use NumPy and pandas. The formula is the same,
+and over 89 live days the values were identical, so no earlier number changes. scikit-learn also raises an error on
+missing values, where the old functions returned NaN.
+
 ## 2. Leakage and the test year
 
 ### 2.1 How do you know the test year is really untouched? *(slide 9)*
