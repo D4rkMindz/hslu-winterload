@@ -72,3 +72,21 @@ jobs:
           context: web
           target: production
           push: false
+
+  # A red CI on main publishes no image, and the server keeps the old one without a sign (MS3 review B2).
+  alert:
+    needs: [test, web, image]
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: >-
+            CI failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}.
+            No new image is published until CI is green.
+        run: gh issue create --repo "$GITHUB_REPOSITORY" --title "CI failed on main at ${GITHUB_SHA::7}" --body "$BODY"

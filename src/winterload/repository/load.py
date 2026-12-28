@@ -16,6 +16,10 @@ class LoadRepository:
     def __init__(self, storage: Storage) -> None:
         self._storage = storage
 
+    def stored_day(self, day: dt.date) -> pd.DataFrame:
+        """The rows of one UTC day exactly as stored, to compare with what the source says now."""
+        return self._storage.read_range(ENERGY_LOAD_TABLE, day, day + dt.timedelta(days=1))
+
     def hourly(self, start: dt.date, end: dt.date) -> pd.Series:
         """One value per UTC hour in `[start, end)`, NaN where no plausible reading exists: outside the bounds, or
         on a broken day (`implausible_days`, judged against the year before `start`). The store keeps the raw rows,

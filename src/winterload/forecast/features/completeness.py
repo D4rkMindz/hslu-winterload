@@ -20,6 +20,11 @@ LOAD_RATIO_BOUNDS = (0.7, 1.3)
 MIN_HOUR_RATIO = 0.55
 # Real hour-to-hour changes stay below ~40% (holiday mornings), broken days jump by 50-150%.
 MAX_HOURLY_JUMP = 0.5
+# The same value this many hours in a row is a stuck meter (16.-17.11.2026: 24,781 MW for 7 hours, 672 MW for 15).
+STUCK_HOURS = 4
+# An hour this far from both neighbours is a spike (MS3 review A1: 13,824 MW at midnight on 18.11.2026).
+# On the stored load from 2022 it also finds 30.09.2023 14:00 and 06.07.2024 23:00 UTC, and nothing in the test year.
+MAX_SPIKE_MW = 2000.0
 # 51..53 weeks: the same weekday, around the same date a year earlier. A median of the three survives one broken week.
 REFERENCE_WEEKS = (51, 52, 53)
 DAY_CHECK_LOOKBACK = dt.timedelta(weeks=max(REFERENCE_WEEKS))
@@ -42,6 +47,33 @@ def implausible_load(frame: pd.DataFrame) -> pd.Series:
     return ~frame["quantity"].between(LOAD_FLOOR_MW, LOAD_CEILING_MW)
 
 
+def _stuck_hours(load: pd.Series) -> pd.Series:
+    """True for every hour in a run of at least STUCK_HOURS equal readings."""
+    run = (load != load.shift(1)).cumsum()
+    return load.notna() & (load.groupby(run).transform("size") >= STUCK_HOURS)
+
+
+def _spikes(load: pd.Series) -> pd.Series:
+    """True for an hour more than MAX_SPIKE_MW above both neighbours, or below both. A missing neighbour does not
+    clear the hour: next to a spike the source often breaks too. At least one neighbour must exist."""
+    before, after = load - load.shift(1), load - load.shift(-1)
+    known = before.notna() | after.notna()
+    above = (before.isna() | (before > MAX_SPIKE_MW)) & (after.isna() | (after > MAX_SPIKE_MW))
+    below = (before.isna() | (before < -MAX_SPIKE_MW)) & (after.isna() | (after < -MAX_SPIKE_MW))
+    return known & (above | below)
+
+
+def revision(stored: pd.DataFrame, fetched: pd.DataFrame) -> float | None:
+    """How far the source has moved a stored day: the mean absolute change over the hours both hold, as a fraction.
+    None if they share no hour."""
+    old, new = (frame.groupby(frame["event_timestamp"].dt.floor("h"))["quantity"].mean() if len(frame) else None
+                for frame in (stored, fetched))
+    if old is None or new is None:
+        return None
+    both = pd.concat([old, new], axis=1, join="inner").dropna()
+    return float((both.iloc[:, 1] / both.iloc[:, 0] - 1).abs().mean()) if len(both) else None
+
+
 def implausible_days(load: pd.Series) -> pd.Series:
     """True for every hour of a UTC day whose load is a broken reading, whole days only.
 
@@ -49,8 +81,10 @@ def implausible_days(load: pd.Series) -> pd.Series:
     before, when an hour falls below MIN_HOUR_RATIO of its reference, or when the day's load leaves
     LOAD_RATIO_BOUNDS around its reference. The reference is the median of the same hours REFERENCE_WEEKS weeks
     earlier (at least two of them, and only where those days were accepted). Without a year of history, only the
-    jump counts. Public holidays (`is_holiday_ch`) are never rejected: their load is low by nature.
+    jump counts. A stuck run (STUCK_HOURS) or a spike (MAX_SPIKE_MW) breaks the day too. Public holidays
+    (`is_holiday_ch`) skip the reference and jump checks, because their load is low by nature, but not these two.
     """
+    suspect = _stuck_hours(load) | _spikes(load)
     accepted = load.copy()
     days = load.index.floor("D")
     low, high = LOAD_RATIO_BOUNDS
@@ -58,17 +92,18 @@ def implausible_days(load: pd.Series) -> pd.Series:
     for day in days.unique():
         hours = load.index[days == day]
         # shortcut: the UTC date stands for the Zurich date, 1-2 hours off at midnight; fine for a day-level check.
-        if is_holiday_ch(day.date()):
-            continue
+        holiday = is_holiday_ch(day.date())
         values = load.loc[hours]
-        earlier = pd.concat([accepted.reindex(hours - week * pd.Timedelta(weeks=1)).set_axis(hours)
+        earlier = pd.concat([accepted.reindex(hours - dt.timedelta(weeks=week)).set_axis(hours)
                              for week in REFERENCE_WEEKS], axis=1)
         reference = earlier.median(axis=1).where(earlier.count(axis=1) >= 2)
         both = values.notna() & reference.notna()
         ratio = values[both].sum() / reference[both].sum() if both.any() else None
         lowest_hour = (values / reference).min()
         jump = (values / values.shift(1) - 1).abs().max()
-        if jump > MAX_HOURLY_JUMP or lowest_hour < MIN_HOUR_RATIO or (ratio is not None and not low <= ratio <= high):
+        off_reference = ratio is not None and not low <= ratio <= high
+        if suspect.loc[hours].any() or (
+                not holiday and (jump > MAX_HOURLY_JUMP or lowest_hour < MIN_HOUR_RATIO or off_reference)):
             accepted.loc[hours] = float("nan")
             broken.append(day)
     return pd.Series(days.isin(broken), index=load.index)

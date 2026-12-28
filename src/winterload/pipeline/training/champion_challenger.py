@@ -3,6 +3,11 @@
 PromotionPolicy picks the winner. The winner gets refit on all data for serving.
 A losing challenger gets refit on the same data and registered as `challenger`, so inference can compare the two.
 
+The challenger must be MIN_IMPROVEMENT better than the champion. The seasonal-naive baseline is scored on the same
+holdout, to tell a bad model from bad load data. The data gate (winterload.forecast.lifecycle.data_gate) checks the
+newest load and the refit: if it fails, nothing gets registered and no alias moves. Every run keeps a snapshot of the
+rows the serving model was fit on.
+
 The challenger fits with the committed TUNED_SETTINGS (winterload.forecast.model.tuned), or with LightGBM's
 defaults while none are committed. The weekly flow and the monitoring trigger can both start this stage on
 the same day, so it skips when another comparison finished in the last 20 hours.
@@ -20,13 +25,19 @@ from winterload.forecast.evaluation.splits import (
     champion_challenger_holdout,
     training_windows,
 )
+from winterload.forecast.features.dataset import TARGET_COLUMN
+from winterload.forecast.lifecycle.data_gate import GATE_WINDOW, load_problems, refit_problems
 from winterload.forecast.lifecycle.promotion import PromotionPolicy
+from winterload.forecast.metrics import mape
+from winterload.forecast.model.baseline import seasonal_naive_forecast
 from winterload.forecast.model.preliminary import PreliminaryModel
 from winterload.forecast.model.tuned import live_settings
+from winterload.pipeline.monitoring import skip_check
 from winterload.pipeline.training import TrainingPipeline
 from winterload.pipeline.training.final_test_guard import MARKER_KEY as FINAL_TEST_MARKER_KEY
-from winterload.repository.champion import TRAINING_EXPERIMENT
+from winterload.repository.champion import DATA_GATE_BLOCKED, DATA_GATE_TAG, TRAINING_EXPERIMENT
 from winterload.repository.factory import champion_repository
+from winterload.repository.load import LoadRepository
 from winterload.repository.training_frame import load_dataframe
 
 # One comparison per day is enough: a second one would score the same holdout. Under 24 hours, because the
@@ -71,35 +82,49 @@ class ChampionChallengerPipeline(TrainingPipeline):
         challenger_train = self._training_frame(holdout_start)
         challenger = PreliminaryModel(settings).fit(challenger_train)
         challenger_mape = challenger.evaluate(holdout_frame)
+        # MS3 review B3: without the baseline on the same hours, a high MAPE can't be told from bad load data.
+        baseline_mape = mape(holdout_frame[TARGET_COLUMN].to_numpy(), seasonal_naive_forecast(holdout_frame))
 
         champion = registry.load_champion()
         champion_mape = champion.evaluation_model.evaluate(holdout_frame) if champion else None
 
         decision = PromotionPolicy().decide(champion_mape, challenger_mape)
         self.logger.info(
-            "CHAMPION/CHALLENGER: holdout %s..%s (%s row(s)), champion MAPE=%s, challenger MAPE=%.4f%% "
-            "(settings: %s): %s",
+            "CHAMPION/CHALLENGER: holdout %s..%s (%s row(s)), champion MAPE=%s, challenger MAPE=%.4f%%, "
+            "baseline MAPE=%.4f%% (settings: %s): %s",
             holdout_start, holdout_end, len(holdout_frame),
             f"{champion_mape * 100:.4f}%" if champion_mape is not None else "none yet",
-            challenger_mape * 100, settings_source, "promoted" if decision.promote else "kept champion",
+            challenger_mape * 100, baseline_mape * 100, settings_source,
+            "promoted" if decision.promote else "kept champion",
         )
 
         # The winner refits on all data with its own settings: a kept champion may predate the tuned ones.
         winner = challenger if decision.promote else champion.evaluation_model
         serving_train = self._training_frame(holdout_end)
         serving_model = winner.unfitted_copy().fit(serving_train)
-        metrics = {"challenger_mape": challenger_mape, "holdout_rows": len(holdout_frame)}
+        winner_mape = challenger_mape if decision.promote else champion_mape
+        refit_mape = serving_model.evaluate(holdout_frame)
+        newest_load = LoadRepository(self.storage).hourly(holdout_end - GATE_WINDOW, holdout_end)
+        problems = load_problems(newest_load, reference_date) + refit_problems(refit_mape, winner_mape)
+        metrics = {"challenger_mape": challenger_mape, "baseline_mape": baseline_mape,
+                   "refit_in_sample_mape": refit_mape, "holdout_rows": len(holdout_frame)}
         if champion_mape is not None:
             metrics["champion_mape"] = champion_mape
         with registry.run(self.name, TRAINING_EXPERIMENT):
             registry.log(
                 params={"reference_date": reference_date, "holdout_start": holdout_start,
-                        "promoted": decision.promote, "settings_source": settings_source}
+                        "promoted": decision.promote and not problems, "settings_source": settings_source}
                        | challenger.estimator.get_params(),
                 metrics=metrics,
                 datasets={"challenger_train": challenger_train, "holdout": holdout_frame,
                           "serving_train": serving_train},
             )
+            registry.log_training_data(serving_train, "serving_train")
+            registry.tag({DATA_GATE_TAG: DATA_GATE_BLOCKED if problems else "passed"})
+            if problems:
+                skip_check(self.logger, "CHAMPION/CHALLENGER: no model registered, the serving version stays: %s",
+                           "; ".join(problems))
+                return
             if decision.promote:
                 serving_version = registry.promote(challenger, serving_model, challenger_mape,
                                                    dt.datetime.now(dt.UTC), training_end=holdout_start,

@@ -3,13 +3,15 @@ flowchart TD
     rt(["retrain trigger from daily_monitoring<br/>7-day MAPE > baseline,<br/>or drift share >= 0.5"]):::mon
     fs[("Feature store<br/>training frame")]:::store
 
-    wk --> hold
+    wk -->|"first re-fetches the load<br/>of 60 to 8 days ago"| hold
     rt --> hold
     hold["holdout = the last 8 weeks<br/>skips if it reaches into the test year,<br/>a comparison ran in the last 20 h,<br/>or it has fewer than 168 hours"]:::pipe
     hold --> fit["fit the challenger on the data before the holdout<br/>settings: tuned.py, else LightGBM defaults"]:::pipe
     fs --> fit
-    fit --> score["score the challenger and @champion_eval<br/>on the same 8 weeks (MAPE)"]:::pipe
-    score --> dec{"challenger MAPE<br/>< champion MAPE?"}
+    fit --> score["score the challenger, @champion_eval<br/>and the baseline on the same 8 weeks (MAPE)"]:::pipe
+    score --> gate{"data gate:<br/>newest 7 days complete,<br/>refit no worse?"}
+    gate -->|"no"| block["register nothing,<br/>the serving model stays,<br/>alert mail"]:::mon
+    gate -->|"yes"| dec{"challenger MAPE<br/>at least 3% lower?"}
     dec -->|"yes: promote"| pro["challenger becomes @champion_eval<br/>refit on all data: @champion, @challenger"]:::pipe
     dec -->|"no: keep"| keep["refit the champion on all data: @champion<br/>refit the challenger on all data: @challenger"]:::pipe
     pro --> reg[("MLflow registry<br/>winterload-load-forecast")]:::store

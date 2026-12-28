@@ -7,7 +7,11 @@ flowchart TD
     rows -- no --> skip3["skip, warn"]
     rows -- yes --> ch["challenger: fit live settings<br/>(tuned.py, or defaults) on data before the holdout"]
     ch --> sc["score challenger on the holdout"]
-    sc --> champ["load @champion_eval<br/>(stops at its own training_end),<br/>score it on the same rows"]
-    champ --> dec{"no champion yet, or<br/>challenger MAPE < champion MAPE?"}
-    dec -->|"yes: promote"| p["register challenger as @champion_eval<br/>(tags holdout_mape, training_end)<br/>refit on all data up to R: @champion, @challenger"]
-    dec -->|"no: keep"| k["refit the champion's settings on all data: @champion<br/>refit the challenger on all data: @challenger"]
+    sc --> champ["load @champion_eval<br/>(stops at its own training_end),<br/>score it and the baseline on the same rows"]
+    champ --> dec{"no champion yet, or<br/>challenger MAPE at least 3% lower?"}
+    dec -->|"yes: promote"| refit["refit the winner's settings on all data up to R"]
+    dec -->|"no: keep"| refit
+    refit --> gate{"data gate: newest 7 days complete,<br/>refit no worse than the winner<br/>on the holdout?"}
+    gate -->|"no"| block["register nothing, the serving version stays<br/>WARNING and alert mail"]
+    gate -->|"yes, promoted"| p["register challenger as @champion_eval<br/>(tags holdout_mape, training_end)<br/>its refit: @champion, @challenger"]
+    gate -->|"yes, kept"| k["the champion's refit: @champion<br/>refit the challenger on all data: @challenger"]

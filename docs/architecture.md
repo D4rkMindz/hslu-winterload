@@ -70,8 +70,9 @@ Locally, `docker compose` runs the same pieces: Kestra, MLflow, SeaweedFS and th
 winterload.darker.dev shows the story, the forecasts and the champion's health to anyone, without a login. The browser
 only talks to the Nuxt server, which forwards `/api/...` to a FastAPI app. That app reads BigQuery through the same
 repositories as the pipelines, with a service account that can only read, and MLflow through the public
-`mlflow.darker.dev` without credentials. Its answers are cached for ten minutes; the edge nginx limits `/api/` to 30
-requests a minute per IP. Google Analytics loads only after the visitor consents.
+`mlflow.darker.dev` without credentials. Its answers are cached for ten minutes. The caches are filled at start and
+every 30 minutes, and an expired read up to 6 hours old is served while it refreshes. The edge nginx limits `/api/` to
+30 requests a minute per IP. Google Analytics loads only after the visitor consents.
 
 ## 4. One day in production
 
@@ -119,13 +120,14 @@ Three relations need a word:
 
 | Source | What | Published | Revised | Checks |
 |---|---|---|---|---|
-| ENTSO-E | Realised Swiss load, hourly, UTC days | hours later, sometimes days | yes, ENTSO-E corrects readings | rows outside 2,000 to 15,000 MW are dropped and logged; a final day (2+ days old) with fewer than 24 hours or a dropped hour fails the task; broken days inside those bounds are dropped on read |
+| ENTSO-E | Realised Swiss load, hourly, UTC days | hours later, sometimes days | yes, ENTSO-E corrects readings, about 3 to 4 weeks later | rows outside 2,000 to 15,000 MW are dropped and logged; a final day (2+ days old) with fewer than 24 hours or a dropped hour fails the task; broken days inside those bounds, stuck readings and spikes included, are dropped on read |
 | Open-Meteo Single Runs | One ECMWF IFS run per target day: 18 UTC of D-2 (12 UTC before 2024-08-06) | about 6h after the run | never | a final day needs 4 cities x its local hours |
 | Open-Meteo Historical Forecast / Archive | ECMWF short-lead weather and ERA5 reanalysis, both in `weather_measurements` | ERA5 lags by days (empty rows until then) | ERA5 fills in, hence `-f` | scores the weather forecasts in the notebooks, never a model input |
 
 Every backfill writes one day at a time. A day is one partition (BigQuery, `backfill_day`) or one Parquet file (S3),
 and writing it again replaces it in one step. So a backfill can stop and resume, and re-fetching the last 7 days
-every morning is safe. A failing day is retried twice, 30 s apart, then rejected; the task fails and Kestra mails.
+every morning is safe. `weekly_training` also re-fetches the load of 60 to 8 days ago, because of the late
+corrections, and a forced re-fetch logs days that changed by more than 1%. A failing day is retried twice, 30 s apart, then rejected; the task fails and Kestra mails.
 
 The weather run choice is the subtle part. On 2026-10-31, Open-Meteo published the 00 UTC run at 06:51 UTC, which
 misses 08:00 Zurich in summer (06:00 UTC). The 18 UTC run of D-2 is always out by about 00:30 UTC. The forecast
@@ -158,8 +160,9 @@ rule above already fixes what was known when.
 ![What is known at the issue time](media/diagrams/issue_time.svg)
 
 The 24h lag would be the hour on D-1, which is not published at 08:00 on D-1, so the shortest lag is 48h. At 07:00
-even the 48h lag of D's evening hours is sometimes missing; inference then skips those hours, fails the run with an
-alert mail, and a rerun later fills them.
+even the 48h lag of D's evening hours is sometimes missing. Inference then takes the load of one to four weeks earlier
+and logs a warning. It skips an hour only if those readings or the weather are missing too, fails the run with an
+alert mail, and a rerun later fills it. Training has no such fallback.
 
 ## 7. Time splits: what may see what
 
@@ -181,7 +184,8 @@ stage logs that it skipped.
 
 ## 8. Experiments and lifecycle, step by step
 
-Every run logs to MLflow (ml.darker.dev) with the image's commit as tag `git_sha`, the parameters, the metrics and
+Every run logs to MLflow (ml.darker.dev) with the commit of its code as tag `git_sha` (from the image, else from git
+with `-dirty` for changed tracked files), the parameters, the metrics and
 the schema and digest of each data frame it used (`DATASET_INPUT` in the ERM). The rows stay in the store.
 
 | Experiment | Run | Params | Metrics | Tags, artifacts |
@@ -189,7 +193,7 @@ the schema and digest of each data frame it used (`DATASET_INPUT` in the ERM). T
 | `winterload/studies` | one per study variant | `study`, variant settings | `mean_mape`, `mean_mae`, per-season MAPEs | |
 | `winterload/tuning` | `tuning` (parent) | `mode`, `trials`, `seed`, `fold_count`, history range, `best_*`, `best_trial` | `baseline_fold_*_mape`, `preliminary_validation_mape`, `target_mape`, `best_fold_mape`, `validation_mape`, trial counts | `gate_passed`; `tuned_settings.py` |
 | `winterload/tuning` | `trial-NNN` (nested) | the trial's 9 settings, `trial` | `fold_0..5_mape`, `mean_fold_mape` or `mean_fold_mape_so_far` | `state` complete/pruned, `pruned_after_folds` |
-| `winterload/training` | `champion_challenger` | `reference_date`, `holdout_start`, `promoted`, `settings_source`, LightGBM params | `champion_mape`, `challenger_mape`, `holdout_rows` | registered model versions |
+| `winterload/training` | `champion_challenger` | `reference_date`, `holdout_start`, `promoted`, `settings_source`, LightGBM params | `champion_mape`, `challenger_mape`, `baseline_mape`, `refit_in_sample_mape`, `holdout_rows` | `data_gate`, `serving_train_sha256`; `training_data/serving_train.parquet`; registered model versions |
 | `winterload/training` | `final_test` | `tuning_run_id`, `train_rows`, `test_rows`, settings | `test_mape`, `test_mae`, `baseline_test_*`, `target_test_mape` | `target_met`, `validation_gate_met`; `test_mape_by_month.json`, the model |
 | `winterload/monitoring` | `retrain_monitor` | `reference_date`, `rows`, `retrain`, `mape_trigger`, `drift_trigger`, `retrain_reason` | `model_mape_7d`, `baseline_mape_7d`, `threshold_mape_7d`, `drift_share` | |
 | `winterload/monitoring` | `drift_report` | windows, reference kind, `method.<column>` | `drift_share`, `score.<column>`, `drifted.<column>` | `drift_detected`; `drift_report.html`, `drift_report.json` |
@@ -235,8 +239,14 @@ that the committed settings come from a run that scored the gate, and records wh
 ![Champion/challenger](media/diagrams/champion_challenger.svg)
 
 The champion is scored through `@champion_eval`, a copy that stopped at its own cutoff, so it never scores hours it
-trained on. A tie keeps the champion. The serving copy (`@champion`) is refit on all data each time, so a kept
-champion still learns the latest weeks.
+trained on. The challenger must be 3% better, relative to the champion (`MIN_IMPROVEMENT`); anything closer keeps the
+champion. The serving copy (`@champion`) is refit on all data each time, so a kept champion still learns the latest
+weeks. The seasonal-naive baseline is scored on the same holdout (`baseline_mape`).
+
+The data gate (`forecast/lifecycle/data_gate.py`) blocks a run if a final day of the last 7 days misses more than 3
+hours (a rejected day counts as missing), or the refit scores worse on the holdout than the winner. Then nothing is
+registered, the serving version stays, the run is tagged `data_gate=blocked`, and the execution ends in `WARNING` and
+mails. A blocked run does not stop a retry within 20 hours.
 
 ### 8.5 Daily monitoring and the retrain triggers
 
@@ -245,7 +255,7 @@ champion still learns the latest weeks.
 Why the ratio 1.0: the baseline's MAPE moves between 4.6% and 10.8% by month, so a fixed threshold means something
 different in each season. Ratio 0.9 fired on the summer average of the replayed season; 1.0 fires only when the
 model loses to the baseline (MS2 point B1, `notebooks/backtest/replay.ipynb`). A retrain that doesn't help changes
-nothing, because champion/challenger only promotes a better challenger.
+nothing, because champion/challenger only promotes a challenger that is 3% better.
 
 ### 8.6 Model lifecycle
 
@@ -354,7 +364,8 @@ held-out year); embed it here then.
 | Models scored on different hours | champion and challenger score the same holdout frame; monitoring drops hours without all three values | `champion_challenger`, `retrain_monitor` | `test_retrain_monitor.py` |
 | A manual rerun improving the live score | monitoring reads only `run_type = scheduled` | `ForecastRepository.scheduled` | `test_forecast.py` |
 | Broken source readings | 2,000 to 15,000 MW, at ingestion and again on every read | `completeness.implausible_load`, `LoadRepository` | `test_completeness.py`, `test_load.py` |
-| Broken days inside the bounds (from November 2026) | on read, whole days: the day's load outside 0.7 to 1.3 of the same hours a year earlier, an hour below 0.55 of it, or an hour-to-hour jump above 50%; public holidays exempt | `completeness.implausible_days`, `LoadRepository` | `test_completeness.py`, `test_load.py` |
+| Broken days inside the bounds (from November 2026) | on read, whole days: the day's load outside 0.7 to 1.3 of the same hours a year earlier, an hour below 0.55 of it, or an hour-to-hour jump above 50%; public holidays exempt from these. A run of 4 or more equal hours (`STUCK_HOURS`) or an hour more than 2,000 MW away from both neighbours (`MAX_SPIKE_MW`) rejects the day, holidays included | `completeness.implausible_days`, `LoadRepository` | `test_completeness.py`, `test_load.py` |
+| A broken newest load reaching the served model | data gate: nothing registered, serving version stays | `lifecycle/data_gate`, `champion_challenger` | `test_data_gate.py` |
 | Data access that bypasses the rules | only `repository/` reads stores; notebooks never call APIs or read CSVs | `tests/test_architecture.py` | itself |
 
 ## 11. Code layout
@@ -379,8 +390,8 @@ and logs the result.
 `schedule.png`. Every Kestra execution since 2026-11-06 is listed with its state; `missing_runs.csv` lists the
 scheduled runs that didn't happen.
 
-**How do I reproduce a number?** Each MLflow run carries the image commit (`git_sha`), its parameters and the
-digest of each data frame. Check out the commit and run the same stage with the same reference date, e.g.
+**How do I reproduce a number?** Each MLflow run carries the code commit (`git_sha`), its parameters and the
+digest of each data frame. A comparison also stores the rows of the serving model with their SHA-256. Check out the commit and run the same stage with the same reference date, e.g.
 `uv run winterload -p training` with a fixed `reference_date`, against a copy of the store (`make dev-data`).
 
 **Why train only from 2024-03-16 when the load goes back to 2022?** The Single Runs archive starts on 2024-03-14.
@@ -403,11 +414,14 @@ folds before the test year. The seasonal-naive baseline shows the same gap: 23 t
 27.11 to 03.12, against 8.7% on the folds (chart `monitoring.png`; these runs scored `@champion_eval` directly,
 see the caption there). A gap the baseline shares points at the live load
 data more than at the model. On 14.12 it was traced to the source again: from 03.11 whole days run 30% low or up to
-80% high inside the bounds, with hours of 2,000 to 4,000 MW and up to 13,300 MW, and Energy-Charts shows the same.
+80% high inside the bounds, with hours of 2,000 to 4,000 MW and up to 13,300 MW. On 14.12.2026 Energy-Charts showed
+the same values. By 28.12.2026 both sources had corrected October and November, see
+[load_sources.md](load_sources.md).
 14 of the 82 live days to 13.12 are broken; the test year has none. Since then `completeness.implausible_days`
-drops such days on every read (whole days, against the same hours a year earlier, public holidays exempt).
+drops such days on every read (whole days, against the same hours a year earlier, public holidays exempt; stuck runs
+and spikes reject a day on holidays too).
 
-**Why does a challenger with tuned settings only replace the champion if it wins?** The tuned settings won on the
+**Why does a challenger with tuned settings only replace the champion if it wins by 3%?** The tuned settings won on the
 folds before the test year, not necessarily on the current season. The holdout decides on the hours that matter now.
 
 **Why is drift compared with the champion's training data and not with last year?** The same weeks last year lie in

@@ -1,0 +1,90 @@
+\documentclass[10pt,a4paper]{article}
+
+% MS4 summary. Compile to docs/ms4_summary.pdf, max. 2 pages.
+
+\usepackage[a4paper,margin=1.7cm,top=1.4cm,bottom=1.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=1.1em,topsep=1pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\pagestyle{empty}
+\hypersetup{pdftitle={MS4 Summary - WinterLoad},pdfauthor={Björn Pfoster}}
+
+% an open number, filled after the production runs
+\renewcommand{\fill}[1]{\textbf{[FILL: #1]}}
+% label, title, status, commit
+\newcommand{\point}[4]{\textbf{#1 \textperiodcentered{} #2 \textperiodcentered{} #3}\if\relax\detokenize{#4}\relax\else{} (\texttt{#4})\fi.}
+
+\begin{document}
+\small
+
+{\raggedright\Large\bfseries MS4 Summary \textperiodcentered{} WinterLoad: Day-Ahead Forecasting of Swiss Electricity Demand\par}
+\vspace{2pt}
+Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https://github.com/D4rkMindz/hslu-winterload}
+
+\section{What changed since MS3}
+\begin{itemize}
+  \item \textbf{A public site without a login,} \url{https://winterload.darker.dev}: forecast with what-if, forecast
+        against actual load, model and drift, runs (\texttt{b4424b1}, \texttt{38e173b}).
+  \item \textbf{The load data caused the high live error, not the model.} ENTSO-E corrects the load 3 to 4 weeks later,
+        and the pipeline re-fetched only 7 days. Same-hour-last-week error of the stored load against ENTSO-E's corrected
+        data: 15.7\% against 5.9\% for 01.--15.11., 25.3\% against 6.8\% for 16.--30.11. Weekly training now re-fetches
+        60 days (\path{docs/load_sources.md}, \texttt{bf1983b}).
+  \item \textbf{Missing lags.} The champion had no forecast for 15., 17., 19. and 21.12., because the load of 12. and
+        14.12. was missing. With the fallback to an earlier week all four days get 24 hours (\texttt{b202f1f}).
+  \item \textbf{Alerts.} Every flow mails, and a skipped check ends in \texttt{WARNING} (\texttt{251ad54}).
+  \item \textbf{Load gaps} of up to 3 hours are interpolated for the lags (\texttt{f21ca09}).
+  \item \textbf{Final test,} run once on \fill{date}: MAPE \fill{x} against the target 5.12\%, baseline \fill{x}.
+  \item \textbf{Live since:} \fill{n} scheduled forecast runs, 7-day MAPE champion \fill{x}, baseline \fill{x}.
+  \item \textbf{Commit hashes.} Commit messages were edited on 28.12.2026, so hashes in the MS2 and MS3 summaries
+        changed. \path{docs/runs/commit_map.csv} translates them.
+\end{itemize}
+
+\section{Response to MS3 reviews}
+
+Paths start in \path{src/winterload/} unless they begin with \path{docs}, \path{tests}, \path{docker}, \path{web} or \path{.github}.
+
+\textbf{B3 \textperiodcentered{} Changed.} The baseline is logged on the same holdout. Energy-Charts and ENTSO-E both
+corrected November and still differ by 9 to 11\% in clean weeks, so ENTSO-E stays the label. Holdout after the
+re-fetch: champion \fill{x}, challenger \fill{x}, baseline \fill{x}. Both points were settled before the final test.
+(\texttt{bf1983b}, \path{pipeline/training/champion_challenger.py}, \path{docs/load_sources.md})
+
+\textbf{A1 \textperiodcentered{} Changed.} The hour count, stuck runs and spikes reject the day, and the data gate keeps
+the serving version and mails. 17.11.2026, with its lone 13\,824\,MW hour, is rejected and is a test case. On the stored
+data the gate would have blocked 7 of the 9 Mondays from 02.11. to 28.12. (\texttt{4062d73}, \texttt{bf1983b},
+\path{tests/forecast/features/test_completeness.py})
+
+\textbf{B2 \textperiodcentered{} Changed.} Every run logs its image commit, monitoring checks it against \texttt{main},
+and a red CI on \texttt{main} opens an issue. (\texttt{1d69d5c}, \texttt{848f0d9},
+\path{pipeline/monitoring/image_check.py}, \path{.github/workflows/ci.yml})
+
+\textbf{B1 \textperiodcentered{} Changed.} The drift reference is the same weeks of the training years, and the calendar
+columns are out. The window of 19.11. again: share \fill{x} instead of 83\%. (\texttt{ac137eb},
+\path{forecast/evaluation/drift.py})
+
+\textbf{A2 \textperiodcentered{} Changed.} The commit comes from git, and a model without one is refused. Correction: the
+MS3 summary said run \texttt{c60040bc} was logged with its commit. It carries \texttt{local}, like 124 of the 258
+exported runs. (\texttt{f7d3ae6}, \path{repository/factory.py})
+
+\textbf{E1 \textperiodcentered{} Changed.} A skipped check ends in \texttt{WARNING}, and every flow mails.
+(\texttt{251ad54}, \path{docker/kestra/files/flows/})
+
+\textbf{E2 \textperiodcentered{} Changed.} Each comparison stores the rows of the serving model with their SHA-256.
+(\texttt{f7d3ae6}, \texttt{bf1983b}, \path{repository/champion.py})
+
+\textbf{E3 \textperiodcentered{} Changed.} The challenger must be 3\% better. 13.03\% against 13.31\% would now keep the
+champion. (\texttt{aa37d2e}, \path{forecast/lifecycle/promotion.py})
+
+\textbf{E4 \textperiodcentered{} Partly.} The site opens without a login. I asked the lecturers on \fill{date}.
+(\texttt{38e173b}, \path{web/})
+
+\end{document}

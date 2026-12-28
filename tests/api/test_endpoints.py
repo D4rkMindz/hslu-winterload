@@ -1,8 +1,10 @@
 import datetime as dt
 
+import pandas as pd
 import pytest
 from mlflow.exceptions import MlflowException
 
+from winterload.api import data
 from winterload.repository.champion import TrackingUnavailable
 
 TODAY, TOMORROW = dt.date(2026, 12, 9), dt.date(2026, 12, 10)
@@ -97,6 +99,23 @@ def test_runs_shape_newest_first_and_filter(env):
     only = env.client.get("/api/runs", params={"run_type": "manual"}).json()["runs"]
     assert [r["id"] for r in only] == ["r1"]
     assert env.client.get("/api/runs", params={"run_type": "x"}).status_code == 422
+
+
+@pytest.mark.parametrize(("run_type", "skipped"), [("scheduled", 24), ("manual", 0)])
+def test_only_a_scheduled_run_owes_the_champion_every_hour(env, monkeypatch, run_type, skipped):
+    stamps = pd.date_range("2026-12-09 23:00", periods=24, freq="h", tz="UTC")  # the local day TOMORROW
+    written = pd.DataFrame({"prediction_time": stamps, "model_role": "baseline", "model_id": "seasonal_naive_168h",
+                            "result": 1.0, "run_id": "r3", "started_at": pd.Timestamp("2026-12-09 07:00", tz="UTC"),
+                            "run_type": run_type})
+    run = pd.DataFrame([{"id": "r3", "started_at": pd.Timestamp("2026-12-09 07:00", tz="UTC"),
+                         "completed_at": pd.Timestamp("2026-12-09 07:01", tz="UTC"), "target_day": TOMORROW,
+                         "run_type": run_type, "kestra_execution_id": None,
+                         "rows_champion": 0, "rows_challenger": 0, "rows_baseline": 24}])
+    monkeypatch.setattr(data.ForecastRepository, "rows", lambda self, start, end: written)
+    monkeypatch.setattr(data.ForecastRepository, "runs", lambda self, start, end: run)
+    assert env.client.get("/api/runs").json()["runs"][0]["skipped_hours"] == skipped
+    last_run = env.client.get("/api/overview/kpis").json()["freshness"]["last_run"]
+    assert last_run["id"] == "r3" and len(last_run["skipped_hours"]) == skipped
 
 
 def test_story_shape(env):

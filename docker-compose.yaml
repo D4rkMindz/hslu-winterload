@@ -6,7 +6,10 @@ include:
 
 services:
   winterload:
-    build: .
+    build:
+      context: .
+      args:
+        GIT_SHA: "${GIT_SHA:-local}"
     image: winterload
     container_name: winterload
     restart: "no" # run only on command (controlled by kestra)

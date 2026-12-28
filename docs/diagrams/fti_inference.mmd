@@ -4,7 +4,7 @@ flowchart TB
     reg[("MLflow registry")]:::store
 
     k --> frame
-    fs -->|"load D-8 to D-1,<br/>weather D-1 to D+1"| frame["inference frame<br/>same features as training"]:::pipe
+    fs -->|"load D-36 to D-1,<br/>weather D-1 to D+1"| frame["inference frame<br/>same features as training,<br/>a missing load lag takes the load<br/>of one to four weeks earlier"]:::pipe
     frame --> roles
     reg -->|"@champion, @challenger"| roles["for each model: champion, challenger,<br/>seasonal-naive baseline (load one week earlier)"]:::pipe
     roles --> hours{"all inputs<br/>for the hour?"}
