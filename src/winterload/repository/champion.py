@@ -8,10 +8,13 @@ proxy in front of it on atc.darker.dev and note.darker.dev.
 
 import contextlib
 import datetime as dt
+import hashlib
 import json
 import sys
+import tempfile
 import warnings
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import mlflow
@@ -46,6 +49,9 @@ GIT_SHA_TAG = "git_sha"
 SOURCE_COMMIT_TAG = "mlflow.source.git.commit"
 # On champion_eval versions: the end of the data it trained on, the drift report's reference
 TRAINING_END_TAG = "training_end"
+# On comparison runs: whether the data gate let the run register a model
+DATA_GATE_TAG = "data_gate"
+DATA_GATE_BLOCKED = "blocked"
 
 
 class TrackingUnavailable(StageError):
@@ -58,6 +64,10 @@ class RunNotFound(StageError):
 
 class ModelNotRegistered(StageError):
     """The registry holds no model under that alias yet."""
+
+
+class UntraceableModel(StageError):
+    """A model would be registered without the commit of its code."""
 
 
 @dataclass(frozen=True)
@@ -98,7 +108,7 @@ class ChampionRepository:
             mlflow.set_experiment(experiment)
         tags = {GIT_SHA_TAG: self._git_sha}
         if self._git_sha != "local":
-            tags[SOURCE_COMMIT_TAG] = self._git_sha
+            tags[SOURCE_COMMIT_TAG] = self._git_sha.removesuffix("-dirty")
         return mlflow.start_run(run_name=name, nested=nested, tags=tags)
 
     @staticmethod
@@ -127,6 +137,17 @@ class ChampionRepository:
     def log_artifact(self, local_path: str) -> None:
         mlflow.log_artifact(local_path)
 
+    def log_training_data(self, frame: pd.DataFrame, name: str) -> str:
+        """Stores the exact rows a model was fit on with the run, so a later forced backfill can't change what the
+        model saw (MS3 review E2). Returns the file's SHA-256 and tags the run with it."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / f"{name}.parquet"
+            frame.to_parquet(path, index=False)
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            mlflow.log_artifact(str(path), "training_data")
+        self.tag({f"{name}_sha256": digest})
+        return digest
+
     def log_unregistered_model(self, model: PreliminaryModel, name: str) -> None:
         mlflow.lightgbm.log_model(model.estimator, name=name, serialization_format="skops",
                                   skops_trusted_types=SKOPS_TRUSTED_TYPES)
@@ -142,7 +163,8 @@ class ChampionRepository:
                           tags=dict(run.data.tags))
 
     def finished_run_since(self, name: str, experiment: str, since: dt.datetime) -> str | None:
-        """The ID of a finished run called `name` that started at or after `since`, or None."""
+        """The ID of the newest finished run called `name` that started at or after `since`, or None. A run whose data
+        gate blocked does not count, so a retry with repaired data still compares."""
         found = self._client.get_experiment_by_name(experiment)
         if found is None:
             return None
@@ -150,9 +172,10 @@ class ChampionRepository:
             [found.experiment_id],
             filter_string=f"attributes.run_name = '{name}' AND attributes.status = 'FINISHED' "
                           f"AND attributes.start_time >= {int(since.timestamp() * 1000)}",
-            max_results=1,
+            max_results=20, order_by=["attributes.start_time DESC"],
         )
-        return runs[0].info.run_id if runs else None
+        # Filtered here: MLflow's `!=` on a tag also drops the runs that lack the tag, as all older runs do.
+        return next((run.info.run_id for run in runs if run.data.tags.get(DATA_GATE_TAG) != DATA_GATE_BLOCKED), None)
 
     def runs_since(self, experiment: str, since: dt.datetime) -> pd.DataFrame:
         """Every run of `experiment` that started at or after `since`. Empty if the experiment does not exist."""
@@ -294,6 +317,10 @@ class ChampionRepository:
         return PreliminaryModel.from_estimator(estimator), f"{REGISTERED_MODEL_NAME}/{version.version}"
 
     def _register(self, model: PreliminaryModel, name: str) -> str:
+        if self._git_sha == "local":
+            raise UntraceableModel(
+                f"Refusing to register {REGISTERED_MODEL_NAME}: the code version is unknown (GIT_SHA is 'local' and "
+                "there is no git checkout). Build the image with `make build`, or run from a clone.")
         # MLflow prints its registration notices ("Created version '3' ...") straight to sys.stderr, not through
         # logging, so Kestra would show them as errors. Logging handlers keep the stderr they were created with.
         with contextlib.redirect_stderr(sys.stdout):
