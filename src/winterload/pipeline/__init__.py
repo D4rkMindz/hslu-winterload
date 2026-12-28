@@ -133,4 +133,5 @@ def main() -> None:
     # -p only accepts STAGE_NAMES, so a stage missing there could never be selected.
     assert list(stages) == STAGE_NAMES, "STAGE_NAMES is out of sync with the stages above"
     selected = args.pipeline or DEFAULT_STAGE_ORDER
+    logger.info("winterload %s runs %s", settings.git_sha, ", ".join(selected))
     run_all([stages[name] for name in selected])
