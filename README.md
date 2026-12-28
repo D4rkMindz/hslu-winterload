@@ -79,7 +79,8 @@ uv run winterload -p inference --model champion --model baseline
 - A backfill ends with exit code 1 if it rejects a day, for example because the source has missing hours. The other
   days are stored, so go on with the next command.
 - The first `training` run has no champion yet, so its model becomes the champion.
-- `inference` forecasts tomorrow. It skips hours with missing inputs and then ends with exit code 1.
+- `inference` forecasts tomorrow. A missing load lag takes the load of an earlier week. It skips hours whose inputs
+  are still missing and then ends with exit code 1.
 
 The same steps run on a schedule in Kestra. Its tasks use the local `winterload` image, so run `make build` after you
 change the code. Details are in [Infrastructure](#infrastructure), [Orchestrator](#orchestrator) and
@@ -99,7 +100,8 @@ falls behind the baseline or the inputs drift. The diagram at the top shows how 
 The `features` task of `daily_forecast` runs at 07:00 and fetches the last 7 days from ENTSO-E and Open-Meteo again.
 Every backfill checks a day and replaces it as a whole, so running one twice is safe. The weather forecast backfill
 keeps the days it already holds. The load and the weather measurements are forced (`-f`), so hours that arrive late or
-get revised replace the stored ones.
+get revised replace the stored ones. ENTSO-E also corrects the load about 3 to 4 weeks later, so `weekly_training`
+first re-fetches the load of 60 to 8 days ago (task `refetch_load`).
 
 ![Feature pipeline](docs/media/diagrams/fti_feature.svg)
 
@@ -107,7 +109,8 @@ get revised replace the stored ones.
 
 `weekly_training` compares a challenger with the champion every Monday at 06:00, and monitoring starts the same
 comparison when the 7-day MAPE is worse than the seasonal-naive baseline or at least half the inputs drift. The
-challenger has to beat the champion on the same last 8 weeks to be promoted. Tuning and the final test run by hand:
+challenger has to be 3% better than the champion on the same last 8 weeks to be promoted. If the newest load or the
+refit fails the data gate, nothing is registered and the serving model stays. Tuning and the final test run by hand:
 tuned settings reach the live model only through a committed `tuned.py`.
 
 ![Training pipeline](docs/media/diagrams/fti_training.svg)
@@ -115,9 +118,10 @@ tuned settings reach the live model only through a committed `tuned.py`.
 ## Inference pipeline
 
 The `inference` task of `daily_forecast` runs right after the features and forecasts the 24 hours of tomorrow with the
-champion, the challenger and the baseline, before the 08:00 issue time. A model that fails or an hour with missing
-inputs doesn't stop the rest: the other rows are stored, the run exits with an error, the flow mails an alert (if SMTP
-is set), and a rerun adds what is missing.
+champion, the challenger and the baseline, before the 08:00 issue time. A missing load lag takes the load of one to
+four weeks earlier and logs a warning. A model that fails or an hour with missing inputs doesn't stop the rest: the
+other rows are stored, the run exits with an error, the flow mails an alert (if SMTP is set), and a rerun adds what is
+missing.
 
 ![Inference pipeline](docs/media/diagrams/fti_inference.svg)
 
@@ -279,8 +283,9 @@ MLFLOW_TRACKING_USERNAME=<your MLflow username>
 MLFLOW_TRACKING_PASSWORD=<personal access token from the MLflow UI>
 ```
 
-Each stage logs to its own experiment, and every run carries the commit of the image (tag `git_sha`, `local` for a local
-build):
+Each stage logs to its own experiment, and every run carries the commit of its code (tag `git_sha`). Outside an image it
+comes from git, with `-dirty` when tracked files changed. A model whose code version is unknown (`local`) is not
+registered:
 
 | Experiment | Runs |
 |---|---|
@@ -316,7 +321,7 @@ the UI land in the same folder:
 |---|---|---|
 | `daily_forecast` | Daily 07:00 | The three feature backfills over the last 7 days, then `-p inference` for tomorrow with champion, challenger and baseline |
 | `daily_monitoring` | Daily 08:00 | `-p monitoring`: retrain triggers (MAPE and drift), publication delays |
-| `weekly_training` | Mondays 06:00 | `-p training`: champion/challenger |
+| `weekly_training` | Mondays 06:00 | Re-fetch of the load of 60 to 8 days ago, then `-p training`: champion/challenger |
 | `tuning` | Manual only | `-p training.tuning --trials <trials>` |
 | `final_test` | Manual only | `-p training.final_test`, once |
 
@@ -324,7 +329,7 @@ All training runs through these flows; `uv run winterload -p ...` runs the same 
 
 `daily_forecast` fetches the weather forecasts up to tomorrow, the day the 08:00 forecast is for. It re-fetches the load and the
 weather measurements up to yesterday with `-f`, because ENTSO-E revises the load and ERA5 lags by days. After downtime, run it
-by hand with a larger `lookback_days`.
+by hand with a larger `lookback_days`. A forced re-fetch logs days that changed by more than 1%.
 
 Each task starts a container from the local `winterload` image, so run `make build` after changing the code. These containers
 get no `.env` file. `docker/kestra/docker-compose.yaml` passes the settings to Kestra as `ENV_*` variables, from `.env` and
@@ -350,8 +355,9 @@ ml.darker.dev.
 
 `daily_forecast` mails `ALERT_MAIL_TO` when a task fails or inference skipped hours, so you know to run it again once
 the data is published. `weekly_training`, `daily_monitoring`, and the manual `tuning` and `final_test` mail when they
-fail. `daily_monitoring` also ends in `WARNING` instead of green, and mails, when a check could not run: too few
-scored hours for the 7-day MAPE, too short a drift reference, or a source the publication probe could not reach. The
+fail. `daily_monitoring` also ends in `WARNING` instead of green, and mails, when a check could not run (too few
+scored hours for the 7-day MAPE, too short a drift reference, or a source the publication probe could not reach) or
+when the image is behind `main`. `weekly_training` ends in `WARNING` and mails when the data gate blocks a model. The
 mail is optional: with `SMTP_HOST` empty in `.env` the flows send none and run the same. Set `SMTP_HOST`, `SMTP_PORT`
 (SMTPS, default 465), `SMTP_USERNAME`, `SMTP_PASSWORD`, `ALERT_MAIL_FROM` and `ALERT_MAIL_TO` in `.env`, then `make
 up`.
@@ -374,8 +380,9 @@ default run, because it runs on its own daily schedule:
 uv run winterload -p monitoring
 ```
 
-It has two steps. `retrain_monitor` scores the model and the seasonal-naive baseline on the last 7 days, and measures the
-drift of the same days with Evidently (`drift_report`). It runs champion/challenger when the model's MAPE exceeds the
+Every run logs the commit of its image. `image_check` asks GitHub for the oldest commit on `main` that the image lacks,
+and ends in `WARNING` if that commit is older than a day. `retrain_monitor` scores the model and the seasonal-naive
+baseline on the last 7 days, and measures the drift of the same days with Evidently (`drift_report`). It runs champion/challenger when the model's MAPE exceeds the
 baseline's, or when at least half of the monitored columns (target, load lags, weather) drifted. Until the final test
 the drift reference is the same weeks of every year `champion_eval` trained on, afterwards the same weeks one year earlier:
 before that, those weeks lie in the closed test year. `publication_probe` appends how late the load and weather sources publish to the result
@@ -389,7 +396,7 @@ The same retraining in plain words:
 
 | Stage | What it does |
 |---|---|
-| `-p training` | champion/challenger: the challenger trains up to 8 weeks ago, both models score those 8 weeks, the winner refits on all data. Skips if another comparison finished in the last 20 hours. |
+| `-p training` | champion/challenger: the challenger trains up to 8 weeks ago, both models score those 8 weeks, the winner refits on all data. The challenger must be 3% better, relative to the champion. The seasonal-naive baseline is scored on the same holdout (`baseline_mape`). The data gate registers nothing if a final day of the last 7 days misses more than 3 load hours (a rejected day counts as missing) or the refit scores worse on the holdout than the winner: the run is tagged `data_gate=blocked`. Each run stores the rows of the serving model (`training_data/serving_train.parquet`) with their SHA-256. Skips if another comparison finished in the last 20 hours; a blocked run does not count. |
 | `-p training.tuning --trials 100` | Optuna (TPE, seed 42, median pruning) over the LightGBM settings. Each trial scores six chronological 8-week folds. Before the final test: the folds lie in TRAIN, the run first scores the default model on VALIDATION (the 10% target) and then the best trial once (the gate). Afterwards: the newest folds before the champion/challenger holdout, no gate. |
 | `-p training.final_test` | The one read of the test year: checks the committed tuning run in MLflow, fits on TRAIN and VALIDATION, scores the year against the baseline (target MAPE <= 5.12%). |
 
@@ -408,8 +415,9 @@ uv run winterload -p inference --target-day 2026-11-27 --model champion --model 
 
 `--target-day` defaults to tomorrow in Zurich, `--model` to `champion`. The stage forecasts every hour of that local day
 (23, 24 or 25) with each model: `champion` and `challenger` are aliases in the model registry, `baseline` is the load one
-week earlier. An hour whose inputs are missing gets skipped and logged as a warning; at 07:00 the 48h load lag of the
-evening hours is often not published yet. A model that fails to load doesn't stop the others. Either one ends the stage
+week earlier. At 07:00 the 48h load lag of the evening hours is often not published yet. A missing load lag takes the
+load of one to four weeks earlier and logs a warning; training has no such fallback. An hour gets skipped only if those
+readings or the weather are missing too. A model that fails to load doesn't stop the others. Either one ends the stage
 with exit code 1, and the forecasts it could make are stored. Run it again later to fill the gaps.
 
 Runs only append, to two tables in the offline storage (BigQuery: dataset `winterload`):
@@ -475,6 +483,9 @@ The API (same paths under Nuxt; times in Europe/Zurich, load in MW, MAPE as a fr
 | `GET /api/story` | the numbers of the landing page |
 | `GET /healthz` | health check (FastAPI only) |
 
+The API fills its caches at start and every 30 minutes. An expired read up to 6 hours old is served while it
+refreshes.
+
 Bad parameters give 422, a source that is down gives 503 `{"error": ..., "source": ...}`. The site never shows the test
 year: the Overview starts on 2026-09-23 (at most 92 days), forecast days on 2026-09-24, both derived from
 `forecast/evaluation/splits.py`.
@@ -487,7 +498,7 @@ make lint   # uv run ruff check .
 ```
 
 `.github/workflows/ci.yml` runs both on every pull request and push to `main`, plus lint, tests and build of `web/` and a build of all images. `publish-image.yml` publishes the image for
-atc only after CI passed on `main`.
+atc only after CI passed on `main`. When CI fails on `main`, it opens a GitHub issue.
 
 The image idles (`sleep infinity`) so that `docker compose up` starts no pipeline. To run one stage in it, pass the CLI as
 the command, the same way the Kestra flows do:

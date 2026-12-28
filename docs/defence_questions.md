@@ -4,7 +4,7 @@ Hard questions on WinterLoad, grouped by topic. Each has a short answer with the
 one, the weak spot to admit before someone else finds it. The slides in `docs/media/slides/` go with them; the
 table at the end maps questions to slides.
 
-Sources: `docs/proposal.pdf` (v2), `docs/ms3_summary.tex`, `data/review-01-feedback.md`, the code as of 14.12.2026.
+Sources: `docs/proposal.pdf` (v2), `docs/ms3_summary.tex`, `data/review-01-feedback.md`, the code as of 28.12.2026.
 Every model and score in one place: [model_results.md](model_results.md).
 
 ## 1. Problem and success target
@@ -132,11 +132,12 @@ heating-degree term adds nothing a tree can't do, and the feature study measured
 
 ### 4.1 On 03.12 the challenger won 13.03% against 13.31%. Is that a real difference?
 
-Probably not. There is no significance test: 0.28 points on one 8-week holdout is noise-sized, and a tie keeps the
-champion only when the numbers are exactly equal.
+Probably not: 0.28 points on one 8-week holdout is noise-sized. Solved since: the challenger must now be 3% better,
+relative to the champion (`MIN_IMPROVEMENT` in `src/winterload/forecast/lifecycle/promotion.py`), so this result would
+keep the champion.
 
 **Weak spot:** that holdout was full of broken source days (see 5.1), so both numbers measure the data more than the
-models. A Diebold-Mariano test or a minimum margin would fix the decision rule.
+models. The margin is a choice, and there is still no significance test (Diebold-Mariano).
 
 ### 4.1b Live, the champion and the challenger give the same forecast. What does the challenger do?
 
@@ -150,7 +151,7 @@ checked; look at the registry aliases before the defence.
 Weekly on Monday, plus a trigger: the 7-day MAPE above the baseline's (ratio 1.0), or at least half of the monitored
 columns drifted. The ratio 1.0 replaced 0.9, which fired on the summer average of the replay; 1.0 fires only when the
 model loses to the baseline, as in the replayed July week (5.85% against 5.49%). Champion/challenger only promotes a
-better model, so a needless retrain costs compute, not quality.
+model that is 3% better, so a needless retrain costs compute, not quality.
 
 ### 4.3 Your drift share went from 75% to 92% in a day. What is drifting? *(slide 13)*
 
@@ -165,11 +166,11 @@ and the result moves with one year's weather.
 ### 4.4 What happens if a scheduled run fails?
 
 A rejected or incomplete final day ends the task with exit code 1 and an alert mail. There is no catch-up by design: the
-next day re-fetches the last 7 days. Inference writes the forecast rows first and the run row last, so a failed run
+next day re-fetches the last 7 days, and `weekly_training` re-fetches 60 to 8 days ago. Inference writes the forecast rows first and the run row last, so a failed run
 leaves no half run, and a rerun adds what is missing.
 
-**Weak spot:** in MS3, a monitoring run that skipped its check (too few hours) still ended green. MS4 promised
-`WARNING`; check that it is in before the defence.
+Solved since MS3: a monitoring run that skips its check ends in `WARNING` and mails
+(`docker/kestra/files/flows/main_winterload_daily_monitoring.yml`).
 
 ## 5. Data quality
 
@@ -179,19 +180,25 @@ The source is. On 16–17.11 the load stuck at 24,781 MW, then at 672 MW; the 2,
 03.11 whole days run 30% low or up to 80% high inside the bounds. On 14.12.2026 Energy-Charts showed the same values.
 By 28.12.2026 both sources had corrected October and November, see [load_sources.md](load_sources.md). The new check
 drops 14 of 82 live days, 3 of 631 training days and none in the test year.
+Stuck runs and spikes now reject a day too. On the stored load since 2022 they reject three more days (30.09.2023,
+06.07.2024, 17.11.2026), none in the test year.
 
 **Weak spot:** for six weeks the champion/challenger decisions, the retrain triggers and the drift ran on broken
 labels. Say which decisions that touched (the 03.12 promotion).
 
 ### 5.2 How would you notice the next source failure?
 
-Today, only by looking: the check drops broken days silently on read. The right next step is a metric (rejected days per
-run) in monitoring, with an alert when it is above zero.
+Partly solved. Before a model is registered, the data gate (`src/winterload/forecast/lifecycle/data_gate.py`) checks
+the last 7 days. If a final day misses more than 3 hours, the serving model stays and the run mails. A forced re-fetch
+logs days that changed by more than 1%.
+
+**Weak spot:** the gate runs only with a comparison, and monitoring has no metric for rejected days.
 
 ### 5.3 The proposal names Energy-Charts as the label source. Why ENTSO-E?
 
 ENTSO-E publishes 1.6 to 2.5 hours after the hour, Energy-Charts 4.0 to 5.9 hours (publication probe, 8 observations
-each). Both show the same broken values, so neither is the better source for quality.
+each). Both have since corrected November, and they still differ by 9 to 11% in clean weeks, so ENTSO-E stays the label
+(see [load_sources.md](load_sources.md)).
 
 **Weak spot:** proposal v2 still says Energy-Charts with ENTSO-E as fallback.
 
@@ -210,7 +217,9 @@ needs neither, and a single read path tested for leakage was the simpler way to 
 
 ### 6.2 Can you reproduce the model that served on a given day?
 
-Every training run logs the commit of its image, the settings' tuning run, and its training frame as an MLflow dataset.
+Every training run logs the commit of its code, the settings' tuning run, and its training frame as an MLflow dataset.
+Every comparison also stores the rows of the serving model with their SHA-256, and a model without a known commit is not
+registered (`src/winterload/repository/champion.py`).
 The registry keeps every version; aliases (`@champion`, `@challenger`, `@champion_eval`) point at them. A rollback is a
 `git revert` of `tuned.py` or moving an alias.
 
