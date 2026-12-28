@@ -403,7 +403,9 @@ folds before the test year. The seasonal-naive baseline shows the same gap: 23 t
 27.11 to 03.12, against 8.7% on the folds (chart `monitoring.png`; these runs scored `@champion_eval` directly,
 see the caption there). A gap the baseline shares points at the live load
 data more than at the model. On 14.12 it was traced to the source again: from 03.11 whole days run 30% low or up to
-80% high inside the bounds, with hours of 2,000 to 4,000 MW and up to 13,300 MW, and Energy-Charts shows the same.
+80% high inside the bounds, with hours of 2,000 to 4,000 MW and up to 13,300 MW. On 14.12.2026 Energy-Charts showed
+the same values. By 28.12.2026 both sources had corrected October and November, see
+[load_sources.md](load_sources.md).
 14 of the 82 live days to 13.12 are broken; the test year has none. Since then `completeness.implausible_days`
 drops such days on every read (whole days, against the same hours a year earlier, public holidays exempt).
 

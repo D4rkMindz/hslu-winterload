@@ -176,7 +176,8 @@ leaves no half run, and a rerun adds what is missing.
 ### 5.1 Your live MAPE was 110%, then 13%. Is the model broken? *(slides 1–4)*
 
 The source is. On 16–17.11 the load stuck at 24,781 MW, then at 672 MW; the 2,000–15,000 MW bound fixed that. From
-03.11 whole days run 30% low or up to 80% high inside the bounds, and Energy-Charts shows the same values. The new check
+03.11 whole days run 30% low or up to 80% high inside the bounds. On 14.12.2026 Energy-Charts showed the same values.
+By 28.12.2026 both sources had corrected October and November, see [load_sources.md](load_sources.md). The new check
 drops 14 of 82 live days, 3 of 631 training days and none in the test year.
 
 **Weak spot:** for six weeks the champion/challenger decisions, the retrain triggers and the drift ran on broken
