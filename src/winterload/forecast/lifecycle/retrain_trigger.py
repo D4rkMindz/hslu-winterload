@@ -12,7 +12,7 @@ nothing. winterload.pipeline.monitoring.retrain_monitor runs both policies.
 import datetime as dt
 from dataclasses import dataclass
 
-from winterload.forecast.evaluation.splits import TEST_END, training_windows
+from winterload.forecast.evaluation.splits import TEST_END, TRAIN_START, training_windows
 
 # MS2 point B1: 0.9 fired on the summer average of the season replay (model 7.61% against 0.9 x 7.96% = 7.16%) and left
 # 0.33 points in winter. 1.0 fires only when the model no longer beats the seasonal-naive baseline: none of the three
@@ -54,9 +54,9 @@ def monitoring_window(reference_date: dt.date) -> tuple[dt.date, dt.date] | None
 
 # Evidently's own default: the dataset drifted when half of its columns did.
 DRIFT_SHARE_THRESHOLD = 0.5
-# 52 weeks, so the reference starts on the same weekday as the monitored window.
+# 52 weeks, so the reference starts on the same weekday as the monitored window. It slips 1-2 days earlier per year.
 YEAR_EARLIER = dt.timedelta(weeks=52)
-CHAMPION_TRAINING_FRAME = "champion_training_frame"
+SAME_WEEKS_TRAINING_YEARS = "same_weeks_training_years"
 SAME_WEEKS_LAST_YEAR = "same_weeks_last_year"
 
 
@@ -84,12 +84,18 @@ def drift_reference(start: dt.date, end: dt.date, test_year_released: bool,
                     champion_training_end: dt.date | None) -> DriftReference | None:
     """The `[start, end)` windows the monitored window `[start, end)` is compared against.
 
+    Both references hold the same weeks of earlier years: against all seasons, every winter week drifts.
     The same weeks one year earlier fall into the final test year until autumn 2027, and that year stays
-    closed until the final test (reviewer point B1/A4). Until then the reference is what the champion
-    trained on: did the inputs leave what the model learned from? None if there is no champion yet.
+    closed until the final test (reviewer point B1/A4). Until then the reference is the same weeks of every
+    year the champion trained on: did the inputs leave what the model learned from at this time of year?
+    None if there is no champion yet, or it trained on none of those weeks.
     """
     if test_year_released:
         return DriftReference(SAME_WEEKS_LAST_YEAR, [(start - YEAR_EARLIER, end - YEAR_EARLIER)])
     if champion_training_end is None:
         return None
-    return DriftReference(CHAMPION_TRAINING_FRAME, training_windows(champion_training_end, test_year_released=False))
+    trained = training_windows(champion_training_end, test_year_released=False)
+    earlier = [(start - years * YEAR_EARLIER, end - years * YEAR_EARLIER)
+               for years in range(1, (start - TRAIN_START) // YEAR_EARLIER + 1)]
+    windows = [(a, b) for a, b in earlier if any(low <= a and b <= high for low, high in trained)]
+    return DriftReference(SAME_WEEKS_TRAINING_YEARS, windows) if windows else None

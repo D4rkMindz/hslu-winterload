@@ -3,6 +3,7 @@ import datetime as dt
 import numpy as np
 import pandas as pd
 
+from winterload.forecast.features.completeness import DAY_CHECK_LOOKBACK
 from winterload.repository.load import LoadRepository
 
 
@@ -24,7 +25,8 @@ def test_hourly_averages_duplicates_and_fills_gaps_with_nan():
     })
     storage = FakeStorage({"energy_load": rows})
     series = LoadRepository(storage).hourly(start, end)
-    assert storage.calls == [("energy_load", start, end)]
+    # A year more, the reference of the day check.
+    assert storage.calls == [("energy_load", start - DAY_CHECK_LOOKBACK, end)]
     assert len(series) == 24
     assert series.index[0] == pd.Timestamp("2025-07-01 00:00", tz="UTC")
     assert series.index[-1] == pd.Timestamp("2025-07-01 23:00", tz="UTC")
@@ -43,3 +45,13 @@ def test_hourly_drops_implausible_stored_rows():
     series = LoadRepository(FakeStorage({"energy_load": rows})).hourly(dt.date(2026, 11, 17), dt.date(2026, 11, 18))
     assert np.isnan(series.iloc[0])
     assert series.iloc[1] == 8500.0
+
+
+def test_hourly_masks_a_broken_day_against_the_year_before():
+    hours = pd.date_range("2025-11-01", "2026-11-20", freq="h", tz="UTC", inclusive="left")
+    quantity = pd.Series(7000.0, index=hours)
+    quantity.loc["2026-11-18"] *= 0.6
+    rows = pd.DataFrame({"event_timestamp": hours, "quantity": quantity.to_numpy()})
+    series = LoadRepository(FakeStorage({"energy_load": rows})).hourly(dt.date(2026, 11, 17), dt.date(2026, 11, 20))
+    assert series.loc["2026-11-18"].isna().all()
+    assert series.loc["2026-11-17"].notna().all() and series.loc["2026-11-19"].notna().all()

@@ -148,6 +148,11 @@ class DriftColumn(BaseModel):
     method: str | None
 
 
+class RetrainRun(BaseModel):
+    run_url: str
+    promoted: bool
+
+
 class DriftLatest(BaseModel):
     run_id: str
     started_at: str
@@ -155,6 +160,7 @@ class DriftLatest(BaseModel):
     threshold_share: float | None
     drifted_columns: int
     retrain: bool
+    retrain_run: RetrainRun | None
     reference_kind: str | None
     columns: list[DriftColumn]
     run_url: str

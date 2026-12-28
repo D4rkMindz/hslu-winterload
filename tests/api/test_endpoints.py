@@ -80,6 +80,7 @@ def test_drift_shape(env):
     body = env.client.get("/api/drift", params={"days": 30}).json()
     latest = body["latest"]
     assert latest["run_id"] == "d2" and latest["drift_share"] == 0.25 and latest["retrain"] is False
+    assert latest["retrain_run"] is None
     assert latest["columns"] == [{"name": "temperature_2m", "score": 0.12, "drifted": True, "method": "wasserstein"}]
     assert latest["run_url"] == "https://mlflow.darker.dev/#/experiments/7/runs/d2"
     assert [h["run_id"] for h in body["history"]] == ["d1", "d2", "m1"]

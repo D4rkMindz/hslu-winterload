@@ -28,7 +28,9 @@ const pct = (v: number) => formatPercent(v, locale.value)
         <meter id="drift-meter" class="mt-1 block h-4 w-full" min="0" max="1" :high="latest.threshold_share" :value="latest.drift_share" />
         <p class="mt-2 flex flex-wrap items-center gap-3 text-sm">
           <span>{{ t('pages.model.drift.columnsDrifted', { n: latest.drifted_columns }) }}</span>
-          <UiBadge :variant="latest.retrain ? 'danger' : 'success'">{{ latest.retrain ? t('pages.model.drift.retrain') : t('pages.model.drift.noRetrain') }}</UiBadge>
+          <UiBadge v-if="!latest.retrain" variant="success">{{ t('pages.model.drift.noRetrain') }}</UiBadge>
+          <UiBadge v-else-if="latest.retrain_run" variant="warning">{{ t('pages.model.drift.retrainRan') }}: {{ t(latest.retrain_run.promoted ? 'pages.model.drift.promoted' : 'pages.model.drift.kept') }}</UiBadge>
+          <UiBadge v-else variant="danger">{{ t('pages.model.drift.retrainSkipped') }}</UiBadge>
         </p>
         <div class="mt-3 overflow-x-auto">
           <table class="w-full text-left text-sm">
@@ -54,6 +56,7 @@ const pct = (v: number) => formatPercent(v, locale.value)
         </div>
         <p class="mt-3 flex gap-4 text-sm">
           <a class="underline" :href="latest.run_url" rel="noopener">{{ t('pages.model.drift.runLink') }}</a>
+          <a v-if="latest.retrain_run" class="underline" :href="latest.retrain_run.run_url" rel="noopener">{{ t('pages.model.drift.retrainLink') }}</a>
           <a v-if="latest.report_url" class="underline" :href="latest.report_url" rel="noopener">{{ t('pages.model.drift.reportLink') }}</a>
         </p>
       </template>

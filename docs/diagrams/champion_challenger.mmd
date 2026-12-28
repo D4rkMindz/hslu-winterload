@@ -1,7 +1,7 @@
 flowchart TD
     s(["-p training, reference date R"]) --> h{"holdout [R - 8 weeks, R)<br/>overlaps TEST?"}
     h -- yes --> skip1["skip, log the earliest valid date"]
-    h -- no --> recent{"a comparison finished<br/>in the last 24h?"}
+    h -- no --> recent{"a comparison finished<br/>in the last 20h?"}
     recent -- yes --> skip2["skip"]
     recent -- no --> rows{"holdout has >= 168 rows?"}
     rows -- no --> skip3["skip, warn"]
