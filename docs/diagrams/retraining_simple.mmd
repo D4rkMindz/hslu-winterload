@@ -14,7 +14,9 @@ flowchart TD
     once -- no --> new["Train a NEW model<br/>on everything except the last 8 weeks"]:::pipe
 
     new --> exam["The exam: the old and the new model both<br/>predict the last 8 weeks, which neither has seen"]:::pipe
-    exam --> win{"New model made<br/>smaller errors?"}:::mon
+    exam --> data{"Is the newest load<br/>data complete?"}:::mon
+    data -- no --> ok3["Change nothing.<br/>Send an alert mail."]:::ext
+    data -- yes --> win{"New model at least<br/>3% better?"}:::mon
     win -- yes --> swap["The new model takes over"]:::pipe
     win -- no --> stay["The old model stays"]:::pipe
     swap --> learn["The winner also learns the last 8 weeks<br/>and makes the forecasts from now on"]:::store

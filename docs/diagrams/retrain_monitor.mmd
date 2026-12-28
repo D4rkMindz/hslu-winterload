@@ -6,7 +6,7 @@ flowchart TD
     n -- no --> skip1["skip, warn"]
     n -- yes --> c{"a champion exists?"}
     c -- no --> skip2["skip"]
-    c -- yes --> d["drift_report: Evidently DataDriftPreset<br/>on target, 3 lags, 3 weather, 5 calendar columns<br/>against the drift reference"]
+    c -- yes --> d["drift_report: Evidently DataDriftPreset<br/>on target, 3 lags, 3 weather columns<br/>against the drift reference"]
     d --> m["MAPE trigger: champion MAPE > 1.0 x baseline MAPE"]
     m --> dt["drift trigger: drifted share >= 0.5"]
     dt --> any{"either fired?"}

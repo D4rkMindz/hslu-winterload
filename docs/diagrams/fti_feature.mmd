@@ -1,5 +1,6 @@
 flowchart TB
     kestra["Kestra daily_forecast<br/>07:00, task features<br/>the last 7 days<br/>all three backfills run,<br/>even when one fails"]:::trig
+    weekly["Kestra weekly_training<br/>Mon 06:00, task refetch_load<br/>60 to 8 days ago"]:::trig
     rule["every backfill, per day:<br/>fetch (2 retries, 30 s apart),<br/>check rows and plausible load,<br/>replace the whole day"]:::trig
     en(["ENTSO-E<br/>actual total load CH"]):::ext
     om(["Open-Meteo<br/>Single Runs archive"]):::ext
@@ -16,6 +17,7 @@ flowchart TB
     end
 
     kestra --> el & wf & wm
+    weekly -->|"late corrections"| el
     rule -.- wf
     en --> el
     om -->|"18 UTC run of D-2,<br/>4 cities"| wf

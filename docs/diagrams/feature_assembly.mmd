@@ -9,4 +9,4 @@ flowchart LR
     tgt --> frame
     agg --> frame
     cal --> frame
-    frame --> drop["drop rows with any missing value<br/>(training) / keep and skip the hour<br/>(inference)"]
+    frame --> drop["drop rows with any missing value<br/>(training) / take a missing lag from an earlier week,<br/>else skip the hour (inference)"]
