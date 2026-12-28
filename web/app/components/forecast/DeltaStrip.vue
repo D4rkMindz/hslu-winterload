@@ -3,7 +3,7 @@ const props = defineProps<{ day: string }>()
 const { t, locale } = useI18n()
 const { scenario } = useScenario()
 const { data } = useForecast(toRef(props, 'day'), scenario)
-const { data: base } = useForecast(toRef(props, 'day'), computed(() => (isDefaultScenario(scenario.value) ? scenario.value : DEFAULT_SCENARIO)))
+const { data: base } = useBaseForecast(toRef(props, 'day'))
 const delta = computed(() => scenarioDelta(base.value, data.value))
 const sign = (n: number, unit: string) => `${n < 0 ? '−' : '+'}${Math.abs(n).toFixed(1)} ${unit}`
 const items = computed(() => !isDefaultScenario(scenario.value) && delta.value && [
