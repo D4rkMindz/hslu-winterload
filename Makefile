@@ -3,6 +3,10 @@
 ########################################################################################################################
 COMPOSE := docker compose --env-file .env --env-file .env.docker
 
+# The commit goes into the image: a model from an image without one is not registered (winterload.repository.champion).
+# `up` and `setup` build the image too, if there is none yet.
+up build setup: export GIT_SHA = $(shell git rev-parse HEAD)
+
 up:
 	@$(COMPOSE) up -d
 
