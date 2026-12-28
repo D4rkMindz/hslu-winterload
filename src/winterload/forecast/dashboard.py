@@ -22,6 +22,8 @@ MAX_RANGE_DAYS = 92
 TEMP_OFFSET_RANGE = (-10.0, 10.0)
 SCALE_RANGE = (0.0, 200.0)
 MLFLOW_UI = "https://mlflow.darker.dev"
+# winterload.pipeline.training.champion_challenger's run name
+RETRAIN_RUN = "champion_challenger"
 
 
 class InvalidRequest(ValueError):
@@ -119,6 +121,19 @@ def _drift_runs(table: pd.DataFrame) -> pd.DataFrame:
     return table[table["metrics.drifted_columns"].notna()]
 
 
+def _retrain_run(table: pd.DataFrame, drift_run: pd.Series) -> dict | None:
+    """The finished champion/challenger run of the drift run's day: the one the monitor started, or the weekly one
+    that made it skip. None if retraining did not run that day."""
+    if not {"tags.mlflow.runName", "params.reference_date", "status"} <= set(table.columns):
+        return None
+    runs = table[(table["tags.mlflow.runName"] == RETRAIN_RUN) & (table["status"] == "FINISHED")
+                 & (table["params.reference_date"] == drift_run.get("params.reference_date"))]
+    if runs.empty:
+        return None
+    run = runs.sort_values("start_time").iloc[-1]
+    return {"run_url": _run_url(run), "promoted": str(run.get("params.promoted")).lower() == "true"}
+
+
 def _zurich_iso(value: Any) -> str:
     """The API contract wants Zurich offsets; naive store timestamps are UTC."""
     stamp = pd.Timestamp(value)
@@ -132,6 +147,7 @@ def drift_latest(table: pd.DataFrame) -> dict | None:
     if runs.empty:
         return None
     row = runs.sort_values("start_time").iloc[-1]
+    retrain = str(row.get("params.retrain")).lower() == "true"
     columns = [{"name": column.removeprefix("metrics.score."), "score": _number(row[column]),
                 "drifted": bool(row.get(f"metrics.drifted.{column.removeprefix('metrics.score.')}", 0) == 1),
                 "method": row.get(f"params.method.{column.removeprefix('metrics.score.')}")}
@@ -141,7 +157,8 @@ def drift_latest(table: pd.DataFrame) -> dict | None:
         "drift_share": float(row["metrics.drift_share"]),
         "threshold_share": _number(row.get("metrics.threshold_share")),
         "drifted_columns": int(row["metrics.drifted_columns"]),
-        "retrain": str(row.get("params.retrain")).lower() == "true",
+        "retrain": retrain,
+        "retrain_run": _retrain_run(table, row) if retrain else None,
         "reference_kind": row.get("params.reference_kind"), "columns": columns,
         "run_url": _run_url(row), "report_url": f"{_run_url(row)}/artifacts",
     }

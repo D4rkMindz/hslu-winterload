@@ -8,10 +8,11 @@ from typing import Any
 
 import pandas as pd
 
-from winterload.forecast.features.dataset import CALENDAR_COLUMNS, LAG_COLUMNS, TARGET_COLUMN, WEATHER_COLUMNS
+from winterload.forecast.features.dataset import LAG_COLUMNS, TARGET_COLUMN, WEATHER_COLUMNS
 
-# Everything the model sees, and the target: label drift is drift too.
-DRIFT_COLUMNS = [TARGET_COLUMN, *LAG_COLUMNS, *WEATHER_COLUMNS, *CALENDAR_COLUMNS]
+# The model's measured inputs, and the target: label drift is drift too. The calendar columns follow from the clock,
+# so their drift only shows how the 7-day window was cut (e.g. a missing weekend day), never a change in the data.
+DRIFT_COLUMNS = [TARGET_COLUMN, *LAG_COLUMNS, *WEATHER_COLUMNS]
 
 
 @dataclass(frozen=True)

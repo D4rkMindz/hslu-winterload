@@ -5,7 +5,7 @@ flowchart TD
 
     wk --> hold
     rt --> hold
-    hold["holdout = the last 8 weeks<br/>skips if it reaches into the test year,<br/>a comparison ran in the last 24 h,<br/>or it has fewer than 168 hours"]:::pipe
+    hold["holdout = the last 8 weeks<br/>skips if it reaches into the test year,<br/>a comparison ran in the last 20 h,<br/>or it has fewer than 168 hours"]:::pipe
     hold --> fit["fit the challenger on the data before the holdout<br/>settings: tuned.py, else LightGBM defaults"]:::pipe
     fs --> fit
     fit --> score["score the challenger and @champion_eval<br/>on the same 8 weeks (MAPE)"]:::pipe

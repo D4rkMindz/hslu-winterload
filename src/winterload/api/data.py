@@ -10,7 +10,7 @@ from winterload.api.shape import iso, num
 from winterload.forecast.dashboard import mape_by_model, skipped_hours
 from winterload.forecast.features.dataset import ZURICH_TZ, local_day_bounds
 from winterload.forecast.inference import MODEL_ROLES
-from winterload.repository.champion import MONITORING_EXPERIMENT
+from winterload.repository.champion import MONITORING_EXPERIMENT, TRAINING_EXPERIMENT
 from winterload.repository.forecast import ForecastRepository
 from winterload.repository.load import LoadRepository
 from winterload.repository.training_frame import load_inference_frame
@@ -43,7 +43,9 @@ def inputs(s: Services, day: dt.date) -> pd.DataFrame:
 
 def drift_table(s: Services, days: int) -> pd.DataFrame:
     since = pd.Timestamp(s.today() - days * DAY, tz=ZURICH_TZ).to_pydatetime()
-    return s.cache.get_or_set(("drift", days), lambda: s.champion.runs_table([MONITORING_EXPERIMENT], since))
+    # The training experiment holds the champion/challenger runs that show whether a drift retrain ran.
+    experiments = [MONITORING_EXPERIMENT, TRAINING_EXPERIMENT]
+    return s.cache.get_or_set(("drift", days), lambda: s.champion.runs_table(experiments, since))
 
 
 def local_hours(start: dt.date, end: dt.date) -> pd.DatetimeIndex:

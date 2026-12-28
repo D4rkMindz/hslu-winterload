@@ -140,6 +140,31 @@ def test_drift_latest_is_the_newest_drift_run():
     assert latest["report_url"] == latest["run_url"] + "/artifacts"
 
 
+def with_retrain_runs(runs: list[tuple[str, str, str, str]]) -> pd.DataFrame:
+    """drift_table() plus champion/challenger runs (run_id, reference_date, status, promoted); d2 is of 2026-12-08."""
+    table = drift_table().assign(**{"tags.mlflow.runName": None, "status": "FINISHED",
+                                    "params.reference_date": ["2026-12-01", "2026-12-08", "2026-12-08", "2026-12-08"]})
+    start = pd.Timestamp("2026-12-08 07:01", tz="UTC")
+    extra = pd.DataFrame([{"run_id": run_id, "experiment_id": "3", "start_time": start,
+                           "tags.mlflow.runName": "champion_challenger", "params.reference_date": day,
+                           "status": status, "params.promoted": promoted}
+                          for run_id, day, status, promoted in runs])
+    return pd.concat([table, extra], ignore_index=True)
+
+
+def test_drift_latest_links_the_retrain_run_of_its_day():
+    latest = drift_latest(with_retrain_runs([("c0", "2026-12-07", "FINISHED", "True"),
+                                             ("c1", "2026-12-08", "FINISHED", "False")]))
+    assert latest["retrain_run"] == {"run_url": "https://mlflow.darker.dev/#/experiments/3/runs/c1", "promoted": False}
+
+
+@pytest.mark.parametrize("runs", [[], [("c0", "2026-12-07", "FINISHED", "True")],
+                                  [("c1", "2026-12-08", "FAILED", "True")]])
+def test_drift_latest_without_a_finished_retrain_that_day(runs):
+    assert drift_latest(with_retrain_runs(runs))["retrain_run"] is None
+    assert drift_latest(drift_table())["retrain_run"] is None  # older tables lack the columns
+
+
 def test_drift_latest_without_drift_runs_is_none():
     assert drift_latest(pd.DataFrame()) is None
     assert drift_latest(drift_table().iloc[2:]) is None

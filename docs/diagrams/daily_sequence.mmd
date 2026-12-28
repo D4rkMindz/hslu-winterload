@@ -26,7 +26,7 @@ sequenceDiagram
     R->>M: drift_report run (Evidently HTML + JSON)
     R->>M: retrain_monitor run (MAPEs, decision)
     alt champion MAPE > baseline MAPE, or drift share >= 0.5
-        R->>M: champion_challenger (at most once per 24h)
+        R->>M: champion_challenger (at most once per 20h)
     end
     K->>K: publication_probe: how late each source publishes
 

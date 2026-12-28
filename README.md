@@ -297,16 +297,20 @@ uv run winterload -p monitoring
 
 It has two steps. `retrain_monitor` scores the model and the seasonal-naive baseline on the last 7 days, and measures the
 drift of the same days with Evidently (`drift_report`). It runs champion/challenger when the model's MAPE exceeds the
-baseline's, or when at least half of the monitored columns (target, load lags, weather, calendar) drifted. Until the final test
-the drift reference is the data `champion_eval` trained on, afterwards the same weeks one year earlier: before that, those
-weeks lie in the closed test year. `publication_probe` appends how late the load and weather sources publish to the result
+baseline's, or when at least half of the monitored columns (target, load lags, weather) drifted. Until the final test
+the drift reference is the same weeks of every year `champion_eval` trained on, afterwards the same weeks one year earlier:
+before that, those weeks lie in the closed test year. `publication_probe` appends how late the load and weather sources publish to the result
 store.
+
+The same retraining in plain words:
+
+![Retraining in plain words](docs/media/diagrams/retraining_simple.svg)
 
 ## Training
 
 | Stage | What it does |
 |---|---|
-| `-p training` | champion/challenger: the challenger trains up to 8 weeks ago, both models score those 8 weeks, the winner refits on all data. Skips if another comparison finished in the last 24 hours. |
+| `-p training` | champion/challenger: the challenger trains up to 8 weeks ago, both models score those 8 weeks, the winner refits on all data. Skips if another comparison finished in the last 20 hours. |
 | `-p training.tuning --trials 100` | Optuna (TPE, seed 42, median pruning) over the LightGBM settings. Each trial scores six chronological 8-week folds. Before the final test: the folds lie in TRAIN, the run first scores the default model on VALIDATION (the 10% target) and then the best trial once (the gate). Afterwards: the newest folds before the champion/challenger holdout, no gate. |
 | `-p training.final_test` | The one read of the test year: checks the committed tuning run in MLflow, fits on TRAIN and VALIDATION, scores the year against the baseline (target MAPE <= 5.12%). |
 

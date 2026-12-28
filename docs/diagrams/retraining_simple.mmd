@@ -1,0 +1,27 @@
+flowchart TD
+    day(["Every morning, 08:00"]):::trig
+    week(["Every Monday, 06:00"]):::trig
+
+    day --> checks["<b>Two checks on the last 7 days</b><br/>1. Did our model guess worse than the lazy guess<br/>'same hour last week'?<br/>2. Do the numbers look different from the same weeks<br/>in the years the model learned from?<br/>(half of the columns or more)"]:::mon
+    checks --> any{"At least one<br/>yes?"}:::mon
+    any -- no --> ok["All good.<br/>Keep the model, check again tomorrow."]:::ext
+    any -- yes --> once
+
+    week -->|"retrain anyway,<br/>once a week"| once
+
+    once{"Already retrained in<br/>the last 20 hours?"}:::mon
+    once -- yes --> ok2["Skip. One a day is enough."]:::ext
+    once -- no --> new["Train a NEW model<br/>on everything except the last 8 weeks"]:::pipe
+
+    new --> exam["The exam: the old and the new model both<br/>predict the last 8 weeks, which neither has seen"]:::pipe
+    exam --> win{"New model made<br/>smaller errors?"}:::mon
+    win -- yes --> swap["The new model takes over"]:::pipe
+    win -- no --> stay["The old model stays"]:::pipe
+    swap --> learn["The winner also learns the last 8 weeks<br/>and makes the forecasts from now on"]:::store
+    stay --> learn
+
+    classDef pipe fill:#dae8fc,stroke:#6c8ebf,color:#000
+    classDef store fill:#d5e8d4,stroke:#82b366,color:#000
+    classDef mon fill:#ffe6cc,stroke:#d79b00,color:#000
+    classDef ext fill:#f5f5f5,stroke:#666666,color:#000
+    classDef trig fill:#ffffff,stroke:#999999,stroke-dasharray:4 3,color:#000

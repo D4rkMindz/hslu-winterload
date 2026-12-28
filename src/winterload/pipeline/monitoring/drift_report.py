@@ -36,7 +36,8 @@ def report_drift(storage: Storage, registry: ChampionRepository, champion: Champ
     start, end = window
     reference = drift_reference(start, end, test_year_released, champion.training_end if champion else None)
     if reference is None:
-        logger.info("DRIFT: skipped, no champion yet, and the test year is still closed.")
+        logger.info("DRIFT: skipped, the test year is still closed and no champion trained on the weeks of %s..%s.",
+                    start, end)
         return None
 
     frames = [load_dataframe(storage, ref_start, ref_end) for ref_start, ref_end in reference.windows]

@@ -84,6 +84,8 @@ export interface DriftLatest {
   threshold_share: number
   drifted_columns: number
   retrain: boolean
+  /** The champion/challenger run of the drift run's day; null if retraining did not run. */
+  retrain_run: { run_url: string, promoted: boolean } | null
   reference_kind: string
   columns: DriftColumn[]
   run_url: string

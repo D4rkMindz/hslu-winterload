@@ -119,7 +119,7 @@ Three relations need a word:
 
 | Source | What | Published | Revised | Checks |
 |---|---|---|---|---|
-| ENTSO-E | Realised Swiss load, hourly, UTC days | hours later, sometimes days | yes, ENTSO-E corrects readings | rows outside 2,000 to 15,000 MW are dropped and logged; a final day (2+ days old) with fewer than 24 hours or a dropped hour fails the task |
+| ENTSO-E | Realised Swiss load, hourly, UTC days | hours later, sometimes days | yes, ENTSO-E corrects readings | rows outside 2,000 to 15,000 MW are dropped and logged; a final day (2+ days old) with fewer than 24 hours or a dropped hour fails the task; broken days inside those bounds are dropped on read |
 | Open-Meteo Single Runs | One ECMWF IFS run per target day: 18 UTC of D-2 (12 UTC before 2024-08-06) | about 6h after the run | never | a final day needs 4 cities x its local hours |
 | Open-Meteo Historical Forecast / Archive | ECMWF short-lead weather and ERA5 reanalysis, both in `weather_measurements` | ERA5 lags by days (empty rows until then) | ERA5 fills in, hence `-f` | scores the weather forecasts in the notebooks, never a model input |
 
@@ -174,7 +174,7 @@ alert mail, and a rerun later fills them.
 | Champion/challenger holdout | the 8 weeks before the run date | both models' score | `splits.champion_challenger_holdout`, `None` while it would overlap TEST |
 | Live training data | everything before the holdout, minus TEST until the final test ran | challenger, serving refit | `splits.training_windows` |
 | Monitoring window | the 7 days before the run date | MAPE trigger, drift | `retrain_trigger.monitoring_window` |
-| Drift reference | the champion's training data; after the final test the same weeks 52 weeks earlier | drift | `retrain_trigger.drift_reference` |
+| Drift reference | the same weeks (52 weeks apart) of every year the champion trained on; after the final test the same weeks 52 weeks earlier | drift | `retrain_trigger.drift_reference` |
 
 The first champion/challenger run that may score a holdout is on 2026-11-18 (TEST end + 8 weeks); before that the
 stage logs that it skipped.
@@ -354,6 +354,7 @@ held-out year); embed it here then.
 | Models scored on different hours | champion and challenger score the same holdout frame; monitoring drops hours without all three values | `champion_challenger`, `retrain_monitor` | `test_retrain_monitor.py` |
 | A manual rerun improving the live score | monitoring reads only `run_type = scheduled` | `ForecastRepository.scheduled` | `test_forecast.py` |
 | Broken source readings | 2,000 to 15,000 MW, at ingestion and again on every read | `completeness.implausible_load`, `LoadRepository` | `test_completeness.py`, `test_load.py` |
+| Broken days inside the bounds (from November 2026) | on read, whole days: the day's load outside 0.7 to 1.3 of the same hours a year earlier, an hour below 0.55 of it, or an hour-to-hour jump above 50%; public holidays exempt | `completeness.implausible_days`, `LoadRepository` | `test_completeness.py`, `test_load.py` |
 | Data access that bypasses the rules | only `repository/` reads stores; notebooks never call APIs or read CSVs | `tests/test_architecture.py` | itself |
 
 ## 11. Code layout
@@ -401,7 +402,10 @@ they were. The comparison of 03.12 ran after the fix and still scored 13% on its
 folds before the test year. The seasonal-naive baseline shows the same gap: 23 to 31% in the monitoring runs from
 27.11 to 03.12, against 8.7% on the folds (chart `monitoring.png`; these runs scored `@champion_eval` directly,
 see the caption there). A gap the baseline shares points at the live load
-data more than at the model. It is not explained yet and is carried into MS4.
+data more than at the model. On 14.12 it was traced to the source again: from 03.11 whole days run 30% low or up to
+80% high inside the bounds, with hours of 2,000 to 4,000 MW and up to 13,300 MW, and Energy-Charts shows the same.
+14 of the 82 live days to 13.12 are broken; the test year has none. Since then `completeness.implausible_days`
+drops such days on every read (whole days, against the same hours a year earlier, public holidays exempt).
 
 **Why does a challenger with tuned settings only replace the champion if it wins?** The tuned settings won on the
 folds before the test year, not necessarily on the current season. The holdout decides on the hours that matter now.
