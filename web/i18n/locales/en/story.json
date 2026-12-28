@@ -17,7 +17,7 @@
       "title": "Where the data comes from",
       "p1": "The load comes from ENTSO-E. The weather forecasts come from Open-Meteo, for 4 Swiss cities.",
       "p2": "Public holidays count as the share of the population that has the day off. The model uses three weather inputs, listed below.",
-      "p3": "The load is measured hour by hour and is revised a little after publication.",
+      "p3": "The load is measured hour by hour. ENTSO-E can still replace published values weeks or months later.",
       "newest": "Newest load hour",
       "link": "See load and forecasts"
     },
@@ -33,7 +33,7 @@
     "model": {
       "title": "Champion and challenger",
       "p1": "The model is LightGBM. Every week, and whenever monitoring asks for it, a challenger is trained on newer data.",
-      "p2": "The challenger replaces the champion only if it scores better on an 8-week holdout.",
+      "p2": "The challenger replaces the champion only if its error on an 8-week holdout is at least 3% lower.",
       "p3": "The numbers below describe the model serving now.",
       "id": "Champion model",
       "holdout": "Holdout MAPE",

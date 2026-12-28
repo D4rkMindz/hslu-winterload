@@ -9,13 +9,13 @@ flowchart TD
     hold --> fit["fit the challenger on the data before the holdout<br/>settings: tuned.py, else LightGBM defaults"]:::pipe
     fs --> fit
     fit --> score["score the challenger, @champion_eval<br/>and the baseline on the same 8 weeks (MAPE)"]:::pipe
-    score --> gate{"data gate:<br/>newest 7 days complete,<br/>refit no worse?"}
+    score --> dec{"challenger MAPE<br/>at least 3% lower?"}
+    dec -->|"yes: promote"| pro["challenger wins,<br/>refit on all data"]:::pipe
+    dec -->|"no: keep"| keep["champion stays,<br/>refit both on all data"]:::pipe
+    pro & keep --> gate{"data gate:<br/>newest 7 days complete,<br/>refit no worse?"}
     gate -->|"no"| block["register nothing,<br/>the serving model stays,<br/>alert mail"]:::mon
-    gate -->|"yes"| dec{"challenger MAPE<br/>at least 3% lower?"}
-    dec -->|"yes: promote"| pro["challenger becomes @champion_eval<br/>refit on all data: @champion, @challenger"]:::pipe
-    dec -->|"no: keep"| keep["refit the champion on all data: @champion<br/>refit the challenger on all data: @challenger"]:::pipe
-    pro --> reg[("MLflow registry<br/>winterload-load-forecast")]:::store
-    keep --> reg
+    gate -->|"yes"| als["register, move the aliases<br/>@champion_eval (after a win),<br/>@champion, @challenger"]:::pipe
+    als --> reg[("MLflow registry<br/>winterload-load-forecast")]:::store
     score -.->|"params, metrics, datasets"| exp[("MLflow experiment<br/>winterload/training")]:::store
 
     subgraph manual["by hand"]

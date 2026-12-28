@@ -17,7 +17,7 @@
       "title": "Woher die Daten kommen",
       "p1": "Die Last stammt von ENTSO-E. Die Wettervorhersagen stammen von Open-Meteo, für 4 Schweizer Städte.",
       "p2": "Feiertage zählen als Anteil der Bevölkerung, die an diesem Tag frei hat. Das Modell nutzt drei Wettermerkmale, unten aufgelistet.",
-      "p3": "Die Last wird stündlich gemessen und nach der Veröffentlichung leicht korrigiert.",
+      "p3": "Die Last wird stündlich gemessen. ENTSO-E kann veröffentlichte Werte noch Wochen oder Monate später ersetzen.",
       "newest": "Neueste Laststunde",
       "link": "Last und Prognosen ansehen"
     },
@@ -33,7 +33,7 @@
     "model": {
       "title": "Champion und Challenger",
       "p1": "Das Modell ist LightGBM. Jede Woche und immer dann, wenn das Monitoring es verlangt, wird ein Challenger auf neueren Daten trainiert.",
-      "p2": "Der Challenger ersetzt den Champion nur, wenn er auf einem 8-Wochen-Holdout besser abschneidet.",
+      "p2": "Der Challenger ersetzt den Champion nur, wenn sein Fehler auf einem 8-Wochen-Holdout mindestens 3 % kleiner ist.",
       "p3": "Die Zahlen unten beschreiben das aktuell eingesetzte Modell.",
       "id": "Champion-Modell",
       "holdout": "Holdout-MAPE",

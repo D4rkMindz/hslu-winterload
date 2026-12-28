@@ -120,7 +120,7 @@ Three relations need a word:
 
 | Source | What | Published | Revised | Checks |
 |---|---|---|---|---|
-| ENTSO-E | Realised Swiss load, hourly, UTC days | hours later, sometimes days | yes, ENTSO-E corrects readings, about 3 to 4 weeks later | rows outside 2,000 to 15,000 MW are dropped and logged; a final day (2+ days old) with fewer than 24 hours or a dropped hour fails the task; broken days inside those bounds, stuck readings and spikes included, are dropped on read |
+| ENTSO-E | Realised Swiss load, hourly, UTC days | hours later, sometimes days | yes, even months later, see [load_sources.md](load_sources.md) | rows outside 2,000 to 15,000 MW are dropped and logged; a final day (2+ days old) with fewer than 24 hours or a dropped hour fails the task; broken days inside those bounds, stuck readings and spikes included, are dropped on read; a forced re-fetch never leaves a day with fewer valid hours |
 | Open-Meteo Single Runs | One ECMWF IFS run per target day: 18 UTC of D-2 (12 UTC before 2024-08-06) | about 6h after the run | never | a final day needs 4 cities x its local hours |
 | Open-Meteo Historical Forecast / Archive | ECMWF short-lead weather and ERA5 reanalysis, both in `weather_measurements` | ERA5 lags by days (empty rows until then) | ERA5 fills in, hence `-f` | scores the weather forecasts in the notebooks, never a model input |
 
@@ -415,9 +415,9 @@ folds before the test year. The seasonal-naive baseline shows the same gap: 23 t
 see the caption there). A gap the baseline shares points at the live load
 data more than at the model. On 14.12 it was traced to the source again: from 03.11 whole days run 30% low or up to
 80% high inside the bounds, with hours of 2,000 to 4,000 MW and up to 13,300 MW. On 14.12.2026 Energy-Charts showed
-the same values. By 28.12.2026 both sources had corrected October and November, see
+the same values. By 28.12.2026 both sources showed plausible values for October and November, see
 [load_sources.md](load_sources.md).
-14 of the 82 live days to 13.12 are broken; the test year has none. Since then `completeness.implausible_days`
+14 of the 82 live days to 13.12 are broken; the test year as stored has none. Since then `completeness.implausible_days`
 drops such days on every read (whole days, against the same hours a year earlier, public holidays exempt; stuck runs
 and spikes reject a day on holidays too).
 
