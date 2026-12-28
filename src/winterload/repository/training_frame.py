@@ -17,6 +17,7 @@ from winterload.forecast.evaluation.splits import (
 )
 from winterload.forecast.features.dataset import (
     DEFAULT_CITY_WEIGHTS,
+    FALLBACK_WEEKS,
     LAG_HOURS,
     WEATHER_COLUMNS,
     aggregate_weather,
@@ -57,8 +58,10 @@ def load_inference_frame(storage: Storage, target_day: dt.date,
                          city_weights: dict[str, float] = DEFAULT_CITY_WEIGHTS) -> pd.DataFrame:
     """The model inputs of every UTC hour of the Zurich local `target_day`, NaN where an input is missing, see
     winterload.forecast.features.dataset.assemble_inference_frame."""
-    # The local day starts on the UTC day before, and its 168h lag reaches seven more days back.
-    load = LoadRepository(storage).hourly(target_day - dt.timedelta(days=8), target_day + dt.timedelta(days=1))
+    # The local day starts on the UTC day before. Its 168h lag reaches seven more days back, and the fallback for a
+    # missing lag another FALLBACK_WEEKS.
+    load = LoadRepository(storage).hourly(target_day - dt.timedelta(days=8, weeks=FALLBACK_WEEKS),
+                                          target_day + dt.timedelta(days=1))
     forecast = WeatherRepository(storage).forecast(target_day - dt.timedelta(days=1),
                                                    target_day + dt.timedelta(days=1))
     if forecast.empty:

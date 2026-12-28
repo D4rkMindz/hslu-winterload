@@ -117,3 +117,14 @@ def test_a_run_without_schedule_or_execution_id_is_manual(frame):
     run = storage.appends[1][1].iloc[0]
     assert run["run_type"] == "manual"
     assert run["kestra_execution_id"] is None
+
+
+def test_hours_with_a_fallback_lag_are_stored_and_logged(frame, caplog):
+    frame["load_lag_48h"] = [1.0, 2.0, 3.0, 4.0]
+    frame["lag_fallback"] = [False, False, True, True]
+    storage = AppendStorage()
+    with caplog.at_level(logging.WARNING):
+        _pipeline(storage).run(TARGET_DAY, ["baseline"])
+    assert len(storage.appends[0][1]) == 4
+    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    assert any("2 hour(s) of 2026-11-27" in message for message in warnings)

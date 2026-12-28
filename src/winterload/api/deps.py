@@ -13,6 +13,8 @@ from winterload.forecast.features.dataset import ZURICH_TZ
 from winterload.repository.champion import SERVING_ALIAS, ServingInfo, TrackingUnavailable
 
 SERVING_CHECK_SECONDS = 60.0
+# A visitor gets an expired page read at once while it is refreshed, up to this age.
+MAX_STALE_SECONDS = 6 * 3600.0
 
 
 @dataclass
@@ -21,7 +23,7 @@ class Services:
     storage: Any
     champion: Any
     now: Callable[[], dt.datetime]
-    cache: TTLCache = field(default_factory=TTLCache)
+    cache: TTLCache = field(default_factory=lambda: TTLCache(max_stale=MAX_STALE_SECONDS))
     _serving: TTLCache = field(default_factory=lambda: TTLCache(SERVING_CHECK_SECONDS))
     _model: tuple[str, Any, str] | None = None
     _lock: threading.Lock = field(default_factory=threading.Lock)

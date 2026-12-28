@@ -9,7 +9,7 @@ from winterload.api.deps import Services
 from winterload.api.shape import iso, num
 from winterload.forecast.dashboard import mape_by_model, skipped_hours
 from winterload.forecast.features.dataset import ZURICH_TZ, local_day_bounds
-from winterload.forecast.inference import MODEL_ROLES
+from winterload.forecast.inference import CHAMPION, MODEL_ROLES, SCHEDULED
 from winterload.repository.champion import MONITORING_EXPERIMENT, TRAINING_EXPERIMENT
 from winterload.repository.forecast import ForecastRepository
 from winterload.repository.load import LoadRepository
@@ -83,7 +83,11 @@ def _kpis(s: Services, today: dt.date, start: dt.date, end: dt.date) -> dict:
         run = run_table.iloc[-1]
         target = pd.Timestamp(run["target_day"]).date()
         written = rows(s, target - DAY, target + 2 * DAY)
-        present = pd.DatetimeIndex(written.loc[written["run_id"] == run["id"], "prediction_time"].unique())
+        mine = written.loc[written["run_id"] == run["id"]]
+        # A scheduled run owes the champion every hour; a manual run may ask for one role only.
+        if run["run_type"] == SCHEDULED:
+            mine = mine.loc[mine["model_role"] == CHAMPION]
+        present = pd.DatetimeIndex(mine["prediction_time"].unique())
         last_run = {
             "id": run["id"], "started_at": iso(run["started_at"]), "completed_at": iso(run["completed_at"]),
             "target_day": target.isoformat(), "run_type": run["run_type"],

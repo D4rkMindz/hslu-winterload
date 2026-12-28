@@ -18,6 +18,8 @@ LAG_COLUMNS = [f"load_lag_{h}h" for h in LAG_HOURS]
 # A lag input fills a gap of up to this many hours linearly, e.g. readings dropped as implausible: ENTSO-E still
 # serves 20,836,580 MW for 2026-12-03 23:00 UTC, and a rerun never brings that hour back. The target is never filled.
 MAX_LAG_GAP_HOURS = 3
+# How many weeks back a forecast looks for a missing lag. One is not enough: 05.12. and 12.12.2026 were both broken.
+FALLBACK_WEEKS = 4
 # Matches winterload.source.openmeteo.HOURLY_VARIABLES, and a test pins that. The domain layer does
 # not import the source layer.
 WEATHER_COLUMNS = ["temperature_2m", "cloud_cover", "shortwave_radiation"]
@@ -69,12 +71,17 @@ def aggregate_weather(weather: pd.DataFrame, weights: dict[str, float] = DEFAULT
     return (weighted_sum / weight_sum).reset_index()
 
 
+def _fill_short_gaps(load: pd.Series) -> pd.Series:
+    """Interpolates gaps between two readings of up to MAX_LAG_GAP_HOURS."""
+    gap = load.isna().groupby(load.notna().cumsum()).transform("sum")
+    return load.fillna(load.interpolate(limit_area="inside").where(gap <= MAX_LAG_GAP_HOURS))
+
+
 def _load_lags(load: pd.Series) -> pd.DataFrame:
     """`load` must already be reindexed to one row per UTC hour (NaN where a reading is missing),
     so a `.shift(h)` lands exactly h hours back regardless of gaps in the raw data. Gaps between two readings of
     up to MAX_LAG_GAP_HOURS get interpolated; longer gaps and hours after the last reading stay NaN."""
-    gap = load.isna().groupby(load.notna().cumsum()).transform("sum")
-    load = load.fillna(load.interpolate(limit_area="inside").where(gap <= MAX_LAG_GAP_HOURS))
+    load = _fill_short_gaps(load)
     return pd.DataFrame({column: load.shift(hours) for column, hours in zip(LAG_COLUMNS, LAG_HOURS)})
 
 
@@ -118,11 +125,26 @@ def assemble_inference_frame(load: pd.Series, weather: pd.DataFrame, target_day:
     features and calendar fields of `assemble_training_frame`, without the target. An hour keeps its row when an
     input is missing, with NaN in that column, so the caller can name the hours it skips.
 
-    `load` must be reindexed to one row per UTC hour (see `_load_lags`), from at least 168 hours before the day's
-    first hour up to its last hour. `weather` is aggregated to one row per hour (see `aggregate_weather`).
+    A missing lag takes the load of one week earlier, or of up to FALLBACK_WEEKS earlier while that is missing too,
+    and `lag_fallback` marks the hour: in December 2026 two missing load days left four days without a champion
+    forecast. Hour of day and weekday stay the same. The baseline of such an hour then repeats the load of two or more
+    weeks earlier. The training frame has no such fallback.
+
+    `load` must be reindexed to one row per UTC hour (see `_load_lags`), from at least 168 hours plus FALLBACK_WEEKS
+    before the day's first hour up to its last hour. `weather` is aggregated to one row per hour (see
+    `aggregate_weather`).
     """
     start, end = local_day_bounds(target_day)
     hours = pd.date_range(start.tz_convert("UTC"), end.tz_convert("UTC"), freq="h", inclusive="left")
-    frame = _load_lags(load).reindex(hours).rename_axis("event_timestamp").reset_index()
+    lags = _load_lags(load).reindex(hours)
+    filled = _fill_short_gaps(load)
+    fallback = pd.Series(False, index=hours)
+    for column, lag in zip(LAG_COLUMNS, LAG_HOURS):
+        missing = lags[column].isna()
+        for week in range(1, FALLBACK_WEEKS + 1):
+            lags[column] = lags[column].fillna(filled.shift(lag + 168 * week).reindex(hours))
+        fallback |= missing & lags[column].notna()
+    lags["lag_fallback"] = fallback
+    frame = lags.rename_axis("event_timestamp").reset_index()
     frame = frame.merge(weather, on="event_timestamp", how="left")
     return frame.merge(_calendar_features(frame["event_timestamp"]), on="event_timestamp", how="left")
