@@ -1,5 +1,6 @@
-"""Data drift of the model's inputs and target, measured with Evidently's DataDriftPreset. No I/O: winterload.pipeline.monitoring.drift_report loads both windows, logs the result and
-the HTML report to MLflow, and winterload.forecast.lifecycle.retrain_trigger decides what the share means.
+"""Data drift of the model's inputs and target, measured with Evidently's DataDriftPreset. No I/O:
+winterload.pipeline.monitoring.drift_report loads both windows, logs the result and the HTML report to MLflow, and
+winterload.forecast.lifecycle.retrain_trigger decides what the share means.
 """
 
 from dataclasses import dataclass
