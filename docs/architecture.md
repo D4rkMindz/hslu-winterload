@@ -177,7 +177,7 @@ alert mail, and a rerun later fills it. Training has no such fallback.
 | Champion/challenger holdout | the 8 weeks before the run date | both models' score | `splits.champion_challenger_holdout`, `None` while it would overlap TEST |
 | Live training data | everything before the holdout, minus TEST until the final test ran | challenger, serving refit | `splits.training_windows` |
 | Monitoring window | the 7 days before the run date | MAPE trigger, drift | `retrain_trigger.monitoring_window` |
-| Drift reference | the same weeks (52 weeks apart) of every year the champion trained on; after the final test the same weeks 52 weeks earlier | drift | `retrain_trigger.drift_reference` |
+| Drift reference | the same weeks (52 weeks apart) of every year the champion trained on, 3 weeks wider on both sides; after the final test the same weeks 52 weeks earlier, equally wider | drift | `retrain_trigger.drift_reference` |
 
 The first champion/challenger run that may score a holdout is on 2026-11-18 (TEST end + 8 weeks); before that the
 stage logs that it skipped.
@@ -341,8 +341,8 @@ window with fewer than 120 hours.
 ![Drift per column](media/runs/drift_columns.png)
 
 The latest drift report, one bar per monitored column, sorted by distance (Wasserstein for numbers, Jensen-Shannon
-for categories). Blue columns failed Evidently's per-column test. Against the champion's training data, a November
-week differs in month, temperature and load, as expected for a reference that covers all seasons.
+for categories). Blue columns failed Evidently's per-column test. The chart shows the report of the old check, which compared a November
+week with all seasons. Since MS4 the reference is the same season, see section 12.
 
 ### Final test
 
@@ -426,3 +426,20 @@ folds before the test year, not necessarily on the current season. The holdout d
 
 **Why is drift compared with the champion's training data and not with last year?** The same weeks last year lie in
 the test year, which stays closed until the final test. After the final test the reference switches to last year.
+
+**When does a column count as drifted?** When its week lies one standard deviation of the reference away (normed
+Wasserstein distance, `drift.DRIFT_DISTANCE`). Evidently's defaults flagged nearly every healthy week. The limit was set on
+129 weeks before the test year (`notebooks/monitoring/drift_calibration.ipynb`):
+
+| Week | Alarms at the limit of 1.0 |
+|---|---|
+| healthy | 4 of 129 (winter: 1 of 34) |
+| load 30% low | 129 of 129 |
+| load 30% high | 123 of 129 |
+| load stuck at one value | 129 of 129 |
+| load 15% high | 44 of 129 |
+
+The window of 19.11.2026 now has a share of 0% (0 of 7 columns) instead of 83%, measured on ENTSO-E's values of
+28.12.2026. On the values stored then it can't be measured: the plausibility check rejects every day of that window, and the
+monitor skips it with a `WARNING`. Broken readings are the job of that check, not of drift: unfiltered, only 2 of the 7
+columns of that week would drift.

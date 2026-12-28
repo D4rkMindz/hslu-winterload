@@ -73,13 +73,15 @@ data the gate would have blocked 7 of the 9 Mondays from 02.11. to 28.12. (\text
 and a red CI on \texttt{main} opens an issue. (\texttt{1d69d5c}, \texttt{848f0d9},
 \path{pipeline/monitoring/image_check.py}, \path{.github/workflows/ci.yml})
 
-\textbf{B1 \textperiodcentered{} Changed.} The drift reference is the same weeks of the training years, and the calendar
-columns are out. The window of 19.11. again: share \fill{x} instead of 83\%. (\texttt{ac137eb},
-\path{forecast/evaluation/drift.py})
+\textbf{B1 \textperiodcentered{} Changed.} The reference is the same season (3 weeks before to 3 weeks after) of the
+training years, the calendar columns are out, and a column drifts at one standard deviation. On 129 healthy weeks before
+the test year this raises 4 alarms, and it catches a load 30\% too low in all 129. The window of 19.11. has a share of
+0\% instead of 83\%, on ENTSO-E's values of 28.12.: the values stored then are rejected as broken. (\texttt{ac137eb},
+\texttt{5264a0a}, \path{notebooks/monitoring/drift_calibration.ipynb})
 
 \textbf{A2 \textperiodcentered{} Changed.} The commit comes from git, and a model without one is refused. Correction: the
-MS3 summary said run \texttt{c60040bc} was logged with its commit. It carries \texttt{local}, like 124 of the 278
-exported runs; 20 more carry nothing. (\texttt{f7d3ae6}, \path{repository/factory.py})
+MS3 summary said run \texttt{c60040bc} was logged with its commit. It carries \texttt{local}, like 124 of the 258
+runs exported for MS3. (\texttt{f7d3ae6}, \path{repository/factory.py})
 
 \textbf{E1 \textperiodcentered{} Changed.} A skipped check ends in \texttt{WARNING}, and every flow mails.
 (\texttt{251ad54}, \path{docker/kestra/files/flows/})
