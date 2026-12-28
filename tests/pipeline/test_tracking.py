@@ -3,7 +3,9 @@ feature store."""
 
 import dataclasses
 import datetime as dt
+import hashlib
 import logging
+from pathlib import Path
 
 import mlflow
 import numpy as np
@@ -18,12 +20,15 @@ from winterload.forecast.model.preliminary import LightGBMSettings
 from winterload.pipeline import run_all
 from winterload.pipeline.training import final_test, tuning
 from winterload.repository.champion import (
+    DATA_GATE_BLOCKED,
+    DATA_GATE_TAG,
     GIT_SHA_TAG,
     TRAINING_EXPERIMENT,
     TUNING_EXPERIMENT,
     ChampionRepository,
     RunNotFound,
     TrackingUnavailable,
+    UntraceableModel,
 )
 
 
@@ -175,3 +180,54 @@ def test_after_a_promotion_the_challenger_alias_names_the_champion(registry):
         serving_version = registry.replace_serving_model(model)
         registry.point_challenger_at(serving_version)
     assert registry.load_model("challenger")[1] == registry.load_model("champion")[1]
+
+
+def test_a_model_without_a_code_version_is_not_registered(registry, tmp_path):
+    from winterload.forecast.model.preliminary import PreliminaryModel
+
+    untraceable = ChampionRepository(f"sqlite:///{tmp_path}/mlflow.db", git_sha="local")
+    model = PreliminaryModel().fit(_frame("2026-01-01", 200, seed=1))
+    with untraceable.run("champion_challenger", TRAINING_EXPERIMENT), pytest.raises(UntraceableModel):
+        untraceable.register_challenger(model)
+
+    assert MlflowClient().search_model_versions() == []
+
+
+def test_the_training_rows_are_stored_with_their_hash(registry):
+    frame = _frame("2026-01-01", 48, seed=1)
+    with registry.run("champion_challenger", TRAINING_EXPERIMENT):
+        run_id = registry.active_run_id()
+        digest = registry.log_training_data(frame, "serving_train")
+
+    path = mlflow.artifacts.download_artifacts(f"runs:/{run_id}/training_data/serving_train.parquet")
+    pd.testing.assert_frame_equal(pd.read_parquet(path), frame)
+    assert digest == hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    assert MlflowClient().get_run(run_id).data.tags["serving_train_sha256"] == digest
+
+
+def test_a_dirty_checkout_keeps_the_suffix_only_in_git_sha(registry, tmp_path):
+    dirty = ChampionRepository(f"sqlite:///{tmp_path}/mlflow.db", git_sha="abc123-dirty")
+    with dirty.run("champion_challenger", TRAINING_EXPERIMENT):
+        run_id = dirty.active_run_id()
+
+    tags = MlflowClient().get_run(run_id).data.tags
+    assert tags[GIT_SHA_TAG] == "abc123-dirty"
+    assert tags["mlflow.source.git.commit"] == "abc123"
+
+
+def test_a_blocked_run_does_not_count_as_a_comparison(registry):
+    before = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
+    with registry.run("champion_challenger", TRAINING_EXPERIMENT):
+        registry.tag({DATA_GATE_TAG: DATA_GATE_BLOCKED})
+
+    assert registry.finished_run_since("champion_challenger", TRAINING_EXPERIMENT, before) is None
+
+
+def test_an_older_untagged_run_still_counts_behind_a_blocked_one(registry):
+    before = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
+    with registry.run("champion_challenger", TRAINING_EXPERIMENT):
+        finished = registry.active_run_id()
+    with registry.run("champion_challenger", TRAINING_EXPERIMENT):
+        registry.tag({DATA_GATE_TAG: DATA_GATE_BLOCKED})
+
+    assert registry.finished_run_since("champion_challenger", TRAINING_EXPERIMENT, before) == finished
