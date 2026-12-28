@@ -164,11 +164,13 @@ model that is 3% better, so a needless retrain costs compute, not quality.
 
 Mostly the comparison, not the data. The reference was the whole training frame (every season), and the monitored
 window is one December week, so load, lags, temperature and radiation drift by construction, and more so as winter
-deepens. Calendar columns drifted from how the window was cut. Now the reference is the same weeks of every year the
-champion trained on, and only the 7 measured columns (target, three lags, three weather columns) are monitored.
+deepens. Calendar columns drifted from how the window was cut. Now the reference is the same season (3 weeks before to 3
+weeks after) of every year the champion trained on, only the 7 measured columns are monitored, and a column drifts at one
+standard deviation. On 129 healthy weeks before the test year this raises 4 alarms, and it catches a load that is 30% low
+in all 129 (`notebooks/monitoring/drift_calibration.ipynb`). The window of 19.11. has 0% instead of 83%.
 
-**Weak spot:** the reference is now small (about one December week from 2024), so Evidently switches to the K-S test,
-and the result moves with one year's weather.
+**Weak spot:** the stored weather forecasts start in March 2024, so the winter reference is one winter (2024/25). A load
+that is only 15% off is mostly missed; the 7-day MAPE against the baseline has to catch that.
 
 ### 4.4 What happens if a scheduled run fails?
 

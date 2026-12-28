@@ -58,6 +58,8 @@ DRIFT_SHARE_THRESHOLD = 0.5
 YEAR_EARLIER = dt.timedelta(weeks=52)
 SAME_WEEKS_TRAINING_YEARS = "same_weeks_training_years"
 SAME_WEEKS_LAST_YEAR = "same_weeks_last_year"
+# The reference reaches this far before and after the same week, so one warm or cold week a year ago isn't the norm.
+SEASON = dt.timedelta(weeks=3)
 
 
 @dataclass(frozen=True)
@@ -84,18 +86,19 @@ def drift_reference(start: dt.date, end: dt.date, test_year_released: bool,
                     champion_training_end: dt.date | None) -> DriftReference | None:
     """The `[start, end)` windows the monitored window `[start, end)` is compared against.
 
-    Both references hold the same weeks of earlier years: against all seasons, every winter week drifts.
+    Both references hold the same weeks of earlier years, SEASON wider on both sides: against all seasons, every
+    winter week drifts, and against a single week the weather of that week decides.
     The same weeks one year earlier fall into the final test year until autumn 2027, and that year stays
     closed until the final test (reviewer point B1/A4). Until then the reference is the same weeks of every
     year the champion trained on: did the inputs leave what the model learned from at this time of year?
     None if there is no champion yet, or it trained on none of those weeks.
     """
     if test_year_released:
-        return DriftReference(SAME_WEEKS_LAST_YEAR, [(start - YEAR_EARLIER, end - YEAR_EARLIER)])
+        return DriftReference(SAME_WEEKS_LAST_YEAR, [(start - YEAR_EARLIER - SEASON, end - YEAR_EARLIER + SEASON)])
     if champion_training_end is None:
         return None
     trained = training_windows(champion_training_end, test_year_released=False)
-    earlier = [(start - years * YEAR_EARLIER, end - years * YEAR_EARLIER)
+    earlier = [(start - years * YEAR_EARLIER - SEASON, end - years * YEAR_EARLIER + SEASON)
                for years in range(1, (start - TRAIN_START) // YEAR_EARLIER + 1)]
     windows = [(a, b) for a, b in earlier if any(low <= a and b <= high for low, high in trained)]
     return DriftReference(SAME_WEEKS_TRAINING_YEARS, windows) if windows else None

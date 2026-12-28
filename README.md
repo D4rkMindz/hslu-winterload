@@ -383,11 +383,13 @@ uv run winterload -p monitoring
 
 Every run logs the commit of its image. `image_check` asks GitHub for the oldest commit on `main` that the image lacks,
 and ends in `WARNING` if that commit is older than a day. `retrain_monitor` scores the model and the seasonal-naive
-baseline on the last 7 days, and measures the drift of the same days with Evidently (`drift_report`). It runs champion/challenger when the model's MAPE exceeds the
-baseline's, or when at least half of the monitored columns (target, load lags, weather) drifted. Until the final test
-the drift reference is the same weeks of every year `champion_eval` trained on, afterwards the same weeks one year earlier:
-before that, those weeks lie in the closed test year. `publication_probe` appends how late the load and weather sources publish to the result
-store.
+baseline on the last 7 days, and measures the drift of the same days with Evidently (`drift_report`). It runs
+champion/challenger when the model's MAPE exceeds the baseline's, or when at least half of the monitored columns (target,
+load lags, weather) drifted. A column drifts when its week lies one standard deviation away from the reference, a limit
+set on healthy weeks (`notebooks/monitoring/drift_calibration.ipynb`). Until the final test the reference is the same season
+(3 weeks before to 3 weeks after) of every year `champion_eval` trained on, afterwards of the year before: until then, last
+year lies in the closed test year. `publication_probe` appends how late the load and weather sources publish to the
+result store.
 
 The same retraining in plain words:
 

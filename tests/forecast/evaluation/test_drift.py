@@ -35,3 +35,12 @@ def test_only_the_monitored_columns_are_compared():
     current["event_timestamp"] = pd.Timestamp("2026-01-01", tz="UTC")
 
     assert set(measure_drift(reference, current).columns) == set(DRIFT_COLUMNS)
+
+
+def test_a_week_that_differs_as_much_as_healthy_weeks_do_is_no_drift():
+    """Half a standard deviation is ordinary weather (MS3 review B1: the trigger fired by construction)."""
+    rng = np.random.default_rng(0)
+    reference = _frame(1000, rng)
+
+    assert measure_drift(reference, _frame(168, rng, shift=5)).drift_share == 0.0
+    assert measure_drift(reference, _frame(168, rng, shift=15)).drift_share == 1.0

@@ -1,6 +1,6 @@
-"""Data drift of the model's inputs and target, measured with Evidently's DataDriftPreset and its default
-per-column tests. No I/O: winterload.pipeline.monitoring.drift_report loads both windows, logs the result and
-the HTML report to MLflow, and winterload.forecast.lifecycle.retrain_trigger decides what the share means.
+"""Data drift of the model's inputs and target, measured with Evidently's DataDriftPreset. No I/O:
+winterload.pipeline.monitoring.drift_report loads both windows, logs the result and the HTML report to MLflow, and
+winterload.forecast.lifecycle.retrain_trigger decides what the share means.
 """
 
 from dataclasses import dataclass
@@ -13,6 +13,11 @@ from winterload.forecast.features.dataset import LAG_COLUMNS, TARGET_COLUMN, WEA
 # The model's measured inputs, and the target: label drift is drift too. The calendar columns follow from the clock,
 # so their drift only shows how the 7-day window was cut (e.g. a missing weekend day), never a change in the data.
 DRIFT_COLUMNS = [TARGET_COLUMN, *LAG_COLUMNS, *WEATHER_COLUMNS]
+# A column drifts when its week lies one standard deviation of the reference away. Evidently's defaults (a K-S test on
+# small samples, distance 0.1 on large ones) flag nearly every healthy week, because one week of hourly load or weather
+# always differs a little from the season. Calibrated on 129 weeks before the test year: notebooks/monitoring.
+DRIFT_METHOD = "wasserstein"
+DRIFT_DISTANCE = 1.0
 
 
 @dataclass(frozen=True)
@@ -46,7 +51,8 @@ def measure_drift(reference: pd.DataFrame, current: pd.DataFrame) -> DriftResult
     from evidently import Report  # Imported here: Evidently takes seconds to import.
     from evidently.presets import DataDriftPreset
 
-    snapshot = Report([DataDriftPreset()]).run(current[DRIFT_COLUMNS], reference[DRIFT_COLUMNS])
+    snapshot = Report([DataDriftPreset(num_method=DRIFT_METHOD, num_threshold=DRIFT_DISTANCE)]).run(
+        current[DRIFT_COLUMNS], reference[DRIFT_COLUMNS])
     metrics = snapshot.dict()["metrics"]
 
     share, count, columns = 0.0, 0, {}
