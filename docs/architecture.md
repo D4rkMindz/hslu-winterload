@@ -41,7 +41,7 @@ Every day at 08:00 Zurich time, forecast the Swiss electricity load for each hou
 | Issue time | 08:00 Europe/Zurich on D-1, for the 23, 24 or 25 local hours of D | `forecast/inference.py` |
 | Model | LightGBM regressor, one model for all hours and seasons | `forecast/model/preliminary.py` |
 | Baseline | Seasonal naive: the load of the same hour one week earlier (168h lag) | `forecast/model/baseline.py` |
-| Metric | MAPE (mean absolute percentage error); MAE in MW as a second number | `forecast/metrics.py` |
+| Metric | MAPE (mean absolute percentage error); MAE in MW as a second number, both from scikit-learn | `sklearn.metrics` |
 | Success criterion | MAPE <= 5.12% on the held-out year, 10% below the untuned model's 5.68% on VALIDATION | `forecast/lifecycle/final_test.py` |
 | Data | Load from 2022-01-01; weather forecasts from 2024-03-16, which sets the real start of training | `forecast/features/dataset.py` |
 | Held-out year | 2025-09-23 to 2026-09-23 (8,760 UTC hours), read once by the final test | `forecast/evaluation/splits.py` |

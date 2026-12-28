@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 from lightgbm import LGBMRegressor
 from sklearn.base import clone
+from sklearn.metrics import mean_absolute_percentage_error
 
 from winterload.forecast.features.dataset import TARGET_COLUMN
-from winterload.forecast.metrics import mape
 
 
 class ModelNotFitted(RuntimeError):
@@ -114,4 +114,4 @@ class PreliminaryModel:
 
     def evaluate(self, data: pd.DataFrame) -> float:
         """Mean absolute percentage error on `data`, as a fraction (0.0615, not 6.15)."""
-        return mape(data[TARGET_COLUMN].to_numpy(), self.predict(data))
+        return mean_absolute_percentage_error(data[TARGET_COLUMN], self.predict(data))

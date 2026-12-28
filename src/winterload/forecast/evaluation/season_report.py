@@ -9,10 +9,10 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
 
 from winterload.forecast.features.dataset import TARGET_COLUMN, ZURICH_TZ
 from winterload.forecast.features.holidays_ch import NATIONAL_HOLIDAY_SHARE
-from winterload.forecast.metrics import mae, mape
 from winterload.forecast.model.baseline import seasonal_naive_forecast
 from winterload.forecast.model.preliminary import PreliminaryModel
 
@@ -76,10 +76,10 @@ def report_by_segment(scored: pd.DataFrame, segments: pd.Series, order: tuple[st
             segment=segment,
             hours=len(rows),
             months=tuple(sorted(local_months(rows).unique())),
-            model_mape=mape(actual, forecast),
-            model_mae=mae(actual, forecast),
-            baseline_mape=mape(actual, baseline),
-            baseline_mae=mae(actual, baseline),
+            model_mape=mean_absolute_percentage_error(actual, forecast),
+            model_mae=mean_absolute_error(actual, forecast),
+            baseline_mape=mean_absolute_percentage_error(actual, baseline),
+            baseline_mae=mean_absolute_error(actual, baseline),
         ))
     return results
 

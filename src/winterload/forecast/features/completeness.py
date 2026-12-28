@@ -2,6 +2,7 @@
 import datetime as dt
 
 import pandas as pd
+from sklearn.metrics import mean_absolute_percentage_error
 
 from winterload.forecast.features.dataset import local_day_bounds
 from winterload.forecast.features.holidays_ch import is_holiday_ch
@@ -71,7 +72,7 @@ def revision(stored: pd.DataFrame, fetched: pd.DataFrame) -> float | None:
     if old is None or new is None:
         return None
     both = pd.concat([old, new], axis=1, join="inner").dropna()
-    return float((both.iloc[:, 1] / both.iloc[:, 0] - 1).abs().mean()) if len(both) else None
+    return mean_absolute_percentage_error(both.iloc[:, 0], both.iloc[:, 1]) if len(both) else None
 
 
 def implausible_days(load: pd.Series) -> pd.Series:

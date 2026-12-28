@@ -13,12 +13,12 @@ Not a TrainingPipeline: `-p training` (the weekly flow) must not start it.
 """
 
 import pandas as pd
+from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
 
 from winterload.forecast.evaluation.splits import TEST_END, TEST_START, TRAIN_START, VALIDATION_END
 from winterload.forecast.evaluation.tuning import settings_params
 from winterload.forecast.features.dataset import TARGET_COLUMN
 from winterload.forecast.lifecycle.final_test import FINAL_TARGET_MAPE, FinalTestGate, NoTunedSettings
-from winterload.forecast.metrics import mae, mape
 from winterload.forecast.model.baseline import seasonal_naive_forecast
 from winterload.forecast.model.preliminary import PreliminaryModel
 from winterload.forecast.model.tuned import TUNED_SETTINGS, TUNING_RUN_ID
@@ -57,12 +57,14 @@ class FinalTestPipeline(Pipeline):
             actual = test[TARGET_COLUMN].to_numpy()
             forecast = model.predict(test)
             baseline = seasonal_naive_forecast(test)
-            test_mape = mape(actual, forecast)
+            test_mape = mean_absolute_percentage_error(actual, forecast)
+            baseline_mape = mean_absolute_percentage_error(actual, baseline)
             passed = test_mape <= FINAL_TARGET_MAPE
             registry.log(
                 params={"test_rows": len(test)},
-                metrics={"test_mape": test_mape, "test_mae": mae(actual, forecast),
-                         "baseline_test_mape": mape(actual, baseline), "baseline_test_mae": mae(actual, baseline),
+                metrics={"test_mape": test_mape, "test_mae": mean_absolute_error(actual, forecast),
+                         "baseline_test_mape": baseline_mape,
+                         "baseline_test_mae": mean_absolute_error(actual, baseline),
                          "target_test_mape": FINAL_TARGET_MAPE},
                 datasets={"train": train, "test": test},
             )
@@ -71,13 +73,13 @@ class FinalTestPipeline(Pipeline):
             registry.log_unregistered_model(model, "final_test_model")
 
         self.logger.info("FINAL TEST: MAPE %.4f%% (baseline %.4f%%, target %.4f%%): target %s", test_mape * 100,
-                         mape(actual, baseline) * 100, FINAL_TARGET_MAPE * 100, "met" if passed else "missed")
+                         baseline_mape * 100, FINAL_TARGET_MAPE * 100, "met" if passed else "missed")
 
     @staticmethod
     def _by_month(test: pd.DataFrame, forecast, baseline) -> dict[str, dict[str, float]]:
         frame = pd.DataFrame({"month": pd.to_datetime(test["event_timestamp"]).dt.strftime("%Y-%m"),
                               "actual": test[TARGET_COLUMN].to_numpy(), "forecast": forecast, "baseline": baseline})
-        return {month: {"model_mape": mape(rows["actual"].to_numpy(), rows["forecast"].to_numpy()),
-                        "baseline_mape": mape(rows["actual"].to_numpy(), rows["baseline"].to_numpy()),
+        return {month: {"model_mape": mean_absolute_percentage_error(rows["actual"], rows["forecast"]),
+                        "baseline_mape": mean_absolute_percentage_error(rows["actual"], rows["baseline"]),
                         "hours": len(rows)}
                 for month, rows in frame.groupby("month")}

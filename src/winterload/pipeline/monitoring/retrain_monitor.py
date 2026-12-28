@@ -8,10 +8,10 @@ Only hours with a scheduled champion forecast, a scheduled baseline forecast and
 import datetime as dt
 
 import pandas as pd
+from sklearn.metrics import mean_absolute_percentage_error
 
 from winterload.forecast.inference import BASELINE, CHAMPION
 from winterload.forecast.lifecycle.retrain_trigger import MIN_MONITORING_HOURS, RetrainTriggerPolicy, monitoring_window
-from winterload.forecast.metrics import mape
 from winterload.pipeline.monitoring import MonitoringPipeline, skip_check
 from winterload.pipeline.monitoring.drift_report import report_drift
 from winterload.pipeline.training.champion_challenger import ChampionChallengerPipeline
@@ -58,8 +58,8 @@ class RetrainMonitorPipeline(MonitoringPipeline):
                  if len(frame) >= MIN_MONITORING_HOURS else None)
 
         decision = RetrainTriggerPolicy().decide(
-            mape(scored["actual"].to_numpy(), scored["champion"].to_numpy()),
-            mape(scored["actual"].to_numpy(), scored["baseline"].to_numpy()),
+            mean_absolute_percentage_error(scored["actual"], scored["champion"]),
+            mean_absolute_percentage_error(scored["actual"], scored["baseline"]),
         )
         drift_retrain = drift is not None and drift.retrain
         retrain = decision.retrain or drift_retrain
