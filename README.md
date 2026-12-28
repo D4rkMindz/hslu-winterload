@@ -1,15 +1,89 @@
 # Winterload
 
+WinterLoad forecasts the hourly electricity load of Switzerland for the next day, every morning before 08:00.
+
+- **Live:** https://winterload.darker.dev (no login)
+- **Video:** TODO video link
+
+![FTI pipelines](docs/media/diagrams/fti_overview.svg)
+
 > [!Note]
 > The MLflow experiments are publicly available from 07.12.2026 on [mlflow.darker.dev](https://mlflow.darker.dev)
 
-
-see `docs/proposal.pdf`, and `docs/architecture.md` for how the system works: diagrams of the components, the data
-model, the data handling, every experiment step by step, and charts of the MLflow runs.
-
-![System design](docs/media/system_design.svg)
-
 Production runs on [atc.darker.dev](https://atc.darker.dev) (Kestra) and logs to [ml.darker.dev](https://ml.darker.dev) (MLflow). Writing data is restricted and public data is available on [mlflow.darker.dev](https://mlflow.darker.dev). The same flows and image also run locally with docker compose, see below.
+
+For the proposal see `docs/proposal.pdf`. `docs/architecture.md` explains how the system works: diagrams of the
+components, the data model, the data handling, every experiment step by step, and charts of the MLflow runs.
+
+# Run it yourself
+
+## What you need
+
+- git, make, [Docker](https://docs.docker.com/desktop/) with compose, and [uv](https://docs.astral.sh/uv/).
+- A free ENTSO-E API key: register at [transparency.entsoe.eu](https://transparency.entsoe.eu/), then create a Web API
+  Security Token at https://transparency.entsoe.eu/myAccount/webApiAccess.
+- LightGBM needs the OpenMP runtime: `brew install libomp` on macOS, `libgomp1` on Debian/Ubuntu.
+
+Without the key the local services still start and the weather backfills still run. You can't load the electricity
+load, so you can't train or forecast. The live site and [mlflow.darker.dev](https://mlflow.darker.dev) need nothing.
+
+## Set up
+
+```shell
+git clone https://github.com/D4rkMindz/hslu-winterload.git
+cd hslu-winterload
+cp .env.example .env
+cp .env.docker.example .env.docker
+```
+
+Edit `.env` before you go on. `.env.docker` needs no change.
+
+| Key in `.env` | Value |
+|---|---|
+| `ENTSOE_API_KEY` | your ENTSO-E token |
+| `S3_SECRET_ACCESS_KEY` | a secret of your choice for the local object storage, replace the placeholder |
+| `KESTRA_POSTGRES_PASSWORD` | a password of your choice |
+| `KESTRA_UI_PASSWORD` | 8 or more characters with an uppercase letter and a number |
+
+Keep the other values. `OFFLINE_STORAGE=s3` stores everything on your machine, so you need no Google Cloud account.
+
+```shell
+make setup
+```
+
+This starts the containers, creates the storage and registers the features. The first run takes a while.
+
+## Open the local services
+
+- Kestra: http://localhost:8080, log in with `KESTRA_UI_USER` and `KESTRA_UI_PASSWORD` from `.env`.
+- MLflow: http://localhost:5001
+- Stored files: http://localhost:8889
+
+The web UI of the live site does not read this local setup. `make ui-dev` needs data in BigQuery and a service account
+key, see [UI](#ui). Use https://winterload.darker.dev to look at it.
+
+## Load data, train, forecast
+
+```shell
+YESTERDAY=$(uv run python -c "import datetime as dt; print(dt.date.today() - dt.timedelta(days=1))")
+TOMORROW=$(uv run python -c "import datetime as dt; print(dt.date.today() + dt.timedelta(days=1))")
+uv run winterload -p features.forecast.backfill -s 2022-01-01 -e $TOMORROW
+uv run winterload -p features.energy.backfill -s 2022-01-01 -e $YESTERDAY
+uv run winterload -p features.weather.backfill -s 2022-01-01 -e $YESTERDAY
+uv run winterload -p training
+uv run winterload -p inference --model champion --model baseline
+```
+
+- The backfills fetch several years day by day, so they take a long time. They skip days they already hold: run a
+  command again if it stops.
+- A backfill ends with exit code 1 if it rejects a day, for example because the source has missing hours. The other
+  days are stored, so go on with the next command.
+- The first `training` run has no champion yet, so its model becomes the champion.
+- `inference` forecasts tomorrow. It skips hours with missing inputs and then ends with exit code 1.
+
+The same steps run on a schedule in Kestra. Its tasks use the local `winterload` image, so run `make build` after you
+change the code. Details are in [Infrastructure](#infrastructure), [Orchestrator](#orchestrator) and
+[Pipeline](#pipeline).
 
 # How it works
 
@@ -17,9 +91,8 @@ The project follows the feature, training and inference (FTI) pattern: three pip
 The feature pipeline fills the feature store, the training pipeline puts models into the MLflow registry, and the
 inference pipeline reads both and appends its forecasts. Each runs on its own Kestra schedule, so a failed run of one
 doesn't stop the others. Monitoring compares the forecasts with the actual load and starts a retrain when the model
-falls behind the baseline or the inputs drift. `docs/architecture.md` explains every step in detail.
-
-![FTI pipelines](docs/media/diagrams/fti_overview.svg)
+falls behind the baseline or the inputs drift. The diagram at the top shows how they connect, and
+`docs/architecture.md` explains every step in detail.
 
 ## Feature pipeline
 
@@ -49,6 +122,9 @@ is set), and a rerun adds what is missing.
 ![Inference pipeline](docs/media/diagrams/fti_inference.svg)
 
 # Infrastructure
+
+![System design](docs/media/system_design.svg)
+
 First, copy the two example files and adjust the values according to the comments inside:
 
 ```shell

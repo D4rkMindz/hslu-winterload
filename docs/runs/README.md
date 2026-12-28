@@ -4,6 +4,7 @@ This folder holds the evidence that the scheduled flows ran: what Kestra started
 left behind, and which scheduled runs are missing. Kestra is the scheduler that runs the winterload flows
 (`daily_forecast`, `daily_monitoring`, `weekly_training`). A flow is one scheduled job, and an execution is one run of
 it. The files here are generated. Do not edit them by hand.
+The one exception is `commit_map.csv`, which is written by hand.
 
 ## Export the evidence from the production Kestra
 
@@ -38,7 +39,7 @@ page with Cmd+S as a raw JSON file.
 
 ### When to export
 
-Export every Monday after `weekly_training` has finished, and once more before the MS3 deadline.
+Export every Monday after `weekly_training` has finished, and once more before a milestone deadline.
 
 ## Files in this folder
 
@@ -50,6 +51,12 @@ Export every Monday after `weekly_training` has finished, and once more before t
 | `outputs.csv` | One row per Zurich day from the first day to yesterday: `energy_load_hours`, `weather_forecast_rows`, the hours stored per forecast role (`forecasts_<role>`) and `complete`. `complete` is true when energy has 24 hours and weather has 4 forecast rows per local hour. |
 | `training_runs.csv` | MLflow runs of the training and monitoring experiments: `run_id`, `run_name`, `started_at`, `status`, `promoted`. |
 | `mlflow_runs.csv` | Every MLflow run of the training, tuning, monitoring and studies experiments, Optuna trials included: one row per run with `experiment`, `run_id`, `status`, `start_time`, `end_time` and MLflow's `params.*`, `metrics.*` and `tags.*` columns. `make charts` draws `docs/media/runs/*.png` from it. |
+| `commit_map.csv` | One row per commit whose hash changed on 28.12.2026: `old`, `new`. Written by hand. |
+
+## Commit hashes before 28.12.2026
+
+Commit messages were edited on 28.12.2026, which changed the hashes of 89 commits. Contents, authors and dates did not
+change. MLflow runs, image tags and the MS2 and MS3 summaries name the old hashes. `commit_map.csv` translates them.
 
 ## Reading `missing_runs.csv`
 
