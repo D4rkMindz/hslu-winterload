@@ -26,6 +26,8 @@ tasks:
     type: io.kestra.plugin.scripts.shell.Commands
     # Training still runs on the stored load if ENTSO-E is down
     allowFailure: true
+    # 53 days take about 20 minutes. The limit leaves time to train before daily_forecast at 07:00.
+    timeout: PT45M
     containerImage: "{{ envs.winterload_image ?? 'winterload' }}"
     # The envs come from the ENV_* variables in docker/kestra/docker-compose.yaml
     taskRunner:

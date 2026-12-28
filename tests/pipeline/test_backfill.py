@@ -74,7 +74,9 @@ def test_a_forced_refetch_never_empties_a_stored_day(monkeypatch, caplog, stored
     day = _days_back(10)
     stored = pd.DataFrame({"event_timestamp": pd.date_range(day, periods=stored_hours, freq="h", tz="UTC"),
                            "quantity": 7000.0})
-    storage = _run(monkeypatch, day, fetched_hours, stored=stored)
+    with caplog.at_level(logging.INFO):
+        storage = _run(monkeypatch, day, fetched_hours, stored=stored)
 
     assert len(storage.written) == written
     assert ("kept the stored" in caplog.text) == (not written)
+    assert f"wrote {written} new day(s)" in caplog.text

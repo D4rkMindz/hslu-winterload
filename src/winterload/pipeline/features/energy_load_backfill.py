@@ -57,6 +57,7 @@ class EnergyLoadBackfill(BackfillPipeline):
                 day += dt.timedelta(days=1)
                 continue
             checks: list[bool] = []
+            kept: list[dt.date] = []
 
             def backfill_day() -> None:
                 frame = self.transform_day(self.load_day(day, client))
@@ -74,6 +75,7 @@ class EnergyLoadBackfill(BackfillPipeline):
                         self.logger.warning("%s: kept the stored %s with %s valid hour(s), the source now has %s",
                                             self.name, day, held, _valid_hours(frame))
                         checks.append(self.check_day(held, day, today))
+                        kept.append(day)
                         return
                     change = revision(stored, frame)
                     if change is not None and change > 0.01:
@@ -85,7 +87,8 @@ class EnergyLoadBackfill(BackfillPipeline):
                               and not implausible.any())
 
             if retry(backfill_day, f"Backfilling {day}") and checks[-1]:
-                written += 1
+                written += not kept
+                skipped += bool(kept)
             else:
                 failed += 1
             day += dt.timedelta(days=1)
