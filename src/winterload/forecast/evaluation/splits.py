@@ -11,7 +11,8 @@ VALIDATION_END = DEFAULT_END_DATE - dt.timedelta(days=365)
 # Reviewer point A2. This window holds 8,760 UTC hours (365 x 24), because the 23h and 25h
 # clock-change days cancel out. The proposal's 8,782 hours run on to the last local hour of
 # 2026-09-23, which adds 22 UTC hours. The feature store first held weather for exactly those 8,782
-# hours. The final test scores the 8,760 hours of this half-open window.
+# hours. The final test scores this half-open window: 8,736 hours, because the archive has no complete
+# weather run for 2026-06-24.
 TEST_START = VALIDATION_END
 TEST_END = DEFAULT_END_DATE
 

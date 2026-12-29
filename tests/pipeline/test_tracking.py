@@ -14,11 +14,13 @@ import pytest
 from mlflow import MlflowClient
 
 from winterload.errors import StageError
+from winterload.forecast.evaluation.tuning import settings_params
 from winterload.forecast.features.dataset import TARGET_COLUMN
 from winterload.forecast.lifecycle.final_test import FinalTestGate, NoTunedSettings
+from winterload.forecast.lifecycle.test_year_access import TestYearAlreadyAccessed
 from winterload.forecast.model.preliminary import LightGBMSettings
 from winterload.pipeline import run_all
-from winterload.pipeline.training import final_test, tuning
+from winterload.pipeline.training import final_test, final_test_guard, tuning
 from winterload.repository.champion import (
     DATA_GATE_BLOCKED,
     DATA_GATE_TAG,
@@ -152,6 +154,35 @@ def test_the_final_test_keeps_the_year_closed_when_the_run_is_missing(registry, 
     with pytest.raises(RunNotFound):
         final_test.FinalTestPipeline(storage=storage).run()
     assert storage.markers == {}
+
+
+def test_the_final_test_scores_the_year_once_and_logs_everything(registry, monkeypatch):
+    settings = LightGBMSettings(20, 0.1, 31, -1, 20)
+    with registry.run("tuning", TUNING_EXPERIMENT) as run:
+        registry.log(params={f"best_{name}": value for name, value in settings_params(settings).items()},
+                     metrics={"validation_mape": 0.06, "target_mape": 0.05})
+    storage = FakeStorage()
+    monkeypatch.setattr(final_test, "TUNED_SETTINGS", settings)
+    monkeypatch.setattr(final_test, "TUNING_RUN_ID", run.info.run_id)
+    monkeypatch.setattr(final_test, "champion_repository", lambda: registry)
+    monkeypatch.setattr(final_test, "load_dataframe", lambda *_: _frame("2024-03-16", 2000, 0))
+    monkeypatch.setattr(final_test_guard, "load_dataframe", lambda *_: _frame("2025-09-23", 1000, 1))
+
+    # Kestra passes an empty run id when the input is left out.
+    final_test.FinalTestPipeline(storage=storage).run(tuning_run_id="")
+
+    client = MlflowClient()
+    experiment = client.get_experiment_by_name(TRAINING_EXPERIMENT)
+    [logged] = client.search_runs([experiment.experiment_id], "attributes.run_name = 'final_test'")
+    assert logged.info.status == "FINISHED"
+    assert logged.data.params["test_rows"] == "1000"
+    assert {"test_mape", "test_mae", "baseline_test_mape", "baseline_test_mae"} <= set(logged.data.metrics)
+    assert logged.data.tags["validation_gate_met"] == "False"
+    assert set(mlflow.artifacts.load_dict(f"runs:/{logged.info.run_id}/test_mape_by_month.json")) == {"2025-09",
+                                                                                                     "2025-10",
+                                                                                                     "2025-11"}
+    with pytest.raises(TestYearAlreadyAccessed):
+        final_test.FinalTestPipeline(storage=storage).run()
 
 
 def test_an_alias_nobody_set_is_a_stage_error(registry):
