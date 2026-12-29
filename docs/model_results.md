@@ -63,6 +63,7 @@ By month (MAPE, model against baseline):
 | April to September 2026 | 4,176 | 6.66% | 8.11% |
 
 The split by month was looked at after the test. The target covers the whole year, so a good winter doesn't meet it.
+One winter also says little: the two tuning folds of the winter before had 4.69% and 10.96% (section 4).
 
 Earlier numbers for this year, from the proposal and MS1, on earlier load data:
 
