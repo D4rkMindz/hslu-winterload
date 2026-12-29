@@ -44,7 +44,7 @@ Every day at 08:00 Zurich time, forecast the Swiss electricity load for each hou
 | Metric | MAPE (mean absolute percentage error); MAE in MW as a second number, both from scikit-learn | `sklearn.metrics` |
 | Success criterion | MAPE <= 5.12% on the held-out year, 10% below the untuned model's 5.68% on VALIDATION | `forecast/lifecycle/final_test.py` |
 | Data | Load from 2022-01-01; weather forecasts from 2024-03-16, which sets the real start of training | `forecast/features/dataset.py` |
-| Held-out year | 2025-09-23 to 2026-09-23 (8,760 UTC hours, 8,736 with weather), read once by the final test | `forecast/evaluation/splits.py` |
+| Held-out year | 2025-09-23 to 2026-09-23 (8,760 UTC hours, 8,736 with weather), read once by the final test on 29.12.2026: MAPE 5.58%, target missed, baseline 7.12% | `forecast/evaluation/splits.py` |
 
 ## 2. System overview
 
