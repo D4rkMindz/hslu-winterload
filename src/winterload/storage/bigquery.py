@@ -183,7 +183,8 @@ class BigQueryStorage(Storage):
         # needs to delete the previous one -- same single-writer assumption as the rest of this
         # backend (write_day replaces a whole partition instead of upserting rows for the same
         # reason).
-        row = {"key": key, "data": json.dumps(data, default=str), "updated_at": dt.datetime.now(dt.UTC)}
+        # insert_rows_json sends the row as plain JSON, so the timestamp must be text.
+        row = {"key": key, "data": json.dumps(data, default=str), "updated_at": dt.datetime.now(dt.UTC).isoformat()}
         errors = self.client.insert_rows_json(self.table_id(MARKERS_TABLE), [row])
         if errors:
             raise RuntimeError(f"Failed to write marker {key!r}: {errors}")
