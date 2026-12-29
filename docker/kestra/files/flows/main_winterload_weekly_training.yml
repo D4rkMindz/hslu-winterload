@@ -67,8 +67,9 @@ tasks:
       - |
         for range in "60 47" "46 34" "33 21" "20 8"; do
           set -- $range
-          winterload -p features.energy.backfill -f \
-            -s "$(date -d "{{ render(vars.run_day) }} -$1 days" +%F)" -e "$(date -d "{{ render(vars.run_day) }} -$2 days" +%F)" &
+          first=$(date -d "{{ render(vars.run_day) }} -$1 days" +%F)
+          last=$(date -d "{{ render(vars.run_day) }} -$2 days" +%F)
+          winterload -p features.energy.backfill -s $first -e $last -f &
           pids="$pids $!"
         done
       # Kestra runs these under set -e: `|| status=1` waits for every range and still fails the task at the end
