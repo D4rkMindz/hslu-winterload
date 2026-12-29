@@ -1,7 +1,7 @@
 # Model results: every model, every score
 
 All models and every score they got, grouped by the data they were scored on. MAPE first, MAE in MW where it was
-measured (a dash where it was not). As of 14.12.2026. Sources: the MLflow export in `docs/runs/mlflow_runs.csv`
+measured (a dash where it was not). As of 14.12.2026, section 1 as of 29.12.2026. Sources: the MLflow export in `docs/runs/mlflow_runs.csv`
 (runs up to 03.12), the MS2 and MS3 summaries, and a re-run on 14.12 where marked.
 
 Slide 14 (`docs/media/slides/14_all_scores.png`) shows the main rows at a glance.
@@ -27,20 +27,53 @@ cities, from the 18 UTC run of D-2).
 |---|---|---|---|
 | TRAIN | 16.03.2024–30.06.2025 | 11,065 | Training, feature studies, tuning folds |
 | VALIDATION | 01.07.–22.09.2025 | 1,872 | The untuned model once (sets the target), the best tuning trial once per run |
-| TEST | 23.09.2025–22.09.2026 | 8,760 (8,736 scored) | Once, by `final_test` (not run yet) |
+| TEST | 23.09.2025–22.09.2026 | 8,760 (8,736 scored) | Once, by `final_test` on 29.12.2026 |
 | Live | from 23.09.2026 | growing | Weekly training (minus the test year), champion/challenger holdout, monitoring |
 
-## 1. Test year (locked)
+## 1. Test year (final test, read once)
 
-The final test scores 8,736 of the 8,760 hours: the archive has no complete weather run for 24.06.2026.
+**The target is missed: 5.58% against 5.12%.** The model beats the baseline by 22%, and in every month. MLflow run
+`9100cac4a1554bc8ad785d9846f57264`, 29.12.2026, commit `8522c2d`. It scores 8,736 of the 8,760 hours: the archive has no
+complete weather run for 24.06.2026.
+
+| Model | MAPE | MAE |
+|---|---|---|
+| **Tuned LightGBM** | **5.58%** | 402 MW |
+| Seasonal-naive baseline | 7.12% | 511 MW |
+| **Target** | **≤ 5.12%** | |
+
+By month (MAPE, model against baseline):
+
+| Period | Hours | Model | Baseline |
+|---|---|---|---|
+| 09.2025 (from 23.09.) | 192 | 3.98% | 5.40% |
+| 10.2025 | 744 | 4.54% | 5.73% |
+| 11.2025 | 720 | 4.38% | 7.45% |
+| 12.2025 | 744 | 5.16% | 5.46% |
+| 01.2026 | 744 | 4.68% | 7.35% |
+| 02.2026 | 672 | 4.58% | 6.43% |
+| 03.2026 | 744 | 4.33% | 5.18% |
+| 04.2026 | 720 | 5.81% | 8.83% |
+| 05.2026 | 744 | 7.84% | 9.76% |
+| 06.2026 | 696 | 6.17% | 6.82% |
+| 07.2026 | 744 | 6.78% | 7.90% |
+| 08.2026 | 744 | 6.74% | 7.81% |
+| 09.2026 (to 22.09.) | 528 | 6.56% | 7.21% |
+| November to February | 2,880 | 4.71% | 6.67% |
+| April to September 2026 | 4,176 | 6.66% | 8.11% |
+
+The split by month was looked at after the test. The target covers the whole year, so a good winter doesn't meet it.
+
+Earlier numbers for this year, from the proposal and MS1, on earlier load data:
 
 | Model | MAPE | MAE |
 |---|---|---|
 | Seasonal-naive baseline | 7.6% | 590 MW |
 | 48 h persistence | 9.2% | – |
-| Untuned LightGBM, old weather source (MS1) | 6.15% | – |
-| Tuned LightGBM | not run yet | |
-| **Target** | **≤ 5.12%** | |
+| Untuned LightGBM, old weather source | 6.15% | – |
+
+The baseline moved from 7.6% to 7.12%: the proposal names Energy-Charts as its source, and the final test uses ENTSO-E's
+values as stored in October 2026.
 
 The 6.15% is from MS1, before the guard existed and before the weather fix: that source used runs that were not
 published at 08:00. It is not comparable to anything now (defence question 2.2b).
@@ -176,8 +209,8 @@ These forecasts were made from lags inside the broken weeks, so they show the so
 
 ## Read with care
 
-- **Only the test year can confirm the target.** Every number above is from VALIDATION, from inside TRAIN, or from
-  live data with a broken source.
+- **Only section 1 measures the target.** Every other number is from VALIDATION, from inside TRAIN, or from live data
+  with a broken source.
 - **Winter rests on one winter.** Sections 4 and 6 show how far one winter score moves.
 - **Live and holdout scores include broken data** until the day check (14.12); they are not model quality.
 - **The untuned VALIDATION score has moved** (5.68% to 5.60%) since the target was derived from it.

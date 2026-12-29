@@ -49,7 +49,10 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
   \item \textbf{Load gaps} of up to 3 hours are interpolated for the lags (\texttt{f21ca09}).
   \item \textbf{Metrics.} MAPE and MAE come from scikit-learn instead of two own functions, with the same values
         (\texttt{52103f6}).
-  \item \textbf{Final test,} run once on \fill{date}: MAPE \fill{x} against the target 5.12\%, baseline \fill{x}.
+  \item \textbf{Final test,} run once on 29.12.2026 (MLflow run \texttt{9100cac4}): MAPE 5.58\%, so the target of 5.12\% is
+        missed. The baseline scores 7.12\%, and the model beats it in every month. November to February has 4.71\%, April to
+        September 6.66\%. It covers 8\,736 of 8\,760 hours, because 24.06.2026 has no complete weather run. The proposal's
+        7.6\% for the baseline came from earlier load data.
   \item \textbf{Live since:} \fill{n} scheduled forecast runs, 7-day MAPE champion \fill{x}, baseline \fill{x}.
   \item \textbf{Commit hashes.} Commit messages were edited on 28.12.2026, so hashes in the MS2 and MS3 summaries
         changed. \path{docs/runs/commit_map.csv} translates them.
@@ -60,8 +63,8 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
 Paths start in \path{src/winterload/} unless they begin with \path{docs}, \path{tests}, \path{notebooks}, \path{docker}, \path{web} or \path{.github}.
 
 \textbf{B3 \textperiodcentered{} Changed.} The baseline is logged on the same holdout. Energy-Charts and ENTSO-E both show
-plausible November values now, but differ by 9 to 11\% in October and November, so ENTSO-E stays the label. Holdout after the
-re-fetch: champion \fill{x}, challenger \fill{x}, baseline \fill{x}. Both points were settled before the final test.
+plausible November values now, but differ by 9 to 11\% in October and November, so ENTSO-E stays the label. Holdout of
+29.12. (935 hours): champion 6.58\%, challenger 6.54\%, baseline 7.43\%. Both points were settled before the final test.
 (\texttt{bf1983b}, \path{pipeline/training/champion_challenger.py}, \path{docs/load_sources.md})
 
 \textbf{A1 \textperiodcentered{} Changed.} The hour count, stuck runs and spikes reject the day, and the data gate keeps

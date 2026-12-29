@@ -12,7 +12,7 @@ Every model and score in one place: [model_results.md](model_results.md).
 ### 1.1 Your target is 5.12% MAPE. Where does that number come from, and isn't it arbitrary?
 
 It is 10% below the VALIDATION MAPE of the untuned LightGBM model (5.68%), and 33% below the seasonal-naive baseline on
-the held-out year (7.6%). Version 1 set 6.5%, which the untuned model already met (reviewer point B1/A4), so the bar
+the held-out year in the proposal (7.6%; 7.12% on the values the final test used, so 28%). Version 1 set 6.5%, which the untuned model already met (reviewer point B1/A4), so the bar
 moved to something a tuned model has to earn.
 
 **Weak spot:** the 10% is a choice, not derived from a business need. Say so, and say what a trader would care about
@@ -48,33 +48,43 @@ missing values, where the old functions returned NaN.
 Three guards. The split is by time (TRAIN to 01.07.2025, VALIDATION to 23.09.2025, TEST to 23.09.2026). Tuning folds lie
 inside TRAIN, and VALIDATION scores only the untuned model and the best trial, once each. `final_test_guard` allows one
 read and writes a marker; live training (`training_windows`), monitoring and the drift reference skip the year until
-that marker exists. A storage guard in a real-data check raised on any read inside the year, and none occurred.
+that marker exists, which is since the final test on 29.12.2026. A storage guard in a real-data check raised on any read inside the year, and none occurred.
 
 **Weak spot:** the rows right after the test year read its last week as lag inputs. That is what any live forecast does,
 and no metric scores those hours, but be ready to say it.
 
-### 2.2 Why haven't you run the final test yet, and what if you miss the target?
+### 2.2 You missed your target. What does the final test say?
 
-The MS3 summary promises it before MS4. A missed target is a result, not a failure: the run tags it, and tuning until
-the target is met would turn the test year into a validation set.
+It ran once, on 29.12.2026 (MLflow run `9100cac4`), and the marker refuses a second read. A missed target is a result, not
+a failure: tuning until the target is met would turn the test year into a validation set. Say:
 
-**Weak spot:** the tuning gate was already missed (VALIDATION 5.45% against 5.12%), so missing the final target is
-likely. If it is missed, say (fill in the two numbers from the final test run):
-
-> "On the test year the model scored X%, so I missed my target of 5.12%. I set that target before I read the year,
+> "On the test year the model scored 5.58%, so I missed my target of 5.12%. I set that target before I read the year,
 > 10% below the untuned model, after the reviewers called the first one too easy, and I did not move it afterwards.
-> On the same year the seasonal-naive baseline scores 7.6%, so the model is still Y% better than the baseline. Four
-> tuning runs all ended at 5.43 to 5.45% on VALIDATION, so more tuning would not close the gap; new inputs would."
+> On the same hours the seasonal-naive baseline scores 7.12%, so the model is 22% better than the baseline, and better in
+> every month. Four tuning runs all ended at 5.43 to 5.45% on VALIDATION, so more tuning would not close the gap; new
+> inputs would."
 
-Y is (7.6 - X) / 7.6. Two things not to say: that the target was too strict (you chose it), and that the test year
-was unusual (you have no evidence for it). If asked which inputs: school holidays, and for the first hours of D a
-lag shorter than 48 hours (D 00:00 to about 05:00 could use the 24-hour lag, see slide 10).
+| | Model | Baseline |
+|---|---|---|
+| Test year (8,736 hours) | 5.58% · 402 MW | 7.12% · 511 MW |
+| November to February | 4.71% | 6.67% |
+| April to September 2026 | 6.66% | 8.11% |
+
+Every month: `docs/model_results.md`, section 1.
+
+**Weak spot:** the summer half costs the target, and the worst month is May (7.84%). Three things not to say: that the
+target is met in winter (it covers the year, and the split was looked at afterwards), that the target was too strict (you
+chose it), and that the test year was unusual (you have no evidence for it). If asked which inputs: school holidays, and
+for the first hours of D a lag shorter than 48 hours (D 00:00 to about 05:00 could use the 24-hour lag, see slide 10).
+
+**If asked about 8,736 instead of 8,760 hours:** the archive has no complete weather run for 24.06.2026. **If asked about
+7.6% for the baseline in the proposal:** that is an earlier number on earlier load data (the proposal names Energy-Charts).
 
 ### 2.2b In MS1 you scored a model on the test year (6.15%). Isn't the year already burnt?
 
 Partly, yes. In MS1 the untuned LightGBM scored 6.15% on the test year, with the old weather source (runs that did not
 exist at 08:00). That one read happened before the guard existed. Since then nothing was trained, tuned or selected on
-the year: the target comes from VALIDATION (5.68%), tuning folds lie inside TRAIN, and the guard's marker is empty.
+the year: the target comes from VALIDATION (5.68%), tuning folds lie inside TRAIN, and the guard's marker was empty until the final test.
 What the read leaked is one number for a model and a weather source that are both gone.
 
 **Weak spot:** you knew a ballpark for the year when you set the target. Admit it; the target was derived from
