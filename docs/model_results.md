@@ -27,10 +27,12 @@ cities, from the 18 UTC run of D-2).
 |---|---|---|---|
 | TRAIN | 16.03.2024–30.06.2025 | 11,065 | Training, feature studies, tuning folds |
 | VALIDATION | 01.07.–22.09.2025 | 1,872 | The untuned model once (sets the target), the best tuning trial once per run |
-| TEST | 23.09.2025–22.09.2026 | 8,760 | Once, by `final_test` (not run yet) |
+| TEST | 23.09.2025–22.09.2026 | 8,760 (8,736 scored) | Once, by `final_test` (not run yet) |
 | Live | from 23.09.2026 | growing | Weekly training (minus the test year), champion/challenger holdout, monitoring |
 
 ## 1. Test year (locked)
+
+The final test scores 8,736 of the 8,760 hours: the archive has no complete weather run for 24.06.2026.
 
 | Model | MAPE | MAE |
 |---|---|---|
