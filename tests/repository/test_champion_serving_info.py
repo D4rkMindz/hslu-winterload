@@ -56,6 +56,15 @@ def test_without_the_tag_the_creation_date_is_the_fallback(registry, model):
     assert info.holdout_mape is None and info.promoted_at is None
 
 
+def test_a_kept_champion_shows_its_newest_score_and_its_promotion_date(registry, model):
+    promoted_at = dt.datetime(2026, 11, 1, 8, tzinfo=dt.UTC)
+    with registry.run("champion_challenger", TRAINING_EXPERIMENT):
+        registry.promote(model, model, 0.205, promoted_at, dt.date(2026, 9, 23), dt.date(2026, 10, 15))
+        registry.replace_serving_model(model, dt.date(2026, 10, 22), holdout_mape=0.0658)
+    info = registry.serving_info()
+    assert info.holdout_mape == pytest.approx(0.0658) and info.promoted_at == promoted_at.isoformat()
+
+
 def test_promote_tags_both_versions_and_serving_info_falls_back_to_the_evaluation_tags(registry, model):
     promoted_at = dt.datetime(2026, 11, 1, 8, tzinfo=dt.UTC)
     with registry.run("champion_challenger", TRAINING_EXPERIMENT):

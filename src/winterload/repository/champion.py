@@ -279,13 +279,17 @@ class ChampionRepository:
         self._client.set_registered_model_alias(REGISTERED_MODEL_NAME, EVALUATION_ALIAS, version)
         return self.replace_serving_model(serving_model, serving_training_end)
 
-    def replace_serving_model(self, serving_model: PreliminaryModel, training_end: dt.date | None = None) -> str:
+    def replace_serving_model(self, serving_model: PreliminaryModel, training_end: dt.date | None = None,
+                              holdout_mape: float | None = None) -> str:
         """`training_end` is the exclusive end of the data the serving model was fit on; the UI labels forecasts
-        for days before it as in-sample."""
+        for days before it as in-sample. `holdout_mape` is a kept champion's score in the newest comparison; without
+        it the UI shows the score of the promotion, which can be weeks old."""
         version = self._register(serving_model, "serving_model")
         if training_end is not None:
             self._client.set_model_version_tag(REGISTERED_MODEL_NAME, version, TRAINING_END_TAG,
                                                training_end.isoformat())
+        if holdout_mape is not None:
+            self._client.set_model_version_tag(REGISTERED_MODEL_NAME, version, "holdout_mape", str(holdout_mape))
         self._client.set_registered_model_alias(REGISTERED_MODEL_NAME, SERVING_ALIAS, version)
         return version
 

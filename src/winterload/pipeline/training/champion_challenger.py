@@ -132,7 +132,7 @@ class ChampionChallengerPipeline(TrainingPipeline):
                                                    serving_training_end=holdout_end)
                 registry.point_challenger_at(serving_version)
             else:
-                registry.replace_serving_model(serving_model, training_end=holdout_end)
+                registry.replace_serving_model(serving_model, training_end=holdout_end, holdout_mape=champion_mape)
                 registry.register_challenger(challenger.unfitted_copy().fit(serving_train))
 
     def _training_frame(self, end: dt.date) -> pd.DataFrame:

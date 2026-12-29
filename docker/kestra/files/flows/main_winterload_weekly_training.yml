@@ -16,8 +16,7 @@ concurrency:
 
 variables:
   # The run day in Zurich: the scheduled day, or today on a manual run
-  start: "{{ (trigger.date ?? execution.startDate) | dateAdd(-60, 'DAYS') | date('yyyy-MM-dd', timeZone='Europe/Zurich') }}"
-  end: "{{ (trigger.date ?? execution.startDate) | dateAdd(-8, 'DAYS') | date('yyyy-MM-dd', timeZone='Europe/Zurich') }}"
+  run_day: "{{ (trigger.date ?? execution.startDate) | date('yyyy-MM-dd', timeZone='Europe/Zurich') }}"
 
 tasks:
   # ENTSO-E can replace the load long after publishing it (docs/load_sources.md). Older days need a manual re-fetch.
@@ -26,7 +25,7 @@ tasks:
     type: io.kestra.plugin.scripts.shell.Commands
     # Training still runs on the stored load if ENTSO-E is down
     allowFailure: true
-    # 53 days take about 20 minutes. The limit leaves time to train before daily_forecast at 07:00.
+    # Leaves time to train before daily_forecast at 07:00.
     timeout: PT45M
     containerImage: "{{ envs.winterload_image ?? 'winterload' }}"
     # The envs come from the ENV_* variables in docker/kestra/docker-compose.yaml
@@ -62,7 +61,20 @@ tasks:
       MLFLOW_TRACKING_PASSWORD: "{{ envs.mlflow_tracking_password ?? '' }}"
     commands:
       - cd /app
-      - winterload -p features.energy.backfill -s {{ render(vars.start) }} -e {{ render(vars.end) }} -f
+      # atc reaches Docker through a proxy that cuts a task off after 10 minutes, and 53 days take about 18 minutes
+      # one after the other. So four ranges (first and last day, in days ago) run at once.
+      - pids=""
+      - |
+        for range in "60 47" "46 34" "33 21" "20 8"; do
+          set -- $range
+          winterload -p features.energy.backfill -f \
+            -s "$(date -d "{{ render(vars.run_day) }} -$1 days" +%F)" -e "$(date -d "{{ render(vars.run_day) }} -$2 days" +%F)" &
+          pids="$pids $!"
+        done
+      # Kestra runs these under set -e: `|| status=1` waits for every range and still fails the task at the end
+      - status=0
+      - for pid in $pids; do wait "$pid" || status=1; done
+      - exit $status
 
   - id: training
     type: io.kestra.plugin.scripts.shell.Commands

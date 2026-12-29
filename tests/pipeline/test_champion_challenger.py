@@ -127,7 +127,8 @@ def test_a_clean_week_keeps_the_champion_and_registers_the_challenger(stage):
     registry = stage(FakeRegistry(_champion(0.0001, refit)))
 
     assert "promote" not in registry.names()
-    assert registry.call("replace_serving_model")[0] == (refit,)
+    args, tags = registry.call("replace_serving_model")
+    assert args == (refit,) and tags["holdout_mape"] == 0.0001
     assert "register_challenger" in registry.names()
 
 
