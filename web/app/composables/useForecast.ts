@@ -1,6 +1,7 @@
 export interface Scenario { temp: number, cloud: number, rad: number, holiday: string }
 
-/** One shared fetch per (day, scenario): components using the same key share the payload. */
+/** One shared request per (day, scenario): components using the same key share it. Nuxt's default ('cancel') would start
+ * one request per component and abort the others, but the server's rate limit counts aborted ones too. */
 export function useForecast(day: Ref<string>, scenario: Ref<Scenario>, name = 'forecast') {
   const query = computed(() => ({
     day: day.value,
@@ -9,7 +10,7 @@ export function useForecast(day: Ref<string>, scenario: Ref<Scenario>, name = 'f
     radiation_scale: scenario.value.rad,
     holiday: scenario.value.holiday,
   }))
-  return useFetch<Forecast>('/api/forecast', { query, server: false, lazy: true, key: computed(() => `${name}:${JSON.stringify(query.value)}`) })
+  return useFetch<Forecast>('/api/forecast', { query, server: false, lazy: true, dedupe: 'defer', key: computed(() => `${name}:${JSON.stringify(query.value)}`) })
 }
 
 /** The forecast without changes, the reference for every scenario. It needs its own key: Nuxt runs the first caller's fetch

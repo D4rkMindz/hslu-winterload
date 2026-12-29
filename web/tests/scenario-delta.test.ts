@@ -29,3 +29,13 @@ describe('useBaseForecast', () => {
     expect(base.key.value).not.toBe(plain.key.value)
   })
 })
+
+describe('useForecast', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('lets components that show the same forecast wait for one request', () => {
+    vi.stubGlobal('ref', ref)
+    vi.stubGlobal('computed', computed)
+    vi.stubGlobal('useFetch', (_url: string, options: object) => options)
+    expect(useForecast(ref('2026-12-29'), ref(DEFAULT_SCENARIO))).toMatchObject({ dedupe: 'defer' })
+  })
+})
