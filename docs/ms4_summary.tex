@@ -63,8 +63,9 @@ Björn Pfoster \textperiodcentered{} MLOps HS26 \textperiodcentered{} \url{https
 Paths start in \path{src/winterload/} unless they begin with \path{docs}, \path{tests}, \path{notebooks}, \path{docker}, \path{web} or \path{.github}.
 
 \textbf{B3 \textperiodcentered{} Changed.} The baseline is logged on the same holdout. Energy-Charts and ENTSO-E both show
-plausible November values now, but differ by 9 to 11\% in October and November, so ENTSO-E stays the label. Holdout of
-29.12. (935 hours): champion 6.58\%, challenger 6.54\%, baseline 7.43\%. Both points were settled before the final test.
+plausible November values now, but differ by 9 to 11\% in October and November, so ENTSO-E stays the label. Both
+points were settled before the final test. Holdout of 30.12. (934 hours): champion 6.32\%, challenger 5.82\%, baseline
+7.17\%. The challenger took over. Its training data includes the test year, which the final test released.
 (\texttt{bf1983b}, \path{pipeline/training/champion_challenger.py}, \path{docs/load_sources.md})
 
 \textbf{A1 \textperiodcentered{} Changed.} The hour count, stuck runs and spikes reject the day, and the data gate keeps
@@ -77,9 +78,9 @@ and a red CI on \texttt{main} opens an issue. (\texttt{1d69d5c}, \texttt{848f0d9
 \path{pipeline/monitoring/image_check.py}, \path{.github/workflows/ci.yml})
 
 \textbf{B1 \textperiodcentered{} Changed.} The reference is the same season (3 weeks before to 3 weeks after) of the
-training years, the calendar columns are out, and a column drifts at one standard deviation. On 129 healthy weeks before
-the test year this raises 4 alarms, and it catches a load 30\% too low in all 129. The window of 19.11. has a share of
-0\% instead of 83\%, on ENTSO-E's values of 28.12.: the values stored then are rejected as broken. (\texttt{ac137eb},
+training years, and since the final test of last year. The calendar columns are out, and a column drifts at one standard
+deviation. On 129 healthy weeks before the test year this raises 4 alarms, and it catches a load 30\% too low in all
+129. The window of 19.11. has a share of 0\% instead of 83\%, on ENTSO-E's values of 28.12.: the values stored then are rejected as broken. (\texttt{ac137eb},
 \texttt{5264a0a}, \path{notebooks/monitoring/drift_calibration.ipynb})
 
 \textbf{A2 \textperiodcentered{} Changed.} The commit comes from git, and a model without one is refused. Correction: the
